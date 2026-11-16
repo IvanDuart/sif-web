@@ -1,4 +1,17 @@
 <form [formGroup]="form" (ngSubmit)="submit()" *transloco="let t">
+  @if (isPatientMeasurement) {
+    <div class="mb-5 flex items-start gap-3 rounded-md border border-warn bg-warn-soft px-4 py-3 text-sm text-surface-700 dark:text-surface-200">
+      <i class="fa-solid fa-user mt-0.5 text-warn-text" aria-hidden="true"></i>
+      <p>
+        @if (isPending) {
+          {{ t('measurements.patient_measurement_pending_hint') }}
+        } @else {
+          {{ t('measurements.patient_measurement_corrected_hint', { name: correctedByName ?? t('measurements.staff_fallback') }) }}
+        }
+      </p>
+    </div>
+  }
+
   <!-- Step indicator -->
   <div class="flex items-center gap-2 mb-6">
     @for (step of [1, 2, 3, 4]; track step) {

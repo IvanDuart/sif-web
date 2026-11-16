@@ -25,7 +25,7 @@ import { MenuTemplateService } from '../../core/api/services/menu-template.api';
 import { AppUserDto, ClinicalStatus, CLINICAL_STATUS_READ_ONLY, UserTenantProfileDto } from '../../core/api/models/user.model';
 import { PatientEventDto } from '../../core/api/models/patient-event.model';
 import { PermissionsService } from '../../core/permissions/permissions.service';
-import { BodyMeasurementDto, MeasurementHistoryDto, MeasurementPoint, BodyCompositionReport, SegmentalResult, BodySegment, LateralSymmetryResult, MeasurementSource } from '../../core/api/models/body-measurement.model';
+import { BodyMeasurementDto, MeasurementHistoryDto, MeasurementPoint, BodyCompositionReport, SegmentalResult, BodySegment, LateralSymmetryResult, MeasurementSource, measurementOrigin, isPendingReview, actorName } from '../../core/api/models/body-measurement.model';
 import { Menu } from '../../core/api/models/menu.model';
 import { AppointmentDto } from '../../core/api/models/appointment.model';
 import { Page } from '../../core/api/models/page.model';
@@ -52,7 +52,7 @@ import type { ChartConfiguration } from 'chart.js/auto';
 import { Chart, registerables } from 'chart.js';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { SkeletonComponent } from 'boneyard-js/angular';
-import { TuiButton, TuiCheckbox, TuiDataList, TuiDropdown, TuiTextfield } from '@taiga-ui/core';
+import { TuiButton, TuiCheckbox, TuiDataList, TuiDropdown, TuiLabel, TuiTextfield } from '@taiga-ui/core';
 import { TuiBadge, TuiProgress, TuiSegmented, TuiTabs, TuiTextarea } from '@taiga-ui/kit';
 import { TuiTable } from '@taiga-ui/addon-table';
 import { MascotFillService } from '../assistant/mascot/fill/mascot-fill.service';
@@ -207,6 +207,7 @@ export interface ProfileFigure {
     TuiTabs,
     TuiTextfield,
     TuiTextarea,
+    TuiLabel,
     TuiCheckbox,
     TuiSegmented,
     TuiDropdown,
@@ -332,6 +333,16 @@ export default class UserDetailPage implements OnInit, OnDestroy {
           this.editObservations.set(value === null || value === undefined ? '' : String(value));
           return;
         }
+        // El objetivo de agua viaja como entero al backend.
+        if (key === 'waterGoalMl') {
+          const numeric = value === null || value === undefined || value === '' ? NaN : Number(value);
+          this.editProfileData.update((data) => ({
+            ...data,
+            waterGoalMl: Number.isFinite(numeric) ? Math.round(Math.min(10000, Math.max(1, numeric))) : null,
+          }));
+          if (!options?.silent) this.persistProfile();
+          return;
+        }
         this.editProfileData.update((data) => ({ ...data, [key]: value ?? null }));
         if (!options?.silent) this.persistProfile();
       },
@@ -388,6 +399,13 @@ export default class UserDetailPage implements OnInit, OnDestroy {
   user = signal<AppUserDto | null>(null);
   measurements = signal<BodyMeasurementDto[]>([]);
   measurementHistory = signal<MeasurementHistoryDto | null>(null);
+  /** Filtro `pendingReview=true`: solo las tomas del paciente sin revisar. */
+  readonly pendingOnly = signal(false);
+  readonly reviewingMeasurementId = signal<string | null>(null);
+  /** Nº de tomas del paciente pendientes de revisión (sobre el histórico completo). */
+  readonly pendingReviewCount = computed(
+    () => (this.measurementHistory()?.points ?? []).filter(isPendingReview).length
+  );
   menus = signal<Menu[]>([]);
   activeMenu = signal<Menu | null>(null);
   appointments = signal<AppointmentDto[]>([]);
@@ -923,6 +941,28 @@ export default class UserDetailPage implements OnInit, OnDestroy {
 
   editProfileData = signal<Partial<UserTenantProfileDto>>({});
 
+  /**
+   * Objetivo diario de agua del paciente en ml. `null` = el del centro.
+   * Se reenvía siempre en el `PUT` del perfil (es un reemplazo completo).
+   */
+  readonly waterGoalValue = computed<number | null>(() => this.editProfileData().waterGoalMl ?? null);
+
+  onWaterGoalChange(value: number | string | null) {
+    const raw = typeof value === 'string' ? value.trim() : value;
+    let parsed: number | null = null;
+    if (raw !== '' && raw !== null && raw !== undefined) {
+      const numeric = Number(raw);
+      if (Number.isFinite(numeric)) parsed = Math.round(Math.min(10000, Math.max(1, numeric)));
+    }
+    this.editProfileData.update(data => ({ ...data, waterGoalMl: parsed }));
+    this.saveStatus.set('saving');
+    this.saveSubject.next();
+  }
+
+  onWaterGoalBlur() {
+    this.persistProfile();
+  }
+
   /** Nº de antecedentes marcados como activos (contador de la tarjeta). */
   readonly activeChecklistCount = computed(() =>
     this.checklistFields.filter(field => this.getChecklistValue(field.id)).length
@@ -958,11 +998,17 @@ export default class UserDetailPage implements OnInit, OnDestroy {
     const tenantId = this.tenantCtx.currentTenantId();
     if (!tenantId || !this.canManagePatientProfile()) return;
 
+    // Sin el GET previo no hay forma de reenviar `waterGoalMl` y el backend
+    // borraría el objetivo en este `PUT` (reemplazo completo): no se guarda.
+    const current = this.patientProfile();
+    if (!current) return;
+
     const data = this.editProfileData();
-    const current = this.patientProfile() || {};
     const request: UserTenantProfileDto = {
       ...current,
-      ...data
+      ...data,
+      // Explícito por el breaking change: nunca se omite el campo.
+      waterGoalMl: data.waterGoalMl !== undefined ? data.waterGoalMl : current.waterGoalMl ?? null,
     } as UserTenantProfileDto;
 
     const serialized = JSON.stringify(request);
@@ -1245,13 +1291,73 @@ export default class UserDetailPage implements OnInit, OnDestroy {
     this.loadingMeasurements.set(true);
     this.page.set(page);
     this.size.set(size);
-    this.measurementService.list(tenantId, this.userId, page, size).subscribe({
+    this.measurementService.list(tenantId, this.userId, page, size, undefined, this.pendingOnly()).subscribe({
       next: (res: Page<BodyMeasurementDto>) => {
         this.measurements.set(res.content || []);
         this.totalRecords.set(res.page?.totalElements || 0);
         this.loadingMeasurements.set(false);
       },
       error: () => this.loadingMeasurements.set(false)
+    });
+  }
+
+  /** Alterna entre "todas las mediciones" y "solo pendientes de revisión". */
+  togglePendingOnly() {
+    this.pendingOnly.update(value => !value);
+    this.loadMeasurements(0, this.size());
+  }
+
+  /** Clave de traducción + tono del estado de origen de una toma (tabla y tarjetas). */
+  measurementStatus(measurement: BodyMeasurementDto | MeasurementPoint) {
+    if (isPendingReview(measurement)) {
+      return { key: 'measurements.origin_patient_pending', params: undefined, toneClass: 'text-warn-text' };
+    }
+    if (measurementOrigin(measurement) === 'PATIENT') {
+      const correctedBy = actorName(measurement.modifiedBy);
+      if (this.correction(measurement) && correctedBy) {
+        return {
+          key: 'measurements.origin_patient_corrected',
+          params: { name: correctedBy },
+          toneClass: 'text-surface-400'
+        };
+      }
+      return { key: 'measurements.origin_patient_reviewed', params: undefined, toneClass: 'text-surface-400' };
+    }
+    return { key: 'measurements.origin_professional', params: undefined, toneClass: 'text-surface-400' };
+  }
+
+  /** `true` si la toma del paciente la corrigió después el staff. */
+  correction(measurement: BodyMeasurementDto | MeasurementPoint): boolean {
+    return measurementOrigin(measurement) === 'PATIENT' && !!measurement.modifiedAt;
+  }
+
+  canReview(measurement: BodyMeasurementDto): boolean {
+    return this.canManageUsers() && isPendingReview(measurement);
+  }
+
+  /** `POST /measurements/{id}/review`: saca la toma de la cola de pendientes. */
+  markAsReviewed(measurement: BodyMeasurementDto) {
+    const tenantId = this.tenantCtx.currentTenantId();
+    if (!tenantId) return;
+
+    this.reviewingMeasurementId.set(measurement.id);
+    this.measurementService.reviewMeasurement(tenantId, this.userId, measurement.id).subscribe({
+      next: () => {
+        this.reviewingMeasurementId.set(null);
+        this.notify.success(
+          this.transloco.translate('notifications.measurement_reviewed'),
+          this.transloco.translate('common.success')
+        );
+        this.loadMeasurements(this.page(), this.size());
+        this.loadEvolution();
+      },
+      error: () => {
+        this.reviewingMeasurementId.set(null);
+        this.notify.error(
+          this.transloco.translate('measurements.review_error'),
+          this.transloco.translate('common.error')
+        );
+      }
     });
   }
 
@@ -1305,6 +1411,9 @@ export default class UserDetailPage implements OnInit, OnDestroy {
     };
 
     const transloco = this.transloco;
+    // Marca de origen por punto: rombo para las tomas del paciente, ámbar si
+    // además están pendientes de revisión (fase 1B).
+    const pointStyles = sorted.map(p => (measurementOrigin(p) === 'PATIENT' ? 'rectRot' : 'circle'));
     const datasets = METRIC_SERIES
       .filter(series => selectedFields.has(series.field))
       .filter(series => sorted.some(p => p[series.field] != null))
@@ -1316,6 +1425,8 @@ export default class UserDetailPage implements OnInit, OnDestroy {
         yAxisID: this.chartType() === 'composition' && pctFields.has(series.field) ? 'y1' as const : 'y' as const,
         fill: !(this.chartType() === 'composition' && pctFields.has(series.field)),
         unit: unitFor(series.field),
+        pointStyles,
+        pointBackgroundColors: sorted.map(p => (isPendingReview(p) ? '#F59E0B' : series.color)),
       }));
 
     const axisTitles = this.chartType() === 'composition'

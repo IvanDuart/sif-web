@@ -8,8 +8,9 @@ import { TenantContextService } from '../../tenant/tenant-context.service';
 import { sseStream } from './sse-stream';
 
 /**
- * Los ocho avisos del backend (`doc/contrato-api/appointments/citas_pacientes_onesignal.md` §3bis). Son
- * los mismos que recibe la app móvil por push; aquí llegan por SSE.
+ * Los avisos del backend (`doc/contrato-api/appointments/citas_pacientes_onesignal.md` §3bis y,
+ * desde la fase 1B, las mediciones del paciente). Son los mismos que recibe la app móvil por push;
+ * aquí llegan por SSE.
  */
 export type AppNotificationType =
   | 'APPOINTMENT_REQUESTED'
@@ -20,7 +21,8 @@ export type AppNotificationType =
   | 'APPOINTMENT_NO_SHOW'
   | 'APPOINTMENT_REMINDER'
   | 'CALENDAR_NOTE_REMINDER'
-  | 'CHAT_MESSAGE';
+  | 'CHAT_MESSAGE'
+  | 'MEASUREMENT_SUBMITTED';
 
 /**
  * Datos estructurados del aviso. **Todos los valores son cadenas**, incluidos
@@ -40,6 +42,8 @@ export interface AppNotificationData {
   /** Sólo en `CHAT_MESSAGE`: hilo y mensaje afectados. */
   threadId?: string;
   messageId?: string;
+  /** Sólo en `MEASUREMENT_SUBMITTED`: paciente al que pertenece la medición. */
+  patientId?: string;
 }
 
 /** Aviso tal y como viaja por el canal: el texto ya viene traducido. */

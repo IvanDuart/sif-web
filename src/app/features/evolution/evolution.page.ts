@@ -23,7 +23,7 @@ import { TenantContextService } from '../../core/tenant/tenant-context.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { ThemeService } from '../../core/branding/theme.service';
 import { EmptyState } from '../../shared/ui/empty-state';
-import { MeasurementPoint } from '../../core/api/models/body-measurement.model';
+import { MeasurementPoint, measurementOrigin, isPendingReview, actorName } from '../../core/api/models/body-measurement.model';
 import { buildChartConfig, METRIC_SERIES } from '../../shared/utils/chart-config';
 import type { ChartConfiguration } from 'chart.js/auto';
 import { Chart, registerables } from 'chart.js';
@@ -77,6 +77,11 @@ export interface EvolutionRowItem {
   dateLabel: string;
   primary: EvolutionMetricItem;
   metrics: EvolutionMetricItem[];
+  /** Clave de traducción del origen/estado de la toma (fase 1B). */
+  originKey: string;
+  originParams: Record<string, string>;
+  /** `true` si la introdujo el paciente y aún no está revisada. */
+  pending: boolean;
 }
 
 const PCT_FIELDS = new Set<string>(['bmi', 'bodyFatPct', 'bodyWaterPct', 'muscleMassPct']);
@@ -176,15 +181,38 @@ export default class EvolutionPage implements OnInit, OnDestroy {
         .filter((def) => def.field === primaryField || point[def.field] != null)
         .map((def) => this.toMetric(def, point, previous));
       const primary = metrics.find((metric) => metric.field === primaryField) ?? metrics[0];
+      const origin = this.originStatus(point);
 
       return {
         id: `${point.measuredAt}-${index}`,
         dateLabel: this.formatLongDate(point.measuredAt),
         primary,
         metrics: metrics.filter((metric) => metric !== primary),
+        originKey: origin.key,
+        originParams: origin.params,
+        pending: origin.pending,
       };
     });
   });
+
+  /** Origen/estado de una toma, con la regla de pintado del contrato (B2). */
+  private originStatus(point: MeasurementPoint): {
+    key: string;
+    params: Record<string, string>;
+    pending: boolean;
+  } {
+    if (isPendingReview(point)) {
+      return { key: 'measurements.origin_patient_pending', params: {}, pending: true };
+    }
+    if (measurementOrigin(point) === 'PATIENT') {
+      const name = actorName(point.modifiedBy);
+      if (point.modifiedAt && name) {
+        return { key: 'measurements.origin_patient_corrected', params: { name }, pending: false };
+      }
+      return { key: 'measurements.origin_patient_reviewed', params: {}, pending: false };
+    }
+    return { key: 'measurements.origin_professional', params: {}, pending: false };
+  }
 
   // ── Gráfica ────────────────────────────────────────────────────────────
 
@@ -302,6 +330,10 @@ export default class EvolutionPage implements OnInit, OnDestroy {
         yAxisID: (type === 'composition' && PCT_FIELDS.has(series.field) ? 'y1' : 'y') as 'y' | 'y1',
         fill: !(type === 'composition' && PCT_FIELDS.has(series.field)),
         unit: unitFor(series.field),
+        pointStyles: points.map((point) => (measurementOrigin(point) === 'PATIENT' ? 'rectRot' : 'circle')),
+        pointBackgroundColors: points.map((point) =>
+          isPendingReview(point) ? '#F59E0B' : series.color
+        ),
       }));
 
     const axisTitles = type === 'composition' ? { y: 'kg', y1: '% / IMC' } : { y: 'cm' };

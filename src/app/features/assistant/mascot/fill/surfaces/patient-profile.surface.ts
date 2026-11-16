@@ -89,5 +89,10 @@ export const PATIENT_PROFILE_SURFACE: FillSurface = {
   // de escribir: pulsar uno guardaría la mitad. Lo guarda la persona.
   noSave: true,
   tools: ['update_anamnesis'],
-  fields: [...fields, ...NOTES],
+  fields: [
+    ...fields,
+    ...NOTES,
+    // Objetivo diario de agua (fase 1B): numérico y en la misma pestaña.
+    { key: 'waterGoalMl', kind: 'number', from: ['waterGoalMl', 'objetivoAgua'], reveal: REVEAL },
+  ],
 };

@@ -4,7 +4,7 @@
       <h2 class="font-display text-lg font-bold tracking-tight text-surface-900 dark:text-surface-0">
         {{ t('water_intake.title') }}
       </h2>
-      <p class="mt-1 text-[13px] text-surface-400">{{ t('water_intake.goal_desc') }}</p>
+      <p class="mt-1 text-[13px] text-surface-400">{{ t('water_intake.goal_desc_value', { goal: todayGoalMl() }) }}</p>
     </div>
     @if (isGoalReached()) {
       <span tuiBadge appearance="positive">
@@ -51,7 +51,7 @@
           </svg>
           <div class="absolute flex flex-col items-center justify-center text-center">
             <span class="font-display text-3xl font-bold tabular-nums text-surface-900 dark:text-surface-0">{{ todayAmount() }}</span>
-            <span class="text-xs font-medium tabular-nums text-surface-400">ml / 2000 ml</span>
+            <span class="text-xs font-medium tabular-nums text-surface-400">ml / {{ todayGoalMl() }} ml</span>
           </div>
         </div>
 
@@ -97,7 +97,7 @@
                   [class.bg-info]="!item.isGoalReached"
                   [style.width.%]="barPercent(item.amountMl)"
                 ></span>
-                <span class="absolute inset-y-[-2px] w-0.5 bg-line-strong" [style.left.%]="goalPercent" aria-hidden="true"></span>
+                <span class="absolute inset-y-[-2px] w-0.5 bg-line-strong" [style.left.%]="goalPercentFor(item)" aria-hidden="true"></span>
               </div>
               <div class="flex w-24 shrink-0 items-center justify-end gap-1 text-right text-[13px] tabular-nums">
                 <span>{{ item.amountMl }} ml</span>

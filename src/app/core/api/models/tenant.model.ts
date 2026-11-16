@@ -39,6 +39,11 @@ export interface TenantPreferences {
   appointment_time_bands?: AppointmentTimeBand[];
   /** Habilita los grupos de intercambio y el planificador por raciones (Fase 1). */
   exchangeGroupsEnabled?: boolean;
+  /**
+   * Objetivo de agua por defecto del centro, en ml (250–10000). El `GET`
+   * devuelve el valor efectivo (2000 si no está configurado).
+   */
+  default_water_goal_ml?: number;
 }
 
 /**

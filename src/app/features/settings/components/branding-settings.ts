@@ -42,6 +42,7 @@ const DEFAULT_PREFERENCES: TenantPreferences = {
   attendance_target_rate: 0.9,
   cancellation_notice_threshold_hours: 24,
   appointment_time_bands: [],
+  default_water_goal_ml: 2000,
 };
 
 @Component({
@@ -99,6 +100,19 @@ export class BrandingSettings implements OnInit, OnDestroy {
     const n = typeof raw === 'string' ? Number(raw.replace(',', '.')) : raw;
     const safe = Number.isNaN(n) ? 0.9 : Math.min(1, Math.max(0, n / 100));
     this.preferences.update(p => ({ ...p, attendance_target_rate: safe }));
+  }
+
+  /**
+   * Objetivo de agua por defecto del centro (ml, 250–10000). Mientras se
+   * escribe se conserva el último valor válido para no romper el rango.
+   */
+  setDefaultWaterGoal(value: number | string | null): void {
+    const raw = typeof value === 'string' ? value.trim() : value;
+    if (raw === '' || raw == null) return;
+    const n = typeof raw === 'string' ? Number(raw.replace(',', '.')) : raw;
+    if (!Number.isFinite(n)) return;
+    const safe = Math.round(Math.min(10000, Math.max(250, n)));
+    this.preferences.update(p => ({ ...p, default_water_goal_ml: safe }));
   }
 
   addTimeBand(): void {
@@ -203,6 +217,9 @@ export class BrandingSettings implements OnInit, OnDestroy {
         if (!Array.isArray(prefs.appointment_time_bands)) {
           prefs.appointment_time_bands = [];
         }
+        if (prefs.default_water_goal_ml === undefined || prefs.default_water_goal_ml === null) {
+          prefs.default_water_goal_ml = DEFAULT_PREFERENCES.default_water_goal_ml;
+        }
         this.preferences.set(prefs);
         this.loadedPreferences.set({ ...prefs });
         const found = LANGUAGE_OPTIONS.find(l => l.value === prefs.default_language);
@@ -259,6 +276,7 @@ export class BrandingSettings implements OnInit, OnDestroy {
       'cancellation_notice_threshold_hours',
       'appointment_time_bands',
       'nutrient_display_mode',
+      'default_water_goal_ml',
     ];
 
     for (const key of editableKeys) {

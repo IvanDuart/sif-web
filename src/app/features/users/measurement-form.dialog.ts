@@ -9,7 +9,10 @@ import { BodyMeasurementService } from '../../core/api/services/body-measurement
 import {
   BodyMeasurementDto,
   CreateBodyMeasurementRequest,
-  UpdateBodyMeasurementRequest
+  UpdateBodyMeasurementRequest,
+  measurementOrigin,
+  isPendingReview,
+  actorName
 } from '../../core/api/models/body-measurement.model';
 import { TenantContextService } from '../../core/tenant/tenant-context.service';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -73,6 +76,13 @@ export class MeasurementFormDialog {
 
   private readonly measurement = this.context.data.measurement ?? null;
   readonly isEdit = this.measurement !== null;
+
+  /** Toma introducida por el paciente: se avisa del origen al corregirla. */
+  readonly isPatientMeasurement = this.measurement
+    ? measurementOrigin(this.measurement) === 'PATIENT'
+    : false;
+  readonly isPending = this.measurement ? isPendingReview(this.measurement) : false;
+  readonly correctedByName = actorName(this.measurement?.modifiedBy);
 
   form = this.fb.group({
     heightCm: [null as number | null, [Validators.min(30), Validators.max(275)]],

@@ -31,12 +31,15 @@ export class BodyMeasurementService {
     userId: string,
     page = 0,
     size = 20,
-    sort: string[] = ['measuredAt,desc']
+    sort: string[] = ['measuredAt,desc'],
+    pendingReview = false
   ): Observable<Page<BodyMeasurementDto>> {
     let params = new HttpParams()
       .set('page', page.toString())
       .set('size', size.toString());
     sort.forEach(s => params = params.append('sort', s));
+    // Solo se envía cuando se piden las pendientes: omitido = todas.
+    if (pendingReview) params = params.set('pendingReview', 'true');
     return this.http.get<Page<BodyMeasurementDto>>(this.endpoint(tenantId, userId), { params });
   }
 
@@ -89,6 +92,21 @@ export class BodyMeasurementService {
 
   delete(tenantId: string, userId: string, measurementId: string): Observable<void> {
     return this.http.delete<void>(`${this.endpoint(tenantId, userId)}/${measurementId}`);
+  }
+
+  /**
+   * Marca como revisada una medición introducida por el paciente (staff con
+   * `MANAGE_USER`). Idempotente: revisar dos veces devuelve el mismo DTO.
+   */
+  reviewMeasurement(
+    tenantId: string,
+    userId: string,
+    measurementId: string
+  ): Observable<BodyMeasurementDto> {
+    return this.http.post<BodyMeasurementDto>(
+      `${this.endpoint(tenantId, userId)}/${measurementId}/review`,
+      {}
+    );
   }
 
   downloadCompositionPdf(tenantId: string, userId: string): Observable<Blob> {

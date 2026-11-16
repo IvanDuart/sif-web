@@ -167,6 +167,23 @@
             </tui-textfield>
             <p class="text-xs text-surface-400">{{ t('settings.cancellation_threshold_hours_hint') }}</p>
           </div>
+
+          <div class="flex flex-col gap-1.5">
+            <tui-textfield class="w-full">
+              <label tuiLabel for="defaultWaterGoal">{{ t('settings.default_water_goal') }}</label>
+              <input
+                id="defaultWaterGoal"
+                tuiInput
+                type="number"
+                min="250"
+                max="10000"
+                step="50"
+                class="tabular-nums"
+                [ngModel]="preferences().default_water_goal_ml"
+                (ngModelChange)="setDefaultWaterGoal($event)" />
+            </tui-textfield>
+            <p class="text-xs text-surface-400">{{ t('settings.default_water_goal_hint') }}</p>
+          </div>
         </div>
 
         <div class="mt-6">

@@ -6,6 +6,20 @@ export type BodyFatClassification = 'LOW' | 'NORMAL' | 'OVERWEIGHT' | 'OBESE_CLA
 
 /** Procedencia de un valor del informe (v2). */
 export type MeasurementSource = 'MEASURED' | 'CARRIED_FORWARD' | 'ESTIMATED' | 'NOT_AVAILABLE';
+
+/**
+ * Quién introdujo la medición (fase 1B). No cambia nunca: una toma del paciente
+ * revisada por el profesional sigue siendo `PATIENT`.
+ */
+export type MeasurementOrigin = 'PROFESSIONAL' | 'PATIENT';
+
+/** Persona que revisó o corrigió una medición (staff). */
+export interface MeasurementActor {
+  id: string;
+  firstName: string;
+  lastName: string;
+}
+
 export type BoneMassEvaluation = 'LOW' | 'NORMAL' | 'HIGH' | 'NOT_EVALUATED';
 export type BodyFrame = 'SMALL' | 'MEDIUM' | 'LARGE' | 'UNKNOWN';
 export type BodySegment = 'TRUNK' | 'RIGHT_ARM' | 'LEFT_ARM' | 'RIGHT_LEG' | 'LEFT_LEG';
@@ -156,6 +170,15 @@ export interface BodyMeasurementDto {
   notes?: string | null;
   recordedBy?: string | null;
   createdAt: string;
+
+  /** Origen de la toma (fase 1B). Ausente en tomas antiguas = `PROFESSIONAL`. */
+  source?: MeasurementOrigin | null;
+  /** `null` + `source === 'PATIENT'` = pendiente de revisión. */
+  reviewedAt?: string | null;
+  reviewedBy?: MeasurementActor | null;
+  /** Solo si el staff la corrigió. */
+  modifiedAt?: string | null;
+  modifiedBy?: MeasurementActor | null;
 }
 
 export interface CreateBodyMeasurementRequest {
@@ -195,6 +218,7 @@ export interface CreateBodyMeasurementRequest {
 export type UpdateBodyMeasurementRequest = CreateBodyMeasurementRequest;
 
 export interface MeasurementPoint {
+  id?: string;
   measuredAt: string;
   /** Altura congelada de esa toma (T8). */
   heightCm?: number | null;
@@ -221,6 +245,14 @@ export interface MeasurementPoint {
   rightLegMassKg?: number | null;
   leftLegFatPct?: number | null;
   leftLegMassKg?: number | null;
+
+  /** Origen de la toma (fase 1B). Ausente en tomas antiguas = `PROFESSIONAL`. */
+  source?: MeasurementOrigin | null;
+  /** `null` + `source === 'PATIENT'` = pendiente de revisión. */
+  reviewedAt?: string | null;
+  reviewedBy?: MeasurementActor | null;
+  modifiedAt?: string | null;
+  modifiedBy?: MeasurementActor | null;
 }
 
 export interface MeasurementHistoryDto {
@@ -228,4 +260,26 @@ export interface MeasurementHistoryDto {
   tenantId: string;
   heightCm: number | null;
   points: MeasurementPoint[];
+}
+
+/** Origen normalizado: las tomas antiguas sin `source` se pintan como del profesional. */
+export function measurementOrigin(
+  measurement: { source?: MeasurementOrigin | null }
+): MeasurementOrigin {
+  return measurement.source ?? 'PROFESSIONAL';
+}
+
+/** `true` si la hizo el paciente y el staff aún no la ha revisado. */
+export function isPendingReview(measurement: {
+  source?: MeasurementOrigin | null;
+  reviewedAt?: string | null;
+}): boolean {
+  return measurementOrigin(measurement) === 'PATIENT' && !measurement.reviewedAt;
+}
+
+/** Nombre completo de quien revisó/corrigió, o `null`. */
+export function actorName(actor: MeasurementActor | null | undefined): string | null {
+  if (!actor) return null;
+  const name = `${actor.firstName ?? ''} ${actor.lastName ?? ''}`.trim();
+  return name || null;
 }

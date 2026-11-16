@@ -73,6 +73,12 @@ export interface ChartDatasetInput {
   pointRadius?: number;
   /** Skip the gradient fill and paint `backgroundColor` as a solid. */
   flat?: boolean;
+  /** Estilo por punto (p. ej. `rectRot` para las tomas del paciente). */
+  pointStyles?: string[];
+  /** Color de relleno por punto (por defecto, el de la serie). */
+  pointBackgroundColors?: string[];
+  /** Color del borde por punto (por defecto, el del fondo elevado). */
+  pointBorderColors?: string[];
 }
 
 export interface ChartAxisTitles {
@@ -187,8 +193,9 @@ export function buildChartConfig(
     borderDash: dataset.borderDash,
     pointRadius: dataset.pointRadius ?? 4,
     pointHoverRadius: (dataset.pointRadius ?? 4) === 0 ? 0 : 6,
-    pointBackgroundColor: dataset.borderColor,
-    pointBorderColor: bgElevation3,
+    ...(dataset.pointStyles ? { pointStyle: dataset.pointStyles } : {}),
+    pointBackgroundColor: dataset.pointBackgroundColors ?? dataset.borderColor,
+    pointBorderColor: dataset.pointBorderColors ?? bgElevation3,
     pointBorderWidth: 2,
     spanGaps: true,
   }));

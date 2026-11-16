@@ -87,6 +87,14 @@ export interface UserTenantProfileDto {
   observations: string | null;
   boneMassKg?: number | null;
   bodyCompositionReport?: BodyCompositionReport | null;
+  /**
+   * Objetivo diario de agua del paciente, en ml (1–10000). `null` = usar el
+   * objetivo por defecto del centro.
+   *
+   * El `PUT /profile` es un reemplazo completo: si se omite, el backend borra
+   * el objetivo del paciente. Reenviarlo siempre.
+   */
+  waterGoalMl?: number | null;
 
   // Checklist fields
   hasDiabetes: boolean;

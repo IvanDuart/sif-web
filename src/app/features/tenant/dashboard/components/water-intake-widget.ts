@@ -29,8 +29,14 @@ export class WaterIntakeWidget implements OnInit {
 
   /** Escala de las barras del historial: 3 L equivalen al 100 %. */
   private static readonly BAR_MAX_ML = 3000;
-  /** Posición de la marca del objetivo (2 L) sobre la barra. */
-  readonly goalPercent = (2000 / WaterIntakeWidget.BAR_MAX_ML) * 100;
+  /** Fallback si todavía no hay ningún registro con objetivo resuelto. */
+  private static readonly DEFAULT_GOAL_ML = 2000;
+
+  /** Posición de la marca del objetivo sobre la barra (por registro). */
+  goalPercentFor(item: WaterIntakeDto): number {
+    const goal = this.resolvedGoal(item);
+    return Math.max(0, Math.min(100, (goal / WaterIntakeWidget.BAR_MAX_ML) * 100));
+  }
 
   barPercent(amountMl: number): number {
     return Math.max(0, Math.min(100, (amountMl / WaterIntakeWidget.BAR_MAX_ML) * 100));
@@ -39,8 +45,10 @@ export class WaterIntakeWidget implements OnInit {
   loading = signal(false);
   history = signal<WaterIntakeDto[]>([]);
   todayAmount = signal(0);
-  isGoalReached = computed(() => this.todayAmount() >= 2000);
-  remainingAmount = computed(() => Math.max(0, 2000 - this.todayAmount()));
+  /** Objetivo del día ya resuelto por el backend (perfil → centro → 2000). */
+  todayGoalMl = signal(WaterIntakeWidget.DEFAULT_GOAL_ML);
+  isGoalReached = computed(() => this.todayAmount() >= this.todayGoalMl());
+  remainingAmount = computed(() => Math.max(0, this.todayGoalMl() - this.todayAmount()));
 
   customAmount: number | null = null;
 
@@ -49,7 +57,7 @@ export class WaterIntakeWidget implements OnInit {
   });
 
   get strokeDashoffset(): number {
-    const percent = Math.min(100, (this.todayAmount() / 2000) * 100);
+    const percent = Math.min(100, (this.todayAmount() / this.todayGoalMl()) * 100);
     return this.circumference - (percent / 100) * this.circumference;
   }
 
@@ -76,6 +84,13 @@ export class WaterIntakeWidget implements OnInit {
         const todayStr = format(new Date());
         const todayRecord = sorted.find(r => r.recordDate === todayStr);
         this.todayAmount.set(todayRecord?.amountMl || 0);
+
+        // El objetivo ya viene resuelto por el backend. Si hoy aún no hay
+        // registro, se usa el del registro más reciente; sin ninguno, 2000.
+        const latestWithGoal = sorted.find(r => r.goalMl != null);
+        this.todayGoalMl.set(
+          todayRecord?.goalMl ?? latestWithGoal?.goalMl ?? WaterIntakeWidget.DEFAULT_GOAL_ML
+        );
 
         this.loading.set(false);
       },
@@ -123,6 +138,11 @@ export class WaterIntakeWidget implements OnInit {
         this.notify.error(this.transloco.translate('water_intake.delete_error'));
       }
     });
+  }
+
+  /** Objetivo resuelto de un registro; si el backend no lo manda, el del día. */
+  private resolvedGoal(item: WaterIntakeDto): number {
+    return item.goalMl ?? this.todayGoalMl();
   }
 
   formatDate(dateStr: string): string {

@@ -343,9 +343,20 @@ export class Shell implements OnInit, OnDestroy, AfterViewInit {
       this.router.navigate(['/chat/threads']);
       return;
     }
+    if (type === 'MEASUREMENT_SUBMITTED') {
+      // El paciente subió una medición: se abre su ficha en la pestaña de mediciones.
+      const patientId = notification.data?.['patientId'];
+      if (patientId) {
+        this.router.navigate(['/users', patientId], { queryParams: { tab: 'measurements' } });
+      }
+      return;
+    }
     if (type.startsWith('APPOINTMENT_') || type === 'CALENDAR_NOTE_REMINDER') {
       this.router.navigate(['/appointments']);
+      return;
     }
+    // Cualquier tipo desconocido (aviso nuevo del backend) se ignora: el buzón
+    // ya lo lista y no debe romper la navegación.
   }
 
   loadProposals() {
