@@ -179,7 +179,10 @@
           @for (item of mailboxItems(); track item.id) {
             <div class="bell-item">
               <span class="bell-item-top">
-                <span class="bell-item-name">{{ item.title || item.type }}</span>
+                <span class="bell-item-name">
+                  <i class="{{ notificationIcon(item) }} mr-1.5 opacity-70" aria-hidden="true"></i>
+                  {{ item.title || item.type }}
+                </span>
                 @if (!item.readAt) {
                   <span class="tag tag-proposed">{{ 'notifications_inbox.unread' | transloco }}</span>
                 } @else {

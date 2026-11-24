@@ -1,0 +1,152 @@
+<div class="space-y-5 py-5" *transloco="let t">
+  @if (loading()) {
+    <div class="flex justify-center py-10">
+      <div class="loading-spinner"></div>
+    </div>
+  } @else if (loadError()) {
+    <div class="data-card flex flex-col items-start gap-3">
+      <p class="text-sm text-surface-600 dark:text-surface-300">{{ t('consent.history_load_error') }}</p>
+      <button type="button" tuiButton appearance="secondary" size="m" (click)="load()">
+        <i class="fa-solid fa-rotate-right mr-1" aria-hidden="true"></i>
+        {{ t('common.retry') }}
+      </button>
+    </div>
+  } @else if (consents().length === 0) {
+    <div class="data-card">
+      <app-empty-state
+        icon="fa-solid fa-file-signature"
+        [title]="t('consent.patient_state_pending')"
+        [description]="t('consent.history_empty_description')">
+      </app-empty-state>
+    </div>
+  } @else {
+    <!-- Estado actual -->
+    <div class="data-card">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div class="min-w-0">
+          <h2 class="font-display text-lg font-bold tracking-tight text-surface-900 dark:text-surface-0">
+            {{ t('consent.patient_current_state') }}
+          </h2>
+          <p class="mt-1 text-[13px] text-surface-400">{{ t('consent.patient_current_state_hint') }}</p>
+        </div>
+        <span tuiBadge [appearance]="stateAppearance(state())">
+          <i
+            class="fa-solid mr-1"
+            [class.fa-circle-check]="state() === 'ACCEPTED'"
+            [class.fa-circle-xmark]="state() === 'REVOKED'"
+            [class.fa-clock]="state() === 'PENDING'"
+            aria-hidden="true"></i>
+          {{ t(stateLabelKey(state())) }}
+        </span>
+      </div>
+
+      @if (outdated()) {
+        <p class="mt-3 flex items-start gap-2 rounded-sm border border-warn bg-warn-soft px-3 py-2 text-xs text-surface-700 dark:text-surface-200">
+          <i class="fa-solid fa-triangle-exclamation mt-0.5 text-warn-text" aria-hidden="true"></i>
+          {{ t('consent.patient_state_outdated_hint', { version: currentDocument()?.version }) }}
+        </p>
+      }
+
+      @if (latest(); as latest) {
+        <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div class="rounded-md border border-line p-3">
+            <p class="text-[11.5px] font-semibold uppercase tracking-wide text-surface-400">
+              {{ t('consent.field_version') }}
+            </p>
+            <p class="mt-1 font-display text-lg font-bold tabular-nums text-surface-900 dark:text-surface-0">
+              v{{ latest.version }}
+            </p>
+          </div>
+          <div class="rounded-md border border-line p-3">
+            <p class="text-[11.5px] font-semibold uppercase tracking-wide text-surface-400">
+              {{ t('consent.field_accepted') }}
+            </p>
+            <p class="mt-1 text-sm tabular-nums text-surface-700 dark:text-surface-200">
+              {{ formatInstant(latest.acceptedAt) }}
+            </p>
+          </div>
+          @if (latest.revokedAt) {
+            <div class="rounded-md border border-line p-3">
+              <p class="text-[11.5px] font-semibold uppercase tracking-wide text-surface-400">
+                {{ t('consent.field_revoked') }}
+              </p>
+              <p class="mt-1 text-sm tabular-nums text-surface-700 dark:text-surface-200">
+                {{ formatInstant(latest.revokedAt) }}
+              </p>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Historial -->
+    <div class="data-card">
+      <h2 class="mb-4 font-display text-lg font-bold tracking-tight text-surface-900 dark:text-surface-0">
+        {{ t('consent.history_title') }}
+      </h2>
+
+      <div class="hidden md:block table-wrapper">
+        <table [attr.aria-label]="t('consent.history_title')" tuiTable class="w-full">
+          <thead>
+            <tr>
+              <th tuiTh scope="col">{{ t('consent.field_version') }}</th>
+              <th tuiTh scope="col">{{ t('consent.history_status') }}</th>
+              <th tuiTh scope="col">{{ t('consent.field_accepted') }}</th>
+              <th tuiTh scope="col">{{ t('consent.field_revoked') }}</th>
+              <th tuiTh scope="col">{{ t('consent.history_evidence') }}</th>
+            </tr>
+          </thead>
+          <tbody tuiTbody>
+            @for (consent of consents(); track consent.id) {
+              <tr tuiTr>
+                <td tuiTd class="tabular-nums font-medium text-surface-900 dark:text-surface-0">v{{ consent.version }}</td>
+                <td tuiTd>
+                  <span tuiBadge size="s" [appearance]="rowAppearance(consent)">
+                    {{ t(rowLabelKey(consent)) }}
+                  </span>
+                </td>
+                <td tuiTd class="tabular-nums">{{ formatInstant(consent.acceptedAt) }}</td>
+                <td tuiTd class="tabular-nums">{{ consent.revokedAt ? formatInstant(consent.revokedAt) : '—' }}</td>
+                <td tuiTd class="text-[12px] text-surface-500">
+                  <span class="block">{{ consent.ip || '—' }}</span>
+                  <span class="block max-w-[22rem] truncate" [attr.title]="consent.userAgent">{{ consent.userAgent || '—' }}</span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="space-y-3 md:hidden">
+        @for (consent of consents(); track consent.id) {
+          <div class="rounded-md border border-line bg-surface-0 p-3 dark:bg-surface-800">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-medium tabular-nums text-surface-900 dark:text-surface-0">v{{ consent.version }}</span>
+              <span tuiBadge size="s" [appearance]="rowAppearance(consent)">
+                {{ t(rowLabelKey(consent)) }}
+              </span>
+            </div>
+            <dl class="mt-2 space-y-1 text-[13px]">
+              <div class="flex items-center gap-1.5">
+                <dt class="text-surface-400">{{ t('consent.field_accepted') }}</dt>
+                <dd class="tabular-nums text-surface-600 dark:text-surface-300">{{ formatInstant(consent.acceptedAt) }}</dd>
+              </div>
+              @if (consent.revokedAt) {
+                <div class="flex items-center gap-1.5">
+                  <dt class="text-surface-400">{{ t('consent.field_revoked') }}</dt>
+                  <dd class="tabular-nums text-surface-600 dark:text-surface-300">{{ formatInstant(consent.revokedAt) }}</dd>
+                </div>
+              }
+              <div class="flex items-center gap-1.5">
+                <dt class="text-surface-400">{{ t('consent.history_evidence') }}</dt>
+                <dd class="min-w-0 truncate text-surface-600 dark:text-surface-300" [attr.title]="consent.userAgent">
+                  {{ consent.ip || '—' }}
+                </dd>
+              </div>
+            </dl>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

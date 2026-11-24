@@ -333,6 +333,17 @@ export class Shell implements OnInit, OnDestroy, AfterViewInit {
     this.mobileBellMenuOpen.set(false);
   }
 
+  /** Icono del buzón según `data.type`; los tipos desconocidos usan la campana. */
+  notificationIcon(notification: NotificationDto): string {
+    const type = notification.data?.['type'] ?? '';
+    if (type === 'CONSENT_REVOKED') return 'fa-solid fa-file-signature';
+    if (type === 'MEASUREMENT_SUBMITTED') return 'fa-solid fa-weight-scale';
+    if (type === 'CHAT_MESSAGE') return 'fa-solid fa-comment';
+    if (type === 'CALENDAR_NOTE_REMINDER') return 'fa-solid fa-note-sticky';
+    if (type.startsWith('APPOINTMENT_')) return 'fa-solid fa-calendar-check';
+    return 'fa-solid fa-bell';
+  }
+
   /** Marca leída (si hace falta) y navega al recurso asociado según `data.type`. */
   openMailboxNotification(notification: NotificationDto): void {
     this.markNotificationRead(notification);
@@ -348,6 +359,15 @@ export class Shell implements OnInit, OnDestroy, AfterViewInit {
       const patientId = notification.data?.['patientId'];
       if (patientId) {
         this.router.navigate(['/users', patientId], { queryParams: { tab: 'measurements' } });
+      }
+      return;
+    }
+    if (type === 'CONSENT_REVOKED') {
+      // El paciente revocó el consentimiento: se abre su ficha en la pestaña
+      // de consentimiento para revisar el estado y el historial.
+      const patientId = notification.data?.['patientId'];
+      if (patientId) {
+        this.router.navigate(['/users', patientId], { queryParams: { tab: 'consent' } });
       }
       return;
     }

@@ -7,6 +7,7 @@ import { ScheduleSettings } from './components/schedule-settings';
 import { TenantAddressSettings } from './components/tenant-address-settings';
 import { AssistantSettings } from './components/assistant-settings';
 import { ExchangeGroupsSettings } from './components/exchange-groups-settings';
+import { ConsentSettings } from './components/consent-settings';
 import { IfPermissionDirective } from '../../core/permissions/if-permission.directive';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { TenantContextService } from '../../core/tenant/tenant-context.service';
@@ -22,7 +23,7 @@ import { HOLIDAY_OPENER } from '../assistant/mascot/fill/surfaces/holiday.surfac
  * permite enlazar (y que la mascota abra) una sección concreta sin que nadie
  * tenga que saberse el índice de la pestaña.
  */
-const TABS = ['branding', 'appointment-types', 'schedules', 'address', 'assistant', 'exchange'] as const;
+const TABS = ['branding', 'appointment-types', 'schedules', 'address', 'assistant', 'exchange', 'consent'] as const;
 
 @Component({
   selector: 'app-settings',
@@ -35,6 +36,7 @@ const TABS = ['branding', 'appointment-types', 'schedules', 'address', 'assistan
     TenantAddressSettings,
     AssistantSettings,
     ExchangeGroupsSettings,
+    ConsentSettings,
     IfPermissionDirective,
     TranslocoDirective,
   ],
@@ -49,6 +51,9 @@ export default class SettingsPage {
   readonly exchangeEnabled = computed(
     () => this.tenantCtx.tenantProfile()?.preferences?.exchange_groups_enabled === true
   );
+
+  /** La sección de consentimiento exige `MANAGE_CONSENT` (ADMIN). */
+  readonly canManageConsent = computed(() => this.tenantCtx.hasPermission('MANAGE_CONSENT'));
 
   constructor() {
     // Los openers de Ajustes se registran AQUÍ y no en cada sección, porque

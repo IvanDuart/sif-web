@@ -1,0 +1,189 @@
+<div *transloco="let t" class="space-y-5">
+  <header class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+    <div class="min-w-0">
+      <h2 class="font-display text-[18px] font-bold tracking-tight text-surface-900 dark:text-surface-0">
+        {{ t('consent.title') }}
+      </h2>
+      <p class="mt-1 text-[13px] text-surface-400">{{ t('consent.subtitle') }}</p>
+    </div>
+    <button type="button" tuiButton appearance="primary" size="m" (click)="createDocument()">
+      <i class="fa-solid fa-plus mr-1" aria-hidden="true"></i>
+      {{ t('consent.new_version') }}
+    </button>
+  </header>
+
+  <!-- Interruptor del centro: solo tiene sentido con un documento publicado. -->
+  <div class="data-card space-y-2">
+    <div class="flex items-start gap-3">
+      <input
+        id="consentRequired"
+        type="checkbox"
+        tuiSwitch
+        [ngModel]="consentRequired()"
+        (ngModelChange)="toggleRequired($event)"
+        [disabled]="!publishedDocument() || savingRequired()" />
+      <div class="min-w-0">
+        <label
+          for="consentRequired"
+          class="cursor-pointer text-sm font-medium text-surface-700 dark:text-surface-200"
+          [class.cursor-not-allowed]="!publishedDocument()"
+          [class.opacity-60]="!publishedDocument()"
+        >
+          {{ t('consent.required_toggle') }}
+        </label>
+        <p class="mt-0.5 text-xs text-surface-400">{{ t('consent.required_hint') }}</p>
+        @if (!publishedDocument()) {
+          <p class="mt-1 text-xs text-warn-text">{{ t('consent.required_disabled_hint') }}</p>
+        }
+      </div>
+      @if (savingRequired()) {
+        <i class="fa-solid fa-spinner fa-spin ml-auto mt-1 text-surface-400" aria-hidden="true"></i>
+      }
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="flex justify-center py-10">
+      <div class="loading-spinner"></div>
+    </div>
+  } @else if (loadError()) {
+    <div class="data-card flex flex-col items-start gap-3">
+      <p class="text-sm text-surface-600 dark:text-surface-300">{{ t('consent.load_error') }}</p>
+      <button type="button" tuiButton appearance="secondary" size="m" (click)="loadDocuments()">
+        <i class="fa-solid fa-rotate-right mr-1" aria-hidden="true"></i>
+        {{ t('common.retry') }}
+      </button>
+    </div>
+  } @else if (documents().length === 0) {
+    <div class="data-card">
+      <app-empty-state
+        icon="fa-solid fa-file-signature"
+        [title]="t('consent.empty')"
+        [description]="t('consent.empty_description')"
+        [actionLabel]="t('consent.create_first')"
+        actionIcon="fa-solid fa-plus"
+        (action)="createDocument()">
+      </app-empty-state>
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
+      <section class="data-card p-3" [attr.aria-label]="t('consent.versions')">
+        <h3 class="mb-2 px-1 text-[12px] font-semibold uppercase tracking-widest text-surface-400">
+          {{ t('consent.versions') }}
+        </h3>
+        <ul class="space-y-1">
+          @for (doc of documents(); track doc.id) {
+            <li>
+              <button
+                type="button"
+                class="flex w-full flex-col gap-1 rounded-sm px-2.5 py-2 text-left transition-colors"
+                [class]="selected()?.id === doc.id
+                  ? 'bg-brand-tint-10 text-primary-700 dark:text-primary-300'
+                  : 'text-surface-600 hover:bg-surface-100 dark:text-surface-300 dark:hover:bg-surface-800'"
+                [attr.aria-current]="selected()?.id === doc.id ? 'true' : null"
+                (click)="select(doc)">
+                <span class="flex w-full items-center gap-2">
+                  <span class="min-w-0 flex-1 truncate text-sm"
+                    [class.font-medium]="selected()?.id === doc.id">
+                    v{{ doc.version }} · {{ doc.title }}
+                  </span>
+                  <span tuiBadge size="s" [appearance]="statusAppearance(doc.status)">
+                    {{ t(statusLabelKey(doc.status)) }}
+                  </span>
+                </span>
+                <span class="text-[11.5px] text-surface-400">
+                  @if (doc.publishedAt) {
+                    {{ t('consent.published_on', { date: formatInstant(doc.publishedAt) }) }}
+                  } @else {
+                    {{ t('consent.created_on', { date: formatInstant(doc.createdAt) }) }}
+                  }
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section class="data-card" [attr.aria-label]="t('consent.selected_document')">
+        @if (selected(); as doc) {
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="font-display text-base font-bold text-surface-900 dark:text-surface-0">
+                  {{ doc.title }}
+                </h3>
+                <span tuiBadge [appearance]="statusAppearance(doc.status)">
+                  {{ t(statusLabelKey(doc.status)) }}
+                </span>
+              </div>
+              <dl class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[12.5px] text-surface-500">
+                <div class="flex items-center gap-1.5">
+                  <dt class="text-surface-400">{{ t('consent.field_version') }}</dt>
+                  <dd class="tabular-nums">v{{ doc.version }}</dd>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <dt class="text-surface-400">{{ t('consent.field_language') }}</dt>
+                  <dd class="uppercase">{{ doc.language }}</dd>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <dt class="text-surface-400">{{ t('consent.field_created') }}</dt>
+                  <dd class="tabular-nums">{{ formatInstant(doc.createdAt) }}</dd>
+                </div>
+                @if (doc.publishedAt) {
+                  <div class="flex items-center gap-1.5">
+                    <dt class="text-surface-400">{{ t('consent.field_published') }}</dt>
+                    <dd class="tabular-nums">{{ formatInstant(doc.publishedAt) }}</dd>
+                  </div>
+                }
+              </dl>
+            </div>
+
+            <div class="flex shrink-0 flex-wrap items-center gap-2">
+              @if (doc.status === 'DRAFT') {
+                <button type="button" tuiButton appearance="secondary" size="m" (click)="editDraft(doc)">
+                  <i class="fa-solid fa-pen mr-1" aria-hidden="true"></i>
+                  {{ t('consent.edit_draft') }}
+                </button>
+                <button
+                  type="button"
+                  tuiButton
+                  appearance="primary"
+                  size="m"
+                  [disabled]="savingPublish()"
+                  (click)="publish(doc)">
+                  @if (savingPublish()) {
+                    <i class="fa-solid fa-spinner fa-spin mr-1" aria-hidden="true"></i>
+                  } @else {
+                    <i class="fa-solid fa-paper-plane mr-1" aria-hidden="true"></i>
+                  }
+                  {{ t('consent.publish') }}
+                </button>
+              } @else {
+                <button type="button" tuiButton appearance="secondary" size="m" (click)="createDocument(doc)">
+                  <i class="fa-solid fa-copy mr-1" aria-hidden="true"></i>
+                  {{ t('consent.create_from_version') }}
+                </button>
+              }
+            </div>
+          </div>
+
+          @if (doc.status === 'DRAFT') {
+            <p class="mt-3 flex items-start gap-2 rounded-sm border border-line px-3 py-2 text-xs text-surface-500">
+              <i class="fa-solid fa-circle-info mt-0.5" aria-hidden="true"></i>
+              {{ t('consent.draft_notice') }}
+            </p>
+          } @else {
+            <p class="mt-3 flex items-start gap-2 rounded-sm border border-line px-3 py-2 text-xs text-surface-500">
+              <i class="fa-solid fa-lock mt-0.5" aria-hidden="true"></i>
+              {{ t('consent.read_only_notice') }}
+            </p>
+          }
+
+          <div class="mt-4 max-h-[30rem] overflow-y-auto rounded-md border border-line bg-surface-0 p-4 dark:bg-surface-900">
+            <app-markdown-view [text]="doc.content" />
+          </div>
+        }
+      </section>
+    </div>
+  }
+</div>

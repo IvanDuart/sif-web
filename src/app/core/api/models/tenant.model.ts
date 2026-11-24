@@ -50,6 +50,11 @@ export interface TenantPreferences {
    * devuelve el valor efectivo (2000 si no está configurado).
    */
   default_water_goal_ml?: number;
+  /**
+   * Exige aceptar el consentimiento vigente a los pacientes (Fase 1C · C1).
+   * Por defecto `false`; se cambia con `PATCH /tenant/{id}/preferences`.
+   */
+  consent_required?: boolean;
 }
 
 /**

@@ -1,0 +1,92 @@
+<div *transloco="let t" class="w-full">
+  <form [formGroup]="form" (ngSubmit)="save()" class="flex flex-col gap-4 pt-1">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-[140px_minmax(0,1fr)]">
+      <div>
+        <tui-textfield class="w-full">
+          <label tuiLabel for="consentLanguage">{{ t('consent.field_language') }}</label>
+          <input
+            id="consentLanguage"
+            tuiInput
+            formControlName="language"
+            maxlength="10"
+            autocomplete="off"
+            placeholder="es" />
+        </tui-textfield>
+        <tui-error formControlName="language" />
+      </div>
+
+      <div>
+        <tui-textfield class="w-full">
+          <label tuiLabel for="consentTitle">{{ t('consent.field_title') }}</label>
+          <input
+            id="consentTitle"
+            tuiInput
+            formControlName="title"
+            maxlength="200"
+            autocomplete="off"
+            [placeholder]="t('consent.field_title_placeholder')" />
+        </tui-textfield>
+        <tui-error formControlName="title" />
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <p class="text-xs text-surface-400">{{ t('consent.markdown_hint') }}</p>
+      @if (!isEdit && !usedTemplate()) {
+        <button type="button" tuiButton appearance="secondary" size="s" (click)="useTemplate()">
+          <i class="fa-solid fa-file-lines mr-1.5" aria-hidden="true"></i>
+          {{ t('consent.use_template') }}
+        </button>
+      }
+    </div>
+
+    @if (usedTemplate()) {
+      <p class="flex items-start gap-2 rounded-sm border border-warn bg-warn-soft px-3 py-2 text-xs text-surface-700 dark:text-surface-200">
+        <i class="fa-solid fa-triangle-exclamation mt-0.5 text-warn-text" aria-hidden="true"></i>
+        {{ t('consent.template_legal_note') }}
+      </p>
+    }
+
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div class="flex min-w-0 flex-col gap-1.5">
+        <tui-textfield class="w-full">
+          <label tuiLabel for="consentContent">{{ t('consent.field_content') }}</label>
+          <textarea
+            id="consentContent"
+            tuiTextarea
+            formControlName="content"
+            rows="14"
+            maxlength="100000"
+            class="font-mono text-[13px]"
+            [placeholder]="t('consent.field_content_placeholder')"></textarea>
+        </tui-textfield>
+        <div class="flex items-center justify-between text-[11.5px] text-surface-400">
+          <span>{{ t('consent.markdown_help') }}</span>
+          <span class="tabular-nums">{{ content().length }} / 100000</span>
+        </div>
+        <tui-error formControlName="content" />
+      </div>
+
+      <div class="flex min-w-0 flex-col gap-1.5">
+        <span class="text-[12px] font-semibold uppercase tracking-widest text-surface-400">
+          {{ t('consent.preview') }}
+        </span>
+        <div class="max-h-[26rem] min-h-[14rem] overflow-y-auto rounded-md border border-line bg-surface-0 p-4 dark:bg-surface-900">
+          <app-markdown-view [text]="previewContent()" />
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-2 flex justify-end gap-2 border-t border-line pt-4">
+      <button tuiButton appearance="secondary" size="m" type="button" (click)="cancel()">
+        {{ t('common.cancel') }}
+      </button>
+      <button tuiButton size="m" type="submit" [disabled]="saving()">
+        @if (saving()) {
+          <i class="fa-solid fa-spinner fa-spin mr-1.5" aria-hidden="true"></i>
+        }
+        {{ t('consent.save_draft') }}
+      </button>
+    </div>
+  </form>
+</div>

@@ -42,6 +42,7 @@ import { AssignMenuTemplateDialog } from './assign-menu-template.dialog';
 import { AssignNutritionistDialog, AssignNutritionistDialogInput } from './assign-nutritionist.dialog';
 import { ClinicalStatusDialog, ClinicalStatusDialogInput } from './clinical-status.dialog';
 import { PatientDiaryTab } from './patient-diary-tab';
+import { PatientConsentTab } from './patient-consent-tab';
 import { ClinicalStatusChangeDto } from '../../core/api/models/user.model';
 import { MenuUploadDialog } from '../menus/menu-upload.dialog';
 import { MenuFormDialog } from '../menus/menu-form.dialog';
@@ -213,7 +214,8 @@ export interface ProfileFigure {
     TuiDropdown,
     TuiDataList,
     PaginationFooter,
-    PatientDiaryTab
+    PatientDiaryTab,
+    PatientConsentTab
   ],
   templateUrl: './user-detail.page.html'
 })
@@ -430,6 +432,8 @@ export default class UserDetailPage implements OnInit, OnDestroy {
     () => this.permissionsService.has('VIEW_PATIENT_DIARY') || this.canViewPatientProfile()
   );
   canManageUsers = computed(() => this.permissionsService.has('MANAGE_USER'));
+  /** Consentimiento RGPD del paciente (Fase 1C · C1). */
+  canViewConsent = computed(() => this.permissionsService.has('VIEW_CONSENT'));
 
   /** `true` si el estado clínico bloquea cualquier escritura bajo el tenant (P1). */
   readonly isClinicalReadOnly = computed(() => {
@@ -1117,6 +1121,10 @@ export default class UserDetailPage implements OnInit, OnDestroy {
 
     if (this.canViewAppointments()) {
       items.push({ id: 'appointments', label: 'appointments.history_title', icon: 'fa-solid fa-clock-rotate-left' });
+    }
+
+    if (this.canViewConsent()) {
+      items.push({ id: 'consent', label: 'consent.tab_label', icon: 'fa-solid fa-file-signature' });
     }
 
     return items;

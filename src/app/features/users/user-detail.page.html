@@ -1618,6 +1618,13 @@
           <app-water-intake-widget [patientId]="userId" />
         </div>
       }
+
+      <!-- TAB: Consentimiento RGPD (Fase 1C · C1) -->
+      @if (canViewConsent()) {
+        @if (activeTabId() === 'consent') {
+          <app-patient-consent-tab [userId]="userId" />
+        }
+      }
     }
   </boneyard-skeleton>
 </div>

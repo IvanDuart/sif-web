@@ -22,7 +22,8 @@ export type AppNotificationType =
   | 'APPOINTMENT_REMINDER'
   | 'CALENDAR_NOTE_REMINDER'
   | 'CHAT_MESSAGE'
-  | 'MEASUREMENT_SUBMITTED';
+  | 'MEASUREMENT_SUBMITTED'
+  | 'CONSENT_REVOKED';
 
 /**
  * Datos estructurados del aviso. **Todos los valores son cadenas**, incluidos
