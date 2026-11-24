@@ -1,0 +1,116 @@
+<div class="space-y-4" *transloco="let t">
+  @if (title()) {
+    <div>
+      <p class="text-[12px] font-semibold uppercase tracking-widest text-surface-400">{{ t('forms.preview_label') }}</p>
+      <h3 class="mt-1 font-display text-lg font-bold tracking-tight text-surface-900 dark:text-surface-0">
+        {{ title() }}
+      </h3>
+      @if (description()) {
+        <p class="mt-1 text-[13px] leading-relaxed text-surface-500 dark:text-surface-400">{{ description() }}</p>
+      }
+    </div>
+  }
+
+  @for (question of schema().questions; track question.id; let index = $index) {
+    <div class="rounded-md border border-line bg-surface-0 p-4 dark:bg-surface-900">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-sm font-medium text-surface-900 dark:text-surface-0">
+            <span class="mr-1.5 tabular-nums text-surface-400">{{ index + 1 }}.</span>
+            {{ question.label || t('forms.untitled_question') }}
+            @if (isRequired(question)) {
+              <span class="ml-0.5 text-err-text" [attr.title]="t('forms.required')">*</span>
+            }
+          </p>
+          @if (question.help) {
+            <p class="mt-0.5 text-xs leading-relaxed text-surface-400">{{ question.help }}</p>
+          }
+        </div>
+        <span class="shrink-0 text-[11px] uppercase tracking-wide text-surface-300 dark:text-surface-600">
+          {{ t('forms.type_' + question.type.toLowerCase()) }}
+        </span>
+      </div>
+
+      <div class="mt-3">
+        @switch (question.type) {
+          @case ('SHORT_TEXT') {
+            <div class="rounded-md border border-dashed border-line-strong px-3 py-2 text-[13px] text-surface-300 dark:text-surface-600">
+              {{ t('forms.preview_short_text') }}
+            </div>
+          }
+          @case ('LONG_TEXT') {
+            <div class="rounded-md border border-dashed border-line-strong px-3 py-4 text-[13px] text-surface-300 dark:text-surface-600">
+              {{ t('forms.preview_long_text') }}
+            </div>
+          }
+          @case ('NUMBER') {
+            <div class="flex items-center gap-2 rounded-md border border-dashed border-line-strong px-3 py-2 text-[13px] text-surface-300 dark:text-surface-600">
+              <span class="tabular-nums">0</span>
+              @if (question.unit) {
+                <span class="text-surface-400">{{ question.unit }}</span>
+              }
+              @if ((question.min !== null && question.min !== undefined) || (question.max !== null && question.max !== undefined)) {
+                <span class="ml-auto text-[11.5px] tabular-nums">
+                  {{ t('forms.preview_range', { min: question.min ?? '—', max: question.max ?? '—' }) }}
+                </span>
+              }
+            </div>
+          }
+          @case ('DATE') {
+            <div class="inline-flex items-center gap-2 rounded-md border border-dashed border-line-strong px-3 py-2 text-[13px] text-surface-300 dark:text-surface-600">
+              <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+              {{ t('forms.preview_date') }}
+            </div>
+          }
+          @case ('YES_NO') {
+            <div class="flex flex-wrap gap-2">
+              <span class="rounded-pill border border-line px-3 py-1 text-[13px] text-surface-500 dark:text-surface-400">
+                {{ t('common.yes') }}
+              </span>
+              <span class="rounded-pill border border-line px-3 py-1 text-[13px] text-surface-500 dark:text-surface-400">
+                {{ t('common.no') }}
+              </span>
+            </div>
+          }
+          @case ('SINGLE_CHOICE') {
+            <ul class="space-y-1.5">
+              @for (option of question.options ?? []; track $index) {
+                <li class="flex items-center gap-2.5 text-[13px] text-surface-600 dark:text-surface-300">
+                  <span class="inline-block size-3.5 shrink-0 rounded-full border border-line-strong" aria-hidden="true"></span>
+                  {{ option || '—' }}
+                </li>
+              }
+            </ul>
+          }
+          @case ('MULTI_CHOICE') {
+            <ul class="space-y-1.5">
+              @for (option of question.options ?? []; track $index) {
+                <li class="flex items-center gap-2.5 text-[13px] text-surface-600 dark:text-surface-300">
+                  <span class="inline-block size-3.5 shrink-0 rounded-[3px] border border-line-strong" aria-hidden="true"></span>
+                  {{ option || '—' }}
+                </li>
+              }
+            </ul>
+          }
+          @case ('SCALE') {
+            <div>
+              <div class="flex gap-1">
+                @for (value of scaleValues(question); track value) {
+                  <span class="flex h-7 flex-1 items-center justify-center rounded-sm bg-surface-100 text-[11px] tabular-nums text-surface-400 dark:bg-surface-800">
+                    {{ value }}
+                  </span>
+                }
+              </div>
+              @if (question.minLabel || question.maxLabel) {
+                <div class="mt-1 flex justify-between text-[11.5px] text-surface-400">
+                  <span>{{ question.minLabel || '' }}</span>
+                  <span>{{ question.maxLabel || '' }}</span>
+                </div>
+              }
+            </div>
+          }
+        }
+      </div>
+    </div>
+  }
+</div>

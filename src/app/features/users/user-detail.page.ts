@@ -43,6 +43,7 @@ import { AssignNutritionistDialog, AssignNutritionistDialogInput } from './assig
 import { ClinicalStatusDialog, ClinicalStatusDialogInput } from './clinical-status.dialog';
 import { PatientDiaryTab } from './patient-diary-tab';
 import { PatientConsentTab } from './patient-consent-tab';
+import { PatientFormsTab } from './patient-forms-tab';
 import { ClinicalStatusChangeDto } from '../../core/api/models/user.model';
 import { MenuUploadDialog } from '../menus/menu-upload.dialog';
 import { MenuFormDialog } from '../menus/menu-form.dialog';
@@ -215,7 +216,8 @@ export interface ProfileFigure {
     TuiDataList,
     PaginationFooter,
     PatientDiaryTab,
-    PatientConsentTab
+    PatientConsentTab,
+    PatientFormsTab
   ],
   templateUrl: './user-detail.page.html'
 })
@@ -434,6 +436,8 @@ export default class UserDetailPage implements OnInit, OnDestroy {
   canManageUsers = computed(() => this.permissionsService.has('MANAGE_USER'));
   /** Consentimiento RGPD del paciente (Fase 1C · C1). */
   canViewConsent = computed(() => this.permissionsService.has('VIEW_CONSENT'));
+  /** Formularios del paciente (Fase 1C · C2). */
+  canViewForms = computed(() => this.permissionsService.has('VIEW_FORMS'));
 
   /** `true` si el estado clínico bloquea cualquier escritura bajo el tenant (P1). */
   readonly isClinicalReadOnly = computed(() => {
@@ -1097,6 +1101,12 @@ export default class UserDetailPage implements OnInit, OnDestroy {
   private pendingTabId: string | null = null;
   private tabSub?: Subscription;
 
+  /**
+   * Asignación que debe abrirse en la pestaña Formularios. La usa la
+   * notificación `FORM_COMPLETED` (`?tab=forms&assignment=<id>`).
+   */
+  readonly formsAssignmentId = signal<string | null>(null);
+
   protected readonly tabs = computed(() => {
     const items: { id: string; label: string; defaultValue?: string; icon: string }[] = [];
 
@@ -1125,6 +1135,10 @@ export default class UserDetailPage implements OnInit, OnDestroy {
 
     if (this.canViewConsent()) {
       items.push({ id: 'consent', label: 'consent.tab_label', icon: 'fa-solid fa-file-signature' });
+    }
+
+    if (this.canViewForms()) {
+      items.push({ id: 'forms', label: 'forms.tab_label', icon: 'fa-solid fa-clipboard-question' });
     }
 
     return items;
@@ -1201,6 +1215,7 @@ export default class UserDetailPage implements OnInit, OnDestroy {
     this.tabSub = this.route.queryParamMap.subscribe(params => {
       const tabId = params.get('tab');
       this.pendingTabId = tabId;
+      this.formsAssignmentId.set(params.get('assignment'));
       if (!tabId) return;
       if (this.user()) this.applyPendingTab();
     });

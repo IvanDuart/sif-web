@@ -55,6 +55,7 @@ const NAV_ITEMS: NavItem[] = [
   { labelKey: 'shopping_list', icon: 'fa-solid fa-cart-shopping', route: '/shopping-lists', permission: 'VIEW_MENU' },
   { labelKey: 'evolution', icon: 'fa-solid fa-chart-line', route: '/evolution', permission: 'VIEW_EVOLUTION' },
   { labelKey: 'templates', icon: 'fa-solid fa-clipboard-list', route: '/templates', permission: 'MANAGE_TEMPLATE' },
+  { labelKey: 'forms', icon: 'fa-solid fa-clipboard-question', route: '/forms', permission: 'MANAGE_FORMS' },
   { labelKey: 'recipes', icon: 'fa-solid fa-book-open', route: '/recipes', permission: 'MANAGE_RECIPES' },
   { labelKey: 'billing', icon: 'fa-solid fa-credit-card', route: '/billing', permission: 'VIEW_BILLING' },
   { labelKey: 'settings', icon: 'fa-solid fa-gear', route: '/settings', permission: 'MANAGE_TENANT_BRANDING' },
@@ -337,6 +338,8 @@ export class Shell implements OnInit, OnDestroy, AfterViewInit {
   notificationIcon(notification: NotificationDto): string {
     const type = notification.data?.['type'] ?? '';
     if (type === 'CONSENT_REVOKED') return 'fa-solid fa-file-signature';
+    if (type === 'FORM_COMPLETED') return 'fa-solid fa-clipboard-check';
+    if (type === 'FORM_ASSIGNED') return 'fa-solid fa-clipboard-question';
     if (type === 'MEASUREMENT_SUBMITTED') return 'fa-solid fa-weight-scale';
     if (type === 'CHAT_MESSAGE') return 'fa-solid fa-comment';
     if (type === 'CALENDAR_NOTE_REMINDER') return 'fa-solid fa-note-sticky';
@@ -368,6 +371,20 @@ export class Shell implements OnInit, OnDestroy, AfterViewInit {
       const patientId = notification.data?.['patientId'];
       if (patientId) {
         this.router.navigate(['/users', patientId], { queryParams: { tab: 'consent' } });
+      }
+      return;
+    }
+    if (type === 'FORM_COMPLETED') {
+      // El paciente completó un formulario: se abre su ficha en la pestaña
+      // Formularios con esa asignación ya abierta.
+      const patientId = notification.data?.['patientId'];
+      const assignmentId = notification.data?.['entityId'];
+      if (patientId) {
+        this.router.navigate(['/users', patientId], {
+          queryParams: assignmentId
+            ? { tab: 'forms', assignment: assignmentId }
+            : { tab: 'forms' },
+        });
       }
       return;
     }

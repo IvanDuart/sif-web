@@ -1,0 +1,105 @@
+<div class="space-y-5 py-5" *transloco="let t">
+  <div class="data-card">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div class="min-w-0">
+        <h2 class="font-display text-lg font-bold tracking-tight text-surface-900 dark:text-surface-0">
+          {{ t('forms.patient_tab_title') }}
+        </h2>
+        <p class="mt-1 text-[13px] leading-relaxed text-surface-400">{{ t('forms.patient_tab_hint') }}</p>
+      </div>
+      @if (canManage()) {
+        <button type="button" tuiButton size="m" (click)="send()">
+          <i class="fa-solid fa-paper-plane mr-1" aria-hidden="true"></i>
+          {{ t('forms.send') }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="flex justify-center py-10">
+      <div class="loading-spinner"></div>
+    </div>
+  } @else if (loadError()) {
+    <div class="data-card flex flex-col items-start gap-3">
+      <p class="text-sm text-surface-600 dark:text-surface-300">{{ t('forms.list_load_error') }}</p>
+      <button type="button" tuiButton appearance="secondary" size="m" (click)="load()">
+        <i class="fa-solid fa-rotate-right mr-1" aria-hidden="true"></i>
+        {{ t('common.retry') }}
+      </button>
+    </div>
+  } @else if (assignments().length === 0) {
+    <div class="data-card">
+      <app-empty-state
+        icon="fa-solid fa-clipboard-question"
+        [title]="t('forms.patient_empty_title')"
+        [description]="t('forms.patient_empty_description')"
+        [actionLabel]="canManage() ? t('forms.send') : undefined"
+        actionIcon="fa-solid fa-paper-plane"
+        (action)="send()">
+      </app-empty-state>
+    </div>
+  } @else {
+    @for (group of groups(); track group.status) {
+      <section class="space-y-2.5">
+        <h3 class="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-widest text-surface-400">
+          {{ t(group.labelKey) }}
+          <span class="tabular-nums">({{ group.items.length }})</span>
+        </h3>
+
+        <ul class="divide-y divide-line overflow-hidden rounded-md border border-line">
+          @for (assignment of group.items; track assignment.id) {
+            <li class="bg-surface-0 px-4 py-3.5 dark:bg-surface-900">
+              <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <p class="font-medium text-surface-900 dark:text-surface-0">{{ assignment.formName }}</p>
+                    <span tuiBadge size="s" appearance="neutral">v{{ assignment.version }}</span>
+                    <span tuiBadge size="s" [appearance]="statusAppearance(assignment.status)">
+                      {{ statusLabel(assignment.status) }}
+                    </span>
+                  </div>
+                  <p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12.5px] tabular-nums text-surface-400">
+                    <span>{{ t('forms.assigned_on', { date: formatInstant(assignment.createdAt) }) }}</span>
+                    @if (assignment.dueDate) {
+                      <span>· {{ t('forms.due_date_short', { date: assignment.dueDate }) }}</span>
+                    }
+                    @if (assignment.completedAt) {
+                      <span>· {{ t('forms.completed_on', { date: formatInstant(assignment.completedAt) }) }}</span>
+                    }
+                    <span>· {{ t('forms.assigned_by', { name: assignedBy(assignment) }) }}</span>
+                  </p>
+                </div>
+
+                <div class="flex shrink-0 items-center gap-1">
+                  <button type="button" tuiButton appearance="secondary" size="s" (click)="open(assignment)">
+                    <i class="fa-solid fa-eye mr-1" aria-hidden="true"></i>
+                    {{ assignment.status === 'PENDING' ? t('forms.view') : t('forms.view_answers') }}
+                  </button>
+                  @if (assignment.status === 'PENDING' && canManage()) {
+                    <button
+                      type="button"
+                      tuiButton
+                      appearance="flat"
+                      size="s"
+                      class="text-err-text"
+                      [disabled]="cancelingId() === assignment.id"
+                      (click)="cancel(assignment)"
+                      [attr.title]="t('forms.cancel_assignment')"
+                      [attr.aria-label]="t('forms.cancel_assignment') + ': ' + assignment.formName">
+                      @if (cancelingId() === assignment.id) {
+                        <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                      } @else {
+                        <i class="fa-solid fa-ban" aria-hidden="true"></i>
+                      }
+                    </button>
+                  }
+                </div>
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  }
+</div>

@@ -1,0 +1,54 @@
+<div *transloco="let t" class="w-full">
+  <form [formGroup]="form" (ngSubmit)="save()" class="flex flex-col gap-4 pt-1">
+    <p class="text-[13px] leading-relaxed text-surface-500 dark:text-surface-400">
+      {{ t('forms.assign_hint', { name: context.data.patientName }) }}
+    </p>
+
+    <div>
+      <tui-textfield class="w-full" tuiChevron [stringify]="templateStringify">
+        <label tuiLabel for="assignFormTemplate">{{ t('forms.field_template') }}</label>
+        <input
+          id="assignFormTemplate"
+          tuiSelect
+          formControlName="formId"
+          [placeholder]="loadingTemplates() ? t('common.loading') : t('forms.select_template')" />
+        <tui-data-list-wrapper *tuiDropdown [items]="templateIds()" />
+      </tui-textfield>
+      <tui-error formControlName="formId" />
+      @if (!loadingTemplates() && templates().length === 0) {
+        <p class="mt-1 text-[12px] text-warn-text">{{ t('forms.no_active_templates') }}</p>
+      }
+    </div>
+
+    <div>
+      <tui-textfield class="w-full" [tuiTextfieldCleaner]="true">
+        <label tuiLabel for="assignFormDueDate">{{ t('forms.field_due_date') }}</label>
+        <input
+          id="assignFormDueDate"
+          tuiInputDate
+          formControlName="dueDate"
+          [min]="today" />
+        <tui-calendar *tuiDropdown />
+      </tui-textfield>
+      <p class="mt-1 text-[11.5px] text-surface-400">{{ t('forms.due_date_hint') }}</p>
+    </div>
+
+    @if (submitError(); as error) {
+      <p class="rounded-md border border-err bg-err-soft px-3 py-2.5 text-[12.5px] leading-relaxed text-err-text">
+        <i class="fa-solid fa-circle-exclamation mr-1.5" aria-hidden="true"></i>{{ error }}
+      </p>
+    }
+
+    <div class="mt-1 flex justify-end gap-2 border-t border-line pt-4">
+      <button type="button" tuiButton appearance="secondary" size="m" (click)="cancel()">
+        {{ t('common.cancel') }}
+      </button>
+      <button type="submit" tuiButton size="m" [disabled]="saving() || form.invalid">
+        @if (saving()) {
+          <i class="fa-solid fa-spinner fa-spin mr-1.5" aria-hidden="true"></i>
+        }
+        {{ t('forms.send') }}
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,169 @@
+<div class="space-y-6 pb-4" *transloco="let t">
+  <!-- ═══════════ Cabecera ═══════════ -->
+  <header class="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-6">
+    <div class="min-w-0">
+      <h1
+        class="font-display text-[26px] font-bold leading-tight tracking-tight text-surface-900 text-balance dark:text-surface-0 lg:text-[32px]"
+      >
+        {{ t('forms.title') }}
+      </h1>
+      <p class="mt-1.5 text-[13px] tabular-nums text-surface-400">
+        {{ t('forms.count', { total: templates().length, active: activeCount() }) }}
+      </p>
+      <p class="mt-1 max-w-[70ch] text-[13px] leading-relaxed text-surface-400">
+        {{ t('forms.subtitle') }}
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5 lg:ml-auto">
+      <button type="button" tuiButton size="m" (click)="create()">
+        <i class="fa-solid fa-plus mr-1" aria-hidden="true"></i>
+        {{ t('forms.create') }}
+      </button>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="flex justify-center py-10">
+      <div class="loading-spinner"></div>
+    </div>
+  } @else if (loadError()) {
+    <div class="data-card flex flex-col items-start gap-3">
+      <p class="text-sm text-surface-600 dark:text-surface-300">{{ t('forms.load_error') }}</p>
+      <button type="button" tuiButton appearance="secondary" size="m" (click)="load()">
+        <i class="fa-solid fa-rotate-right mr-1" aria-hidden="true"></i>
+        {{ t('common.retry') }}
+      </button>
+    </div>
+  } @else if (templates().length === 0) {
+    <div class="table-wrapper">
+      <app-empty-state
+        icon="fa-solid fa-clipboard-question"
+        [title]="t('forms.empty_title')"
+        [description]="t('forms.empty_description')"
+        [actionLabel]="t('forms.create_first')"
+        actionIcon="fa-solid fa-plus"
+        (action)="create()">
+      </app-empty-state>
+    </div>
+  } @else {
+    <!-- Tabla (escritorio) -->
+    <div class="hidden md:block table-wrapper">
+      <table [attr.aria-label]="t('forms.title')" tuiTable class="w-full">
+        <thead>
+          <tr>
+            <th tuiTh scope="col">{{ t('forms.field_name') }}</th>
+            <th tuiTh scope="col" class="w-24">{{ t('forms.field_version') }}</th>
+            <th tuiTh scope="col" class="w-28">{{ t('forms.field_questions') }}</th>
+            <th tuiTh scope="col" class="w-32">{{ t('forms.field_active') }}</th>
+            <th tuiTh scope="col" class="w-40">{{ t('forms.field_created') }}</th>
+            <th tuiTh scope="col" class="w-32"><span class="sr-only">{{ t('common.actions') }}</span></th>
+          </tr>
+        </thead>
+        <tbody tuiTbody>
+          @for (template of templates(); track template.id) {
+            <tr tuiTr class="cursor-pointer" (click)="edit(template)">
+              <td tuiTd>
+                <div class="min-w-0">
+                  <p class="truncate font-medium text-surface-900 dark:text-surface-0">{{ template.name }}</p>
+                  @if (template.description) {
+                    <p class="mt-0.5 truncate text-xs text-surface-400">{{ template.description }}</p>
+                  }
+                </div>
+              </td>
+              <td tuiTd>
+                <span tuiBadge size="s" appearance="neutral">v{{ template.version }}</span>
+              </td>
+              <td tuiTd class="tabular-nums text-surface-600 dark:text-surface-300">
+                {{ template.questionCount }}
+              </td>
+              <td tuiTd (click)="$event.stopPropagation()">
+                <label class="inline-flex cursor-pointer items-center gap-2">
+                  <input
+                    type="checkbox"
+                    tuiSwitch
+                    [ngModel]="template.active"
+                    (ngModelChange)="toggleActive(template, $event)"
+                    [disabled]="savingId() === template.id"
+                    [attr.aria-label]="t('forms.field_active') + ': ' + template.name" />
+                  <span class="text-xs text-surface-500 dark:text-surface-400">
+                    {{ template.active ? t('forms.active') : t('forms.inactive') }}
+                  </span>
+                </label>
+              </td>
+              <td tuiTd class="tabular-nums text-surface-500 dark:text-surface-400">
+                {{ formatInstant(template.createdAt) }}
+              </td>
+              <td tuiTd (click)="$event.stopPropagation()">
+                <div class="flex items-center justify-end gap-1">
+                  <button
+                    type="button"
+                    tuiButton
+                    appearance="flat"
+                    size="s"
+                    (click)="edit(template)"
+                    [attr.title]="t('forms.edit')"
+                    [attr.aria-label]="t('forms.edit') + ': ' + template.name">
+                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                  </button>
+                  <button
+                    type="button"
+                    tuiButton
+                    appearance="flat"
+                    size="s"
+                    (click)="duplicate(template)"
+                    [attr.title]="t('forms.duplicate')"
+                    [attr.aria-label]="t('forms.duplicate') + ': ' + template.name">
+                    <i class="fa-solid fa-copy" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Tarjetas (móvil) -->
+    <div class="space-y-3 md:hidden">
+      @for (template of templates(); track template.id) {
+        <article class="rounded-md border border-line bg-surface-0 p-3.5 dark:bg-surface-800">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <p class="truncate font-medium text-surface-900 dark:text-surface-0">{{ template.name }}</p>
+              @if (template.description) {
+                <p class="mt-0.5 line-clamp-2 text-xs text-surface-400">{{ template.description }}</p>
+              }
+            </div>
+            <span tuiBadge size="s" appearance="neutral">v{{ template.version }}</span>
+          </div>
+          <p class="mt-2 text-[12.5px] tabular-nums text-surface-400">
+            {{ t('forms.field_questions') }}: {{ template.questionCount }} · {{ formatInstant(template.createdAt) }}
+          </p>
+          <div class="mt-3 flex items-center justify-between gap-2 border-t border-line pt-2.5">
+            <label class="inline-flex cursor-pointer items-center gap-2">
+              <input
+                type="checkbox"
+                tuiSwitch
+                [ngModel]="template.active"
+                (ngModelChange)="toggleActive(template, $event)"
+                [disabled]="savingId() === template.id"
+                [attr.aria-label]="t('forms.field_active') + ': ' + template.name" />
+              <span class="text-xs text-surface-500 dark:text-surface-400">
+                {{ template.active ? t('forms.active') : t('forms.inactive') }}
+              </span>
+            </label>
+            <div class="flex items-center gap-1">
+              <button type="button" tuiButton appearance="flat" size="s" (click)="duplicate(template)" [attr.aria-label]="t('forms.duplicate')">
+                <i class="fa-solid fa-copy" aria-hidden="true"></i>
+              </button>
+              <button type="button" tuiButton appearance="secondary" size="s" (click)="edit(template)">
+                {{ t('forms.edit') }}
+              </button>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</div>

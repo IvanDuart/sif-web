@@ -5,6 +5,7 @@ import { authGuard } from './core/auth/auth.guard';
 import { adminGuard } from './core/auth/admin.guard';
 import { chatGuard } from './core/auth/chat.guard';
 import { superAdminGuard } from './core/auth/superadmin.guard';
+import { permissionGuard } from './core/permissions/permission.guard';
 import { sandboxRoutes } from './features/sandbox/sandbox.routes';
 
 export const routes: Routes = [
@@ -83,6 +84,18 @@ export const routes: Routes = [
       {
         path: 'templates',
         loadComponent: () => import('./features/templates/templates-list.page').then(m => m.default)
+      },
+      {
+        path: 'forms',
+        canActivate: [permissionGuard],
+        data: { permission: 'MANAGE_FORMS' },
+        loadComponent: () => import('./features/forms/forms-list.page').then(m => m.default)
+      },
+      {
+        path: 'forms/:id',
+        canActivate: [permissionGuard],
+        data: { permission: 'MANAGE_FORMS' },
+        loadComponent: () => import('./features/forms/form-builder.page').then(m => m.default)
       },
       {
         path: 'templates/:id',

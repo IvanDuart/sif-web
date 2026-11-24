@@ -1,0 +1,105 @@
+<div *transloco="let t" class="w-full">
+  @if (loading()) {
+    <div class="flex justify-center py-12">
+      <div class="loading-spinner"></div>
+    </div>
+  } @else if (loadError()) {
+    <div class="flex flex-col items-start gap-3 py-4">
+      <p class="text-sm text-surface-600 dark:text-surface-300">{{ t('forms.detail_load_error') }}</p>
+      <button type="button" tuiButton appearance="secondary" size="m" (click)="load()">
+        <i class="fa-solid fa-rotate-right mr-1" aria-hidden="true"></i>
+        {{ t('common.retry') }}
+      </button>
+    </div>
+  } @else if (detail(); as detail) {
+    <div class="flex flex-col gap-4">
+      <!-- Cabecera -->
+      <div class="flex flex-col gap-3 rounded-md border border-line p-4 sm:flex-row sm:items-start sm:justify-between">
+        <div class="min-w-0">
+          <h3 class="font-display text-lg font-bold tracking-tight text-surface-900 dark:text-surface-0">
+            {{ detail.formName }}
+          </h3>
+          <p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] tabular-nums text-surface-400">
+            <span tuiBadge size="s" appearance="neutral">v{{ detail.version }}</span>
+            <span>{{ t('forms.assigned_on', { date: formatInstant(detail.createdAt) }) }}</span>
+            @if (detail.dueDate) {
+              <span>· {{ t('forms.due_date_short', { date: detail.dueDate }) }}</span>
+            }
+          </p>
+          <p class="mt-1 text-[12.5px] text-surface-400">
+            {{ t('forms.assigned_by', { name: assignedBy(detail) }) }}
+          </p>
+        </div>
+        <div class="flex flex-col items-start gap-1 sm:items-end">
+          <span tuiBadge [appearance]="statusAppearance(detail.status)">{{ statusLabel(detail.status) }}</span>
+          @if (detail.completedAt) {
+            <span class="text-[11.5px] tabular-nums text-surface-400">
+              {{ t('forms.completed_on', { date: formatInstant(detail.completedAt) }) }}
+            </span>
+          }
+        </div>
+      </div>
+
+      @if (detail.status === 'CANCELLED') {
+        <p class="flex items-start gap-2.5 rounded-md border border-line bg-surface-100 px-3.5 py-3 text-[13px] leading-relaxed text-surface-600 dark:bg-surface-800 dark:text-surface-300">
+          <i class="fa-solid fa-ban mt-0.5 shrink-0 text-surface-400" aria-hidden="true"></i>
+          {{ t('forms.cancelled_notice') }}
+        </p>
+      } @else if (!detail.response) {
+        <p class="flex items-start gap-2.5 rounded-md border border-line bg-surface-100 px-3.5 py-3 text-[13px] leading-relaxed text-surface-600 dark:bg-surface-800 dark:text-surface-300">
+          <i class="fa-solid fa-clock mt-0.5 shrink-0 text-surface-400" aria-hidden="true"></i>
+          {{ t('forms.pending_notice') }}
+        </p>
+      } @else {
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h4 class="text-[12px] font-semibold uppercase tracking-widest text-surface-400">
+            {{ t('forms.answers_title') }}
+          </h4>
+          <span class="text-[12.5px] tabular-nums text-surface-400">
+            {{ t('forms.answered_count', { answered: answeredCount(), total: questions().length }) }}
+          </span>
+        </div>
+
+        <ul class="divide-y divide-line overflow-hidden rounded-md border border-line">
+          @for (question of questions(); track question.id; let index = $index) {
+            <li class="bg-surface-0 px-4 py-3.5 dark:bg-surface-900">
+              <p class="flex flex-wrap items-baseline gap-2 text-[13.5px] font-medium text-surface-900 dark:text-surface-0">
+                <span class="tabular-nums text-surface-400">{{ index + 1 }}.</span>
+                {{ question.label }}
+                @if (question.required === true) {
+                  <span class="text-err-text" [attr.title]="t('forms.required')">*</span>
+                }
+              </p>
+              <div class="mt-1 text-sm leading-relaxed">
+                @if (missing(question)) {
+                  <span tuiBadge size="s" appearance="neutral">{{ t('forms.not_answered') }}</span>
+                } @else if (question.type === 'YES_NO') {
+                  @if (booleanAnswer(question) === true) {
+                    <span class="text-surface-800 dark:text-surface-200">
+                      <i class="fa-solid fa-check mr-1.5 text-ok" aria-hidden="true"></i>{{ t('common.yes') }}
+                    </span>
+                  } @else {
+                    <span class="text-surface-800 dark:text-surface-200">
+                      <i class="fa-solid fa-xmark mr-1.5 text-err-text" aria-hidden="true"></i>{{ t('common.no') }}
+                    </span>
+                  }
+                } @else {
+                  <span class="whitespace-pre-wrap text-surface-800 dark:text-surface-200">{{ answer(question) }}</span>
+                }
+              </div>
+              @if (question.help) {
+                <p class="mt-1 text-[11.5px] text-surface-400">{{ question.help }}</p>
+              }
+            </li>
+          }
+        </ul>
+      }
+
+      <div class="flex justify-end border-t border-line pt-4">
+        <button type="button" tuiButton appearance="secondary" size="m" (click)="close()">
+          {{ t('common.close') }}
+        </button>
+      </div>
+    </div>
+  }
+</div>

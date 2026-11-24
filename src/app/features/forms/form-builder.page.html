@@ -1,0 +1,423 @@
+<div class="space-y-5 pb-6" *transloco="let t">
+  <!-- ═══════════ Cabecera ═══════════ -->
+  <header class="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-6">
+    <div class="min-w-0">
+      <button type="button" tuiButton appearance="flat" size="s" class="-ml-2 mb-1" (click)="back()">
+        <i class="fa-solid fa-arrow-left mr-1.5" aria-hidden="true"></i>
+        {{ t('forms.back_to_list') }}
+      </button>
+      <h1 class="font-display text-[26px] font-bold leading-tight tracking-tight text-surface-900 text-balance dark:text-surface-0 lg:text-[30px]">
+        {{ t(pageTitle()) }}
+      </h1>
+      <p class="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-surface-400">
+        <span>{{ t('forms.builder_subtitle') }}</span>
+        @if (version(); as version) {
+          <span tuiBadge size="s" appearance="neutral">v{{ version }}</span>
+        }
+        @if (!isNew() && !active()) {
+          <span tuiBadge size="s" appearance="warning">{{ t('forms.inactive') }}</span>
+        }
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5 lg:ml-auto">
+      <button type="button" tuiButton appearance="secondary" size="m" (click)="showPreview.set(!showPreview())">
+        <i class="fa-solid fa-eye mr-1" aria-hidden="true"></i>
+        {{ showPreview() ? t('forms.hide_preview') : t('forms.show_preview') }}
+      </button>
+      <button type="button" tuiButton size="m" [disabled]="saving() || loading()" (click)="save()">
+        @if (saving()) {
+          <i class="fa-solid fa-spinner fa-spin mr-1.5" aria-hidden="true"></i>
+        }
+        {{ isNew() ? t('forms.create') : t('forms.save_changes') }}
+      </button>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="flex justify-center py-16">
+      <div class="loading-spinner"></div>
+    </div>
+  } @else if (loadError()) {
+    <div class="data-card flex flex-col items-start gap-3">
+      <p class="text-sm text-surface-600 dark:text-surface-300">{{ t('forms.load_error') }}</p>
+      <div class="flex gap-2">
+        <button type="button" tuiButton appearance="secondary" size="m" (click)="retry()">
+          <i class="fa-solid fa-rotate-right mr-1" aria-hidden="true"></i>
+          {{ t('common.retry') }}
+        </button>
+        <button type="button" tuiButton appearance="flat" size="m" (click)="back()">{{ t('common.cancel') }}</button>
+      </div>
+    </div>
+  } @else {
+    <div [class]="showPreview()
+      ? 'grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_380px]'
+      : 'grid grid-cols-1 items-start gap-5'">
+      <div class="min-w-0 space-y-5">
+        <!-- Aviso de versiones: editar no cambia lo que ya ven. -->
+        @if (!isNew()) {
+          <div class="flex items-start gap-2.5 rounded-md border border-warn bg-warn-soft px-3.5 py-3 text-[13px] leading-relaxed text-surface-700 dark:text-surface-200">
+            <i class="fa-solid fa-triangle-exclamation mt-0.5 shrink-0 text-warn-text" aria-hidden="true"></i>
+            <div>
+              <p>{{ t('forms.edit_warning') }}</p>
+              <p class="mt-1 text-xs text-surface-500 dark:text-surface-400">{{ t('forms.edit_warning_hint') }}</p>
+            </div>
+          </div>
+        }
+
+        @if (formError(); as error) {
+          <div class="rounded-md border border-err bg-err-soft px-3.5 py-3 text-[13px] leading-relaxed text-err-text">
+            <i class="fa-solid fa-triangle-exclamation mr-1.5" aria-hidden="true"></i>{{ error }}
+          </div>
+        }
+
+        @if (formLevelIssues().length > 0) {
+          <div class="rounded-md border border-err bg-err-soft px-3.5 py-3 text-[13px] leading-relaxed text-err-text">
+            <ul class="list-inside list-disc">
+              @for (issue of formLevelIssues(); track $index) {
+                <li>{{ issueText(issue) }}</li>
+              }
+            </ul>
+          </div>
+        }
+
+        <!-- Datos de la plantilla -->
+        <section class="data-card space-y-4">
+          <div class="flex flex-col gap-1.5">
+            <label for="formName" class="text-[13px] font-medium text-surface-500">{{ t('forms.field_name') }}</label>
+            <tui-textfield class="w-full">
+              <input
+                id="formName"
+                tuiInput
+                maxlength="200"
+                autocomplete="off"
+                [ngModel]="name()"
+                (ngModelChange)="name.set($event)"
+                [placeholder]="t('forms.name_placeholder')" />
+            </tui-textfield>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="formDescription" class="text-[13px] font-medium text-surface-500">{{ t('forms.field_description') }}</label>
+            <tui-textfield class="w-full" [tuiTextfieldCleaner]="false">
+              <textarea
+                id="formDescription"
+                tuiTextarea
+                rows="2"
+                maxlength="1000"
+                [ngModel]="description()"
+                (ngModelChange)="description.set($event)"
+                [placeholder]="t('forms.description_placeholder')"></textarea>
+            </tui-textfield>
+            <p class="text-[11.5px] text-surface-400">{{ t('forms.description_hint') }}</p>
+          </div>
+        </section>
+
+        <!-- Preguntas -->
+        <section class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-display text-lg font-bold tracking-tight text-surface-900 dark:text-surface-0">
+              {{ t('forms.questions_title') }}
+            </h2>
+            <span class="text-[12.5px] tabular-nums text-surface-400">
+              {{ t('forms.questions_count', { count: questions().length, max: 100 }) }}
+            </span>
+          </div>
+
+          @for (question of questions(); track $index; let index = $index) {
+            <article class="data-card space-y-4">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-widest text-surface-400">
+                    <span class="tabular-nums">{{ t('forms.question_number', { number: index + 1 }) }}</span>
+                    <code class="rounded-sm bg-surface-100 px-1.5 py-0.5 text-[11px] normal-case tracking-normal text-surface-500 dark:bg-surface-800 dark:text-surface-400">
+                      {{ question.id }}
+                    </code>
+                  </p>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button
+                    type="button" tuiButton appearance="flat" size="s"
+                    [disabled]="index === 0"
+                    (click)="moveQuestion(index, -1)"
+                    [attr.title]="t('forms.move_up')" [attr.aria-label]="t('forms.move_up')">
+                    <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
+                  </button>
+                  <button
+                    type="button" tuiButton appearance="flat" size="s"
+                    [disabled]="index === questions().length - 1"
+                    (click)="moveQuestion(index, 1)"
+                    [attr.title]="t('forms.move_down')" [attr.aria-label]="t('forms.move_down')">
+                    <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
+                  </button>
+                  <button
+                    type="button" tuiButton appearance="flat" size="s"
+                    (click)="duplicateQuestion(index)"
+                    [attr.title]="t('forms.duplicate_question')" [attr.aria-label]="t('forms.duplicate_question')">
+                    <i class="fa-solid fa-copy" aria-hidden="true"></i>
+                  </button>
+                  <button
+                    type="button" tuiButton appearance="flat" size="s" class="text-err-text"
+                    (click)="removeQuestion(index)"
+                    [attr.title]="t('forms.remove_question')" [attr.aria-label]="t('forms.remove_question')">
+                    <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div class="flex flex-col gap-1.5 md:col-span-2">
+                  <label [for]="'question-label-' + index" class="text-[13px] font-medium text-surface-500">
+                    {{ t('forms.field_label') }}
+                  </label>
+                  <tui-textfield class="w-full">
+                    <input
+                      [id]="'question-label-' + index"
+                      tuiInput
+                      [maxlength]="maxLabelLength"
+                      autocomplete="off"
+                      [ngModel]="question.label"
+                      (ngModelChange)="setLabel(index, $event)"
+                      [placeholder]="t('forms.label_placeholder')" />
+                  </tui-textfield>
+                  <p class="text-[11.5px] text-surface-400">{{ t('forms.id_hint') }}</p>
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                  <label [for]="'question-help-' + index" class="text-[13px] font-medium text-surface-500">
+                    {{ t('forms.field_help') }}
+                  </label>
+                  <tui-textfield class="w-full">
+                    <input
+                      [id]="'question-help-' + index"
+                      tuiInput
+                      maxlength="300"
+                      autocomplete="off"
+                      [ngModel]="question.help ?? ''"
+                      (ngModelChange)="setHelp(index, $event)"
+                      [placeholder]="t('forms.help_placeholder')" />
+                  </tui-textfield>
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                  <label [for]="'question-type-' + index" class="text-[13px] font-medium text-surface-500">
+                    {{ t('forms.field_type') }}
+                  </label>
+                  <tui-textfield class="w-full" tuiChevron [stringify]="typeStringify">
+                    <input
+                      [id]="'question-type-' + index"
+                      tuiSelect
+                      [ngModel]="question.type"
+                      (ngModelChange)="setType(index, $event)" />
+                    <tui-data-list-wrapper *tuiDropdown [items]="typeValues" />
+                  </tui-textfield>
+                </div>
+
+                <div class="flex items-center gap-2.5 md:col-span-2">
+                  <input
+                    type="checkbox"
+                    tuiSwitch
+                    [id]="'question-required-' + index"
+                    [ngModel]="question.required === true"
+                    (ngModelChange)="setRequired(index, $event)" />
+                  <label [for]="'question-required-' + index" class="cursor-pointer text-[13px] text-surface-700 dark:text-surface-200">
+                    {{ t('forms.field_required') }}
+                  </label>
+                </div>
+              </div>
+
+              <!-- Opciones de elección -->
+              @if (isChoice(question)) {
+                <div class="space-y-2 rounded-md border border-line p-3">
+                  <p class="text-[12px] font-semibold uppercase tracking-widest text-surface-400">
+                    {{ t('forms.field_options') }}
+                  </p>
+                  @for (option of question.options ?? []; track $index) {
+                    <div class="flex items-center gap-2">
+                      <tui-textfield class="w-full">
+                        <input
+                          tuiInput
+                          maxlength="200"
+                          autocomplete="off"
+                          [ngModel]="option"
+                          (ngModelChange)="setOption(index, $index, $event)"
+                          [placeholder]="t('forms.option_placeholder', { number: $index + 1 })" />
+                      </tui-textfield>
+                      <button
+                        type="button" tuiButton appearance="flat" size="s" class="text-err-text"
+                        [disabled]="(question.options ?? []).length <= 2"
+                        (click)="removeOption(index, $index)"
+                        [attr.title]="t('forms.remove_option')" [attr.aria-label]="t('forms.remove_option')">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  }
+                  <button type="button" tuiButton appearance="secondary" size="s" (click)="addOption(index)">
+                    <i class="fa-solid fa-plus mr-1" aria-hidden="true"></i>
+                    {{ t('forms.add_option') }}
+                  </button>
+                </div>
+              }
+
+              <!-- Rango numérico -->
+              @if (question.type === 'NUMBER') {
+                <div class="grid grid-cols-2 gap-3 rounded-md border border-line p-3 sm:grid-cols-3">
+                  <div class="flex flex-col gap-1.5">
+                    <label [for]="'question-min-' + index" class="text-[12px] font-medium text-surface-500">{{ t('forms.field_min') }}</label>
+                    <tui-textfield class="w-full">
+                      <input
+                        [id]="'question-min-' + index"
+                        tuiInput
+                        type="number"
+                        [ngModel]="question.min ?? null"
+                        (ngModelChange)="setNumber(index, 'min', $event)" />
+                    </tui-textfield>
+                  </div>
+                  <div class="flex flex-col gap-1.5">
+                    <label [for]="'question-max-' + index" class="text-[12px] font-medium text-surface-500">{{ t('forms.field_max') }}</label>
+                    <tui-textfield class="w-full">
+                      <input
+                        [id]="'question-max-' + index"
+                        tuiInput
+                        type="number"
+                        [ngModel]="question.max ?? null"
+                        (ngModelChange)="setNumber(index, 'max', $event)" />
+                    </tui-textfield>
+                  </div>
+                  <div class="col-span-2 flex flex-col gap-1.5 sm:col-span-1">
+                    <label [for]="'question-unit-' + index" class="text-[12px] font-medium text-surface-500">{{ t('forms.field_unit') }}</label>
+                    <tui-textfield class="w-full">
+                      <input
+                        [id]="'question-unit-' + index"
+                        tuiInput
+                        maxlength="16"
+                        autocomplete="off"
+                        [ngModel]="question.unit ?? ''"
+                        (ngModelChange)="setUnit(index, $event)"
+                        placeholder="kg" />
+                    </tui-textfield>
+                  </div>
+                </div>
+              }
+
+              <!-- Escala -->
+              @if (question.type === 'SCALE') {
+                <div class="grid grid-cols-2 gap-3 rounded-md border border-line p-3 sm:grid-cols-4">
+                  <div class="flex flex-col gap-1.5">
+                    <label [for]="'question-scale-min-' + index" class="text-[12px] font-medium text-surface-500">{{ t('forms.field_min') }}</label>
+                    <tui-textfield class="w-full">
+                      <input
+                        [id]="'question-scale-min-' + index"
+                        tuiInput
+                        type="number"
+                        [ngModel]="question.min ?? null"
+                        (ngModelChange)="setNumber(index, 'min', $event)" />
+                    </tui-textfield>
+                  </div>
+                  <div class="flex flex-col gap-1.5">
+                    <label [for]="'question-scale-max-' + index" class="text-[12px] font-medium text-surface-500">{{ t('forms.field_max') }}</label>
+                    <tui-textfield class="w-full">
+                      <input
+                        [id]="'question-scale-max-' + index"
+                        tuiInput
+                        type="number"
+                        [ngModel]="question.max ?? null"
+                        (ngModelChange)="setNumber(index, 'max', $event)" />
+                    </tui-textfield>
+                  </div>
+                  <div class="flex flex-col gap-1.5">
+                    <label [for]="'question-scale-min-label-' + index" class="text-[12px] font-medium text-surface-500">{{ t('forms.field_min_label') }}</label>
+                    <tui-textfield class="w-full">
+                      <input
+                        [id]="'question-scale-min-label-' + index"
+                        tuiInput
+                        maxlength="60"
+                        autocomplete="off"
+                        [ngModel]="question.minLabel ?? ''"
+                        (ngModelChange)="setScaleLabel(index, 'minLabel', $event)" />
+                    </tui-textfield>
+                  </div>
+                  <div class="flex flex-col gap-1.5">
+                    <label [for]="'question-scale-max-label-' + index" class="text-[12px] font-medium text-surface-500">{{ t('forms.field_max_label') }}</label>
+                    <tui-textfield class="w-full">
+                      <input
+                        [id]="'question-scale-max-label-' + index"
+                        tuiInput
+                        maxlength="60"
+                        autocomplete="off"
+                        [ngModel]="question.maxLabel ?? ''"
+                        (ngModelChange)="setScaleLabel(index, 'maxLabel', $event)" />
+                    </tui-textfield>
+                  </div>
+                  <p class="col-span-2 text-[11.5px] text-surface-400 sm:col-span-4">
+                    {{ t('forms.scale_hint', { max: maxScaleSpan }) }}
+                  </p>
+                </div>
+              }
+
+              <!-- Errores de la pregunta: cliente y detail del backend -->
+              @if (questionIssues(question).length > 0) {
+                <ul class="space-y-1 rounded-md border border-err bg-err-soft px-3.5 py-2.5 text-[12.5px] leading-relaxed text-err-text">
+                  @for (issue of questionIssues(question); track $index) {
+                    <li>
+                      <i class="fa-solid fa-circle-exclamation mr-1.5" aria-hidden="true"></i>
+                      {{ issueText(issue) }}
+                    </li>
+                  }
+                </ul>
+              }
+              @if (serverError(question); as error) {
+                <p class="rounded-md border border-err bg-err-soft px-3.5 py-2.5 text-[12.5px] leading-relaxed text-err-text">
+                  <i class="fa-solid fa-circle-exclamation mr-1.5" aria-hidden="true"></i>{{ error }}
+                </p>
+              }
+            </article>
+          }
+
+          @if (questions().length === 0) {
+            <div class="data-card">
+              <app-empty-state
+                icon="fa-solid fa-list-check"
+                [title]="t('forms.no_questions_title')"
+                [description]="t('forms.no_questions_description')">
+              </app-empty-state>
+            </div>
+          }
+
+          <!-- Añadir pregunta -->
+          <div class="flex flex-wrap items-end gap-3 rounded-md border border-dashed border-line-strong p-3.5">
+            <tui-textfield class="w-full sm:w-64" tuiChevron [stringify]="typeStringify">
+              <label tuiLabel for="newQuestionType">{{ t('forms.new_question_type') }}</label>
+              <input id="newQuestionType" tuiSelect [(ngModel)]="newQuestionType" />
+              <tui-data-list-wrapper *tuiDropdown [items]="typeValues" />
+            </tui-textfield>
+            <button type="button" tuiButton appearance="secondary" size="m" (click)="addQuestion(newQuestionType)">
+              <i class="fa-solid fa-plus mr-1" aria-hidden="true"></i>
+              {{ t('forms.add_question') }}
+            </button>
+          </div>
+        </section>
+
+        <div class="flex flex-wrap items-center justify-end gap-2 border-t border-line pt-4">
+          <button type="button" tuiButton appearance="secondary" size="m" (click)="back()">{{ t('common.cancel') }}</button>
+          <button type="button" tuiButton size="m" [disabled]="saving()" (click)="save()">
+            @if (saving()) {
+              <i class="fa-solid fa-spinner fa-spin mr-1.5" aria-hidden="true"></i>
+            }
+            {{ isNew() ? t('forms.create') : t('forms.save_changes') }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Vista previa (tal como la verá el paciente) -->
+      @if (showPreview()) {
+        <aside class="data-card xl:sticky xl:top-4">
+          <app-form-preview
+            [schema]="schema()"
+            [title]="name()"
+            [description]="description()" />
+        </aside>
+      }
+    </div>
+  }
+</div>

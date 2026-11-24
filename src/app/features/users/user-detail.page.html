@@ -1625,6 +1625,16 @@
           <app-patient-consent-tab [userId]="userId" />
         }
       }
+
+      <!-- TAB: Formularios (Fase 1C · C2) -->
+      @if (canViewForms()) {
+        @if (activeTabId() === 'forms') {
+          <app-patient-forms-tab
+            [userId]="userId"
+            [patientName]="(user()?.firstName ?? '') + ' ' + (user()?.lastName ?? '')"
+            [focusAssignmentId]="formsAssignmentId()" />
+        }
+      }
     }
   </boneyard-skeleton>
 </div>
