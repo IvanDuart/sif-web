@@ -185,7 +185,7 @@ export default class MenuDetailPage implements OnInit, OnDestroy {
   canViewMenu = computed(() => this.permissionsService.has('VIEW_MENU'));
   /** Planificador por raciones: sólo si el centro lo tiene habilitado. */
   readonly exchangeGroupsEnabled = computed(
-    () => this.tenantCtx.tenantProfile()?.preferences?.exchangeGroupsEnabled === true
+    () => this.tenantCtx.tenantProfile()?.preferences?.exchange_groups_enabled === true
   );
   canActivateMenu = computed(() =>
     this.canManageMenu() || this.tenantCtx.currentMembership()?.userType === 'PATIENT'

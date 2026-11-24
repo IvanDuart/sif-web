@@ -17,7 +17,7 @@ interface ExchangeRow {
 
 /**
  * Planificador por raciones de una comida. Sólo se monta cuando el centro tiene
- * `exchangeGroupsEnabled`; al guardar se envían las raciones objetivo y el
+ * `exchange_groups_enabled`; al guardar se envían las raciones objetivo y el
  * backend reescribe los gramos de los ingredientes (`syncItems = true`).
  */
 @Component({

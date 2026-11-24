@@ -30,7 +30,7 @@ export class AssistantFeaturesService {
         try {
           const tenant = this.injector.get(TenantContextService);
           const branding = this.injector.get(BrandingStore);
-          return tenant.tenantProfile?.()?.preferences?.exchangeGroupsEnabled === true && branding.isBedcaMode?.() === true;
+          return tenant.tenantProfile?.()?.preferences?.exchange_groups_enabled === true && branding.isBedcaMode?.() === true;
         } catch {
           return false;
         }

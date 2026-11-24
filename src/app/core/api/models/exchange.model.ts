@@ -1,7 +1,7 @@
 /**
  * Grupos de intercambio y planificación por raciones.
  *
- * Solo operativo si el centro tiene `preferences.exchangeGroupsEnabled`; en
+ * Solo operativo si el centro tiene `preferences.exchange_groups_enabled`; en
  * caso contrario el backend responde `403` en todos los endpoints.
  */
 export interface ExchangeGroupDto {

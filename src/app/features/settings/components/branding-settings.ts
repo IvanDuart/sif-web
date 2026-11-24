@@ -43,6 +43,8 @@ const DEFAULT_PREFERENCES: TenantPreferences = {
   cancellation_notice_threshold_hours: 24,
   appointment_time_bands: [],
   default_water_goal_ml: 2000,
+  exchange_groups_enabled: false,
+  patient_exchanges_enabled: false,
 };
 
 @Component({
@@ -80,6 +82,14 @@ export class BrandingSettings implements OnInit, OnDestroy {
   readonly hasApiKey = computed(() => this.brandingStore.branding()?.hasApiKey === true);
 
   readonly isBedcaMode = computed(() => this.preferences().menu_creation_mode === 'BEDCA');
+
+  /**
+   * Módulo de intercambios del centro. El interruptor para pacientes solo se
+   * pinta cuando este está activo.
+   */
+  readonly exchangeGroupsEnabled = computed(
+    () => this.preferences().exchange_groups_enabled === true
+  );
 
   /**
    * Objetivo de asistencia en % (0..100). Se guarda en preferencias como 0..1.
@@ -277,6 +287,8 @@ export class BrandingSettings implements OnInit, OnDestroy {
       'appointment_time_bands',
       'nutrient_display_mode',
       'default_water_goal_ml',
+      'exchange_groups_enabled',
+      'patient_exchanges_enabled',
     ];
 
     for (const key of editableKeys) {
@@ -301,6 +313,11 @@ export class BrandingSettings implements OnInit, OnDestroy {
         this.loadedPreferences.set({ ...merged });
         this.geminiApiKeyInput.set('');
         this.themeService.setPrimary(merged.primary_color ?? '#059669');
+        // Mantiene el perfil del tenant en sintonía: la visibilidad del propio
+        // interruptor y los menús leen de aquí, no del store de branding.
+        this.tenantCtx.tenantProfile.update(tenant =>
+          tenant ? { ...tenant, preferences: { ...tenant.preferences, ...merged } } : tenant
+        );
         // Sin esto el modo recién guardado no se aplicaría hasta recargar la página.
         this.brandingStore.branding.update(branding =>
           branding
@@ -308,6 +325,9 @@ export class BrandingSettings implements OnInit, OnDestroy {
                 ...branding,
                 menuCreationMode: merged.menu_creation_mode ?? 'MANUAL',
                 aiEnabled: merged.ai_enabled,
+                patientExchangesEnabled:
+                  merged.exchange_groups_enabled === true &&
+                  merged.patient_exchanges_enabled === true,
                 hasApiKey: newKey ? true : branding.hasApiKey,
               }
             : branding

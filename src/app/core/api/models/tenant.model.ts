@@ -38,7 +38,13 @@ export interface TenantPreferences {
   /** Franjas horarias del desglose de asistencia (vacío = bandas por defecto). */
   appointment_time_bands?: AppointmentTimeBand[];
   /** Habilita los grupos de intercambio y el planificador por raciones (Fase 1). */
-  exchangeGroupsEnabled?: boolean;
+  exchange_groups_enabled?: boolean;
+  /**
+   * Permite que los pacientes vean y usen los intercambios (Fase 1B). El `GET`
+   * devuelve `false` si no está configurado y solo tiene efecto cuando
+   * `exchange_groups_enabled` también está activo.
+   */
+  patient_exchanges_enabled?: boolean;
   /**
    * Objetivo de agua por defecto del centro, en ml (250–10000). El `GET`
    * devuelve el valor efectivo (2000 si no está configurado).

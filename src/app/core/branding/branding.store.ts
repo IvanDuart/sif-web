@@ -29,6 +29,14 @@ export class BrandingStore {
   readonly isBedcaMode = computed(() => this.menuCreationMode() === 'BEDCA');
 
   /**
+   * El centro ofrece intercambios a sus pacientes (Fase 1B). El backend ya lo
+   * envía calculado (`exchange_groups_enabled && patient_exchanges_enabled`).
+   */
+  readonly patientExchangesEnabled = computed(
+    () => this.branding()?.patientExchangesEnabled === true
+  );
+
+  /**
    * Nivel de detalle nutricional que el centro permite mostrar (P2). Vive en
    * `TenantPreferences`, así que se lee del perfil del tenant y no del endpoint
    * público de branding (que no incluye `preferences`).

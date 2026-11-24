@@ -14,7 +14,7 @@ import { ConfigService } from '../../config/config.service';
 /**
  * Grupos de intercambio y raciones por comida.
  *
- * Todos los endpoints exigen `exchangeGroupsEnabled = true` en las preferencias
+ * Todos los endpoints exigen `exchange_groups_enabled = true` en las preferencias
  * del centro; si está desactivado el backend responde `403`.
  */
 @Injectable({ providedIn: 'root' })

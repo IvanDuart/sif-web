@@ -47,7 +47,7 @@ export default class SettingsPage {
 
   /** Los grupos de intercambio sólo existen si el centro los tiene habilitados. */
   readonly exchangeEnabled = computed(
-    () => this.tenantCtx.tenantProfile()?.preferences?.exchangeGroupsEnabled === true
+    () => this.tenantCtx.tenantProfile()?.preferences?.exchange_groups_enabled === true
   );
 
   constructor() {
