@@ -602,7 +602,7 @@
     "snack": "Snack",
     "observations": "Observations",
     "water_goal_title": "Daily water goal",
-    "water_goal_hint": "Empty = use the centre's goal. The profile is saved as a full replacement, so the value is always sent back.",
+    "water_goal_hint": "Leave it empty to use the centre's goal.",
     "water_goal_ml": "Daily water goal (ml)",
     "save_success": "Medical profile saved successfully",
     "save_error": "Could not save the medical profile",
