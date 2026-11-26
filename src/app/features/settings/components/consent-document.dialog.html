@@ -55,7 +55,8 @@
             id="consentContent"
             tuiTextarea
             formControlName="content"
-            rows="14"
+            [min]="14"
+            [max]="28"
             maxlength="100000"
             class="font-mono text-[13px]"
             [placeholder]="t('consent.field_content_placeholder')"></textarea>

@@ -141,6 +141,7 @@ export class ConsentSettings implements OnInit {
   createDocument(from?: ConsentDocument): void {
     const data: ConsentDocumentDialogData = {
       mode: 'create',
+      title: from?.title,
       content: from?.content,
       language: from?.language ?? this.tenantCtx.tenantProfile()?.preferences?.default_language ?? 'es',
     };
@@ -176,7 +177,10 @@ export class ConsentSettings implements OnInit {
     this.confirm
       .confirm({
         label: this.transloco.translate('consent.publish_confirm_title'),
-        content: this.transloco.translate('consent.publish_confirm_content'),
+        // Sin versión vigente no hay nada que retirar.
+        content: this.transloco.translate(
+          this.publishedDocument() ? 'consent.publish_confirm_content' : 'consent.publish_confirm_content_first'
+        ),
         yes: this.transloco.translate('consent.publish'),
         no: this.transloco.translate('common.cancel'),
         size: 's',
@@ -210,6 +214,30 @@ export class ConsentSettings implements OnInit {
 
     const previous = this.consentRequired();
     this.consentRequired.set(enabled);
+    if (!enabled) {
+      this.saveRequired(tenantId, enabled, previous);
+      return;
+    }
+
+    // Activarlo bloquea en el acto a todos los pacientes que no hayan aceptado: se confirma.
+    this.confirm
+      .confirm({
+        label: this.transloco.translate('consent.required_confirm_title'),
+        content: this.transloco.translate('consent.required_confirm_content'),
+        yes: this.transloco.translate('consent.required_confirm_yes'),
+        no: this.transloco.translate('common.cancel'),
+        size: 's',
+      })
+      .subscribe((confirmed) => {
+        if (confirmed) {
+          this.saveRequired(tenantId, enabled, previous);
+        } else {
+          this.consentRequired.set(previous);
+        }
+      });
+  }
+
+  private saveRequired(tenantId: string, enabled: boolean, previous: boolean): void {
     this.savingRequired.set(true);
 
     this.tenantBrandingService.patchPreferences(tenantId, { consent_required: enabled }).subscribe({

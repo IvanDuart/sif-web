@@ -15,6 +15,8 @@ export interface ConsentDocumentDialogData {
   /** `edit` exige `document`; `create` admite texto de partida. */
   mode: 'create' | 'edit';
   document?: ConsentDocument;
+  /** Título inicial (el de la versión copiada). */
+  title?: string;
   /** Contenido inicial (copiar de otra versión o plantilla orientativa). */
   content?: string;
   /** Idioma inicial (el de la versión copiada o el del centro). */
@@ -55,7 +57,7 @@ export class ConsentDocumentDialog {
 
   readonly form = this.fb.group({
     language: [this.data.language ?? 'es', [Validators.required, Validators.maxLength(10)]],
-    title: [this.data.document?.title ?? '', [Validators.required, Validators.maxLength(200)]],
+    title: [this.data.document?.title ?? this.data.title ?? '', [Validators.required, Validators.maxLength(200)]],
     content: [this.data.document?.content ?? this.data.content ?? '', [
       Validators.required,
       Validators.maxLength(100000),
