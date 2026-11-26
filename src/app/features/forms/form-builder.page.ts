@@ -71,6 +71,13 @@ export default class FormBuilderPage implements OnInit {
   readonly name = signal('');
   readonly description = signal('');
   readonly questions = signal<FormQuestion[]>([]);
+
+  /**
+   * Ids de las preguntas que ya están guardadas en la plantilla. Ese `id` es la clave de las
+   * respuestas: si cambiara al editar el enunciado, las respuestas de versiones distintas
+   * dejarían de poder compararse. Solo las preguntas nuevas toman el slug del enunciado.
+   */
+  private savedIds = new Set<string>();
   readonly version = signal<number | null>(null);
   readonly active = signal(true);
 
@@ -161,6 +168,7 @@ export default class FormBuilderPage implements OnInit {
     this.version.set(template.version ?? null);
     this.active.set(template.active !== false);
     this.questions.set(cloneQuestions(template.schema?.questions ?? []));
+    this.savedIds = new Set(this.questions().map((question) => question.id));
   }
 
   private applyDuplicate(template: FormTemplateDetail): void {
@@ -170,6 +178,8 @@ export default class FormBuilderPage implements OnInit {
     this.description.set(template.description ?? '');
     this.version.set(null);
     this.questions.set(cloneQuestions(template.schema?.questions ?? []));
+    // Una copia es una plantilla nueva: sus preguntas aún no tienen respuestas que proteger.
+    this.savedIds = new Set();
   }
 
   retry(): void {
@@ -226,8 +236,16 @@ export default class FormBuilderPage implements OnInit {
     });
   }
 
-  /** El `label` manda: el `id` es su slug, único entre las demás preguntas. */
+  /**
+   * En una pregunta nueva el `id` es el slug del enunciado, único entre las demás. En una ya
+   * guardada el `id` no se toca: es la clave de sus respuestas.
+   */
   setLabel(index: number, label: string): void {
+    const current = this.questions()[index];
+    if (current && this.savedIds.has(current.id)) {
+      this.patch(index, { label });
+      return;
+    }
     const others = this.questions()
       .filter((_, position) => position !== index)
       .map((question) => question.id);
