@@ -168,7 +168,7 @@ export class MeasurementFormDialog {
       const d = raw.measuredDate as TuiDay;
       const t = raw.measuredTime as TuiTime;
       const localDate = new Date(d.year, d.month, d.day, t.hours, t.minutes);
-      request.measuredAt = localDate.toISOString();
+      request.measuredAt = keepOriginalInstant(this.measurement?.measuredAt, localDate) ?? localDate.toISOString();
     }
     request.notes = raw.notes || null;
 
@@ -187,4 +187,22 @@ export class MeasurementFormDialog {
       error: () => this.saving.set(false)
     });
   }
+}
+
+/**
+ * El selector solo tiene minutos. Si al editar no se ha tocado ni la fecha ni la hora, se
+ * devuelve el instante original: reconstruirlo desde el selector borraba los segundos y podía
+ * cambiar el orden de dos mediciones del mismo minuto.
+ */
+export function keepOriginalInstant(original: string | null | undefined, picked: Date): string | null {
+  if (!original) return null;
+  const date = new Date(original);
+  if (Number.isNaN(date.getTime())) return null;
+  const sameMinute =
+    date.getFullYear() === picked.getFullYear() &&
+    date.getMonth() === picked.getMonth() &&
+    date.getDate() === picked.getDate() &&
+    date.getHours() === picked.getHours() &&
+    date.getMinutes() === picked.getMinutes();
+  return sameMinute ? original : null;
 }
