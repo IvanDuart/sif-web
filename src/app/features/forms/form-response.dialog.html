@@ -23,7 +23,7 @@
             <span tuiBadge size="s" appearance="neutral">v{{ detail.version }}</span>
             <span>{{ t('forms.assigned_on', { date: formatInstant(detail.createdAt) }) }}</span>
             @if (detail.dueDate) {
-              <span>· {{ t('forms.due_date_short', { date: detail.dueDate }) }}</span>
+              <span>· {{ t('forms.due_date_short', { date: formatLocalDate(detail.dueDate) }) }}</span>
             }
           </p>
           <p class="mt-1 text-[12.5px] text-surface-400">

@@ -2913,6 +2913,7 @@
     "subtitle": "Cuestionarios versionados para tus pacientes. Un formulario no sustituye a la anamnesis.",
     "count": "{{total}} plantillas · {{active}} activas",
     "create": "Nueva plantilla",
+    "create_submit": "Crear formulario",
     "create_first": "Crear la primera plantilla",
     "load_error": "No se han podido cargar los formularios.",
     "empty_title": "Todavía no hay formularios",

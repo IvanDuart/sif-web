@@ -41,3 +41,16 @@ export function toLocalISOString(date: Date): string {
   const tzOffset = date.getTimezoneOffset() * 60000;
   return new Date(date.getTime() - tzOffset).toISOString().slice(0, 16);
 }
+
+/**
+ * Formatea una fecha sin hora (`YYYY-MM-DD`, un `LocalDate` del backend) igual que
+ * {@link formatInstant}. Se construye en hora local: `new Date('2026-11-27')` es medianoche UTC
+ * y al oeste de Greenwich se pintaría el día anterior.
+ */
+export function formatLocalDate(date: string | null | undefined): string {
+  if (!date) return '—';
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (!match) return formatInstant(date);
+  const [, year, month, day] = match;
+  return formatInstant(new Date(Number(year), Number(month) - 1, Number(day)).toISOString());
+}

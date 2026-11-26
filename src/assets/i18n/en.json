@@ -2810,6 +2810,7 @@
     "subtitle": "Versioned questionnaires for your patients. A form does not replace the medical history.",
     "count": "{{total}} templates · {{active}} active",
     "create": "New template",
+    "create_submit": "Create form",
     "create_first": "Create the first template",
     "load_error": "Forms could not be loaded.",
     "empty_title": "No forms yet",

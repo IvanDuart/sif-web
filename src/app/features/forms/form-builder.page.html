@@ -29,7 +29,7 @@
         @if (saving()) {
           <i class="fa-solid fa-spinner fa-spin mr-1.5" aria-hidden="true"></i>
         }
-        {{ isNew() ? t('forms.create') : t('forms.save_changes') }}
+        {{ isNew() ? t('forms.create_submit') : t('forms.save_changes') }}
       </button>
     </div>
   </header>
@@ -404,7 +404,7 @@
             @if (saving()) {
               <i class="fa-solid fa-spinner fa-spin mr-1.5" aria-hidden="true"></i>
             }
-            {{ isNew() ? t('forms.create') : t('forms.save_changes') }}
+            {{ isNew() ? t('forms.create_submit') : t('forms.save_changes') }}
           </button>
         </div>
       </div>

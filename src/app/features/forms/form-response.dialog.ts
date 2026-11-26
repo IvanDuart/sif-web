@@ -14,7 +14,7 @@ import {
   isFormAnswerMissing,
 } from '../../core/api/models/form.model';
 import { TenantContextService } from '../../core/tenant/tenant-context.service';
-import { formatInstantWithTime } from '../../shared/utils/date';
+import { formatInstantWithTime, formatLocalDate } from '../../shared/utils/date';
 
 export interface FormResponseDialogInput {
   assignmentId: string;
@@ -44,6 +44,7 @@ export class FormResponseDialog implements OnInit {
   readonly loadError = signal(false);
 
   readonly formatInstant = formatInstantWithTime;
+  readonly formatLocalDate = formatLocalDate;
   readonly responses = computed(() => this.detail()?.response?.answers ?? {});
   readonly questions = computed(() => this.detail()?.schema?.questions ?? []);
 

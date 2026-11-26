@@ -62,7 +62,7 @@
                   <p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12.5px] tabular-nums text-surface-400">
                     <span>{{ t('forms.assigned_on', { date: formatInstant(assignment.createdAt) }) }}</span>
                     @if (assignment.dueDate) {
-                      <span>· {{ t('forms.due_date_short', { date: assignment.dueDate }) }}</span>
+                      <span>· {{ t('forms.due_date_short', { date: formatLocalDate(assignment.dueDate) }) }}</span>
                     }
                     @if (assignment.completedAt) {
                       <span>· {{ t('forms.completed_on', { date: formatInstant(assignment.completedAt) }) }}</span>

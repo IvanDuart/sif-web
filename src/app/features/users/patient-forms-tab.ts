@@ -12,7 +12,7 @@ import { TenantContextService } from '../../core/tenant/tenant-context.service';
 import { PermissionsService } from '../../core/permissions/permissions.service';
 import { ConfirmService, ModalService, NotificationService } from '../../core/ui';
 import { EmptyState } from '../../shared/ui/empty-state';
-import { formatInstant } from '../../shared/utils/date';
+import { formatInstant, formatLocalDate } from '../../shared/utils/date';
 import { AssignFormDialog, AssignFormDialogInput } from '../forms/assign-form.dialog';
 import { FormResponseDialog, FormResponseDialogInput } from '../forms/form-response.dialog';
 import { formErrorMessage } from '../forms/form-errors';
@@ -68,6 +68,7 @@ export class PatientFormsTab implements OnInit {
   );
 
   readonly formatInstant = formatInstant;
+  readonly formatLocalDate = formatLocalDate;
 
   private openedAssignmentId: string | null = null;
 
