@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { WaterIntakeDto, UpdateWaterIntakeRequest } from '../models/water-intake.model';
+import { WaterIntakeDto, UpdateWaterIntakeRequest, WaterGoalDto } from '../models/water-intake.model';
 import {ConfigService} from '../../config/config.service';
 
 @Injectable({ providedIn: 'root' })
@@ -28,6 +28,13 @@ export class WaterIntakeService {
     return this.http.get<WaterIntakeDto[]>(
       `${this.baseUrl}/tenant/${tenantId}/user/${userId}/water-intake`,
       { params }
+    );
+  }
+
+  /** Objetivo diario resuelto (perfil → centro → 2000), haya o no registros. */
+  getGoal(tenantId: string, userId: string): Observable<WaterGoalDto> {
+    return this.http.get<WaterGoalDto>(
+      `${this.baseUrl}/tenant/${tenantId}/user/${userId}/water-intake/goal`
     );
   }
 

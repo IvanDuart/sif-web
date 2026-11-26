@@ -1,5 +1,6 @@
 import { Component, Input, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { catchError, forkJoin, of } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { WaterIntakeService } from '../../../../core/api/services/water-intake.api';
@@ -76,8 +77,12 @@ export class WaterIntakeWidget implements OnInit {
 
     const format = (d: Date) => d.toISOString().split('T')[0];
 
-    this.waterService.getHistory(tenantId, this.patientId, format(start), format(today)).subscribe({
-      next: (res) => {
+    forkJoin({
+      history: this.waterService.getHistory(tenantId, this.patientId, format(start), format(today)),
+      // Un fallo aquí no debe tumbar el widget: se cae a lo que traigan los registros.
+      goal: this.waterService.getGoal(tenantId, this.patientId).pipe(catchError(() => of(null))),
+    }).subscribe({
+      next: ({ history: res, goal }) => {
         const sorted = (res || []).sort((a, b) => b.recordDate.localeCompare(a.recordDate));
         this.history.set(sorted);
 
@@ -85,11 +90,12 @@ export class WaterIntakeWidget implements OnInit {
         const todayRecord = sorted.find(r => r.recordDate === todayStr);
         this.todayAmount.set(todayRecord?.amountMl || 0);
 
-        // El objetivo ya viene resuelto por el backend. Si hoy aún no hay
-        // registro, se usa el del registro más reciente; sin ninguno, 2000.
+        // El objetivo lo resuelve el backend (perfil → centro → 2000) en su propio endpoint,
+        // que responde aunque no haya registros. Antes solo viajaba dentro de cada registro y,
+        // con la lista vacía, el widget enseñaba 2000 aunque el perfil dijera otra cosa.
         const latestWithGoal = sorted.find(r => r.goalMl != null);
         this.todayGoalMl.set(
-          todayRecord?.goalMl ?? latestWithGoal?.goalMl ?? WaterIntakeWidget.DEFAULT_GOAL_ML
+          goal?.goalMl ?? todayRecord?.goalMl ?? latestWithGoal?.goalMl ?? WaterIntakeWidget.DEFAULT_GOAL_ML
         );
 
         this.loading.set(false);

@@ -10,6 +10,11 @@ export interface WaterIntakeDto {
   isGoalReached: boolean;
 }
 
+/** `GET …/water-intake/goal`: el objetivo resuelto aunque el paciente no tenga registros. */
+export interface WaterGoalDto {
+  goalMl: number;
+}
+
 export interface UpdateWaterIntakeRequest {
   amountMl: number;
 }
