@@ -260,6 +260,10 @@ export default class FormBuilderPage implements OnInit {
     this.patch(index, { required });
   }
 
+  setNoFutureDates(index: number, noFutureDates: boolean): void {
+    this.patch(index, { noFutureDates });
+  }
+
   setType(index: number, type: FormQuestionType): void {
     const current = this.questions()[index];
     if (!current || current.type === type) return;
@@ -460,7 +464,7 @@ function cloneQuestions(questions: readonly FormQuestion[]): FormQuestion[] {
  * Solo se envían los campos que aplican al tipo: el backend valida el esquema
  * completo y un `min` colgando de un `DATE` no aporta nada.
  */
-function toRequestQuestion(question: FormQuestion): FormQuestion {
+export function toRequestQuestion(question: FormQuestion): FormQuestion {
   const base: FormQuestion = {
     id: question.id.trim(),
     label: question.label.trim(),
@@ -482,6 +486,10 @@ function toRequestQuestion(question: FormQuestion): FormQuestion {
     if (typeof question.max === 'number') base.max = question.max;
     const unit = (question.unit ?? '').trim();
     if (unit) base.unit = unit;
+  }
+
+  if (question.type === 'DATE' && question.noFutureDates === true) {
+    base.noFutureDates = true;
   }
 
   if (question.type === 'SCALE') {

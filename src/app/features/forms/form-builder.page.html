@@ -224,6 +224,20 @@
                     {{ t('forms.field_required') }}
                   </label>
                 </div>
+
+                @if (question.type === 'DATE') {
+                  <div class="flex items-center gap-2.5 md:col-span-2">
+                    <input
+                      type="checkbox"
+                      tuiSwitch
+                      [id]="'question-no-future-' + index"
+                      [ngModel]="question.noFutureDates === true"
+                      (ngModelChange)="setNoFutureDates(index, $event)" />
+                    <label [for]="'question-no-future-' + index" class="cursor-pointer text-[13px] text-surface-700 dark:text-surface-200">
+                      {{ t('forms.field_no_future_dates') }}
+                    </label>
+                  </div>
+                }
               </div>
 
               <!-- Opciones de elección -->

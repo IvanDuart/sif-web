@@ -2963,6 +2963,7 @@
     "help_placeholder": "Marca todas las que correspondan",
     "field_type": "Tipo de respuesta",
     "field_required": "Obligatoria",
+    "field_no_future_dates": "Sin fechas futuras (p. ej., fecha de nacimiento)",
     "field_options": "Opciones",
     "option_placeholder": "Opción {{number}}",
     "remove_option": "Quitar opción",

@@ -2860,6 +2860,7 @@
     "help_placeholder": "Tick all that apply",
     "field_type": "Answer type",
     "field_required": "Required",
+    "field_no_future_dates": "No future dates (e.g. date of birth)",
     "field_options": "Options",
     "option_placeholder": "Option {{number}}",
     "remove_option": "Remove option",

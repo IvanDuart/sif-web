@@ -46,6 +46,8 @@ export interface FormQuestion {
   /** Etiquetas de los extremos de `SCALE`. */
   minLabel?: string | null;
   maxLabel?: string | null;
+  /** `DATE`: la respuesta no puede ser una fecha futura (p. ej. fecha de nacimiento). */
+  noFutureDates?: boolean | null;
 }
 
 export interface FormSchema {
