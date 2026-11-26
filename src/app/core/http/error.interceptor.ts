@@ -1,5 +1,5 @@
 import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
-import { inject } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 import Keycloak from 'keycloak-js';
@@ -76,12 +76,32 @@ export function problemDetailTraceId(error: HttpErrorResponse | null | undefined
   return typeof traceId === 'string' && traceId.length > 0 ? traceId : null;
 }
 
+/** Código del `403` que devuelve el backend a un paciente sin el consentimiento vigente aceptado. */
+export const CONSENT_REQUIRED_CODE = 'CONSENT_REQUIRED';
+
+/**
+ * Evita repetir el aviso de «acceso denegado» cuando varias peticiones de la misma pantalla
+ * fallan a la vez con `403`: basta un aviso y una navegación.
+ */
+@Injectable({ providedIn: 'root' })
+export class ForbiddenNotice {
+  private static readonly WINDOW_MS = 3000;
+  private lastShownAt = Number.NEGATIVE_INFINITY;
+
+  shouldShow(now = Date.now()): boolean {
+    if (now - this.lastShownAt < ForbiddenNotice.WINDOW_MS) return false;
+    this.lastShownAt = now;
+    return true;
+  }
+}
+
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const keycloak = inject(Keycloak);
   const notify = inject(NotificationService);
   const router = inject(Router);
   const transloco = inject(TranslocoService);
   const billing = inject(BillingStatusService);
+  const forbiddenNotice = inject(ForbiddenNotice);
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
@@ -103,8 +123,14 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
           // esas acciones; esto cubre la carrera (p. ej. marcar leído al
           // volver a la pestaña) sin mandarlo a /not-authorized.
           notify.error(transloco.translate('errors.chat_superadmin_read_only'));
+        } else if (problemDetailCode(error) === CONSENT_REQUIRED_CODE) {
+          // No es un problema de permisos: el paciente tiene que aceptar el consentimiento,
+          // y eso se hace desde la app. La pantalla lo explica; sin toast.
+          router.navigate(['/not-authorized'], { queryParams: { reason: 'consent' } });
         } else if (!req.context.get(IGNORE_FORBIDDEN)) {
-          notify.error(transloco.translate('errors.forbidden'));
+          if (forbiddenNotice.shouldShow()) {
+            notify.error(transloco.translate('errors.forbidden'));
+          }
           router.navigate(['/not-authorized']);
         }
       } else if (error.status === 409 && problemDetailCode(error) === 'error.chat_superadmin_needs_nutritionist') {

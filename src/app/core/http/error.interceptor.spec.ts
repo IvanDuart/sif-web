@@ -92,4 +92,20 @@ describe('el 403 de un centro suspendido', () => {
     expect(notify.error).toHaveBeenCalledWith('errors.forbidden');
     expect(router.navigate).toHaveBeenCalledWith(['/not-authorized']);
   });
+
+  // Regresión: un paciente veía dos avisos iguales porque fallaban dos peticiones a la vez.
+  it('varios 403 seguidos enseñan un solo aviso', () => {
+    fail403({ code: 'error.permission_denied' });
+    fail403({ code: 'error.permission_denied' });
+
+    expect(notify.error).toHaveBeenCalledTimes(1);
+    expect(router.navigate).toHaveBeenCalledTimes(2);
+  });
+
+  it('el consentimiento pendiente lleva a «no autorizado» explicando el motivo, sin aviso', () => {
+    fail403({ code: 'CONSENT_REQUIRED', consentDocumentId: 'd1' });
+
+    expect(notify.error).not.toHaveBeenCalled();
+    expect(router.navigate).toHaveBeenCalledWith(['/not-authorized'], { queryParams: { reason: 'consent' } });
+  });
 });

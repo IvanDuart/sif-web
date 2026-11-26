@@ -12,11 +12,11 @@
     </p>
 
     <h1 class="mt-3 font-display text-[22px] font-bold tracking-tight text-surface-900 dark:text-surface-0">
-      {{ t('errors.not_authorized') }}
+      {{ consentPending() ? t('errors.consent_required_title') : t('errors.not_authorized') }}
     </h1>
 
     <p class="mt-3 text-[14px] leading-relaxed text-surface-500 dark:text-surface-400">
-      {{ t('errors.not_authorized_desc') }}
+      {{ consentPending() ? t('errors.consent_required_desc') : t('errors.not_authorized_desc') }}
     </p>
 
     <a tuiButton appearance="primary" size="m" class="mt-7 inline-flex" routerLink="/dashboard">

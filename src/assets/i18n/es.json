@@ -1965,6 +1965,8 @@
     "not_authorized": "No autorizado",
     "not_authorized_desc": "No tienes permisos para acceder a esta sección. Si crees que es un error, contacta con el administrador de tu centro.",
     "go_dashboard": "Volver al inicio",
+    "consent_required_title": "Consentimiento pendiente",
+    "consent_required_desc": "Tu centro necesita que aceptes su consentimiento informado antes de seguir. Abre la app de tu centro y acéptalo; después podrás volver a entrar aquí.",
     "forbidden": "Acceso Denegado: No tienes permisos para esta acción",
     "not_found": "No encontrado: El recurso solicitado no existe",
     "unexpected": "Ocurrió un error inesperado",

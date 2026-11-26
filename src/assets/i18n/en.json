@@ -1802,6 +1802,8 @@
     "not_authorized": "Not authorized",
     "not_authorized_desc": "You do not have permission to access this section. If you think this is a mistake, contact your clinic administrator.",
     "go_dashboard": "Back to home",
+    "consent_required_title": "Consent pending",
+    "consent_required_desc": "Your centre needs you to accept its informed consent before continuing. Open your centre's app and accept it; then you can sign in here again.",
     "forbidden": "Access denied: you do not have permission for this action",
     "not_found": "Not found: the requested resource does not exist",
     "unexpected": "An unexpected error occurred",
