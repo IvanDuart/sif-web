@@ -882,6 +882,7 @@
     "end_time": "Hora de Fin",
     "notes": "Observaciones",
     "status_label": "Estado",
+    "cancellation_reason": "Motivo del paciente: {{reason}}",
     "attended": "Asistió",
     "no_show": "No Asistió",
     "cancel": "Cancelar Cita",

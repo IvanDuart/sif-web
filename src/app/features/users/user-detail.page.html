@@ -1559,6 +1559,11 @@
                           <span class="text-sm font-medium">{{ a.typeName || t('appointments.title') }}</span>
                           <span tuiBadge [appearance]="getStatusAppearance(a.status)">{{ getStatusLabel(a.status) }}</span>
                         </div>
+                        @if (a.status === 'CANCELLED' && a.cancellationReason) {
+                          <p class="mt-1 text-[13px] leading-relaxed text-surface-500 dark:text-surface-400">
+                            {{ t('appointments.cancellation_reason', { reason: a.cancellationReason }) }}
+                          </p>
+                        }
                         @if (a.notes) {
                           <p class="mt-1 text-[13px] leading-relaxed text-surface-500 dark:text-surface-400">{{ a.notes }}</p>
                         }

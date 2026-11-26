@@ -882,6 +882,7 @@
     "end_time": "End Time",
     "notes": "Notes",
     "status_label": "Status",
+    "cancellation_reason": "Patient's reason: {{reason}}",
     "attended": "Attended",
     "no_show": "No Show",
     "cancel": "Cancel Appointment",

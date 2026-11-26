@@ -26,6 +26,8 @@ export interface AppointmentDto {
    * Positivo = avisó con margen. `null` en cancelaciones históricas.
    */
   cancellationNoticeHours?: number | null;
+  /** Motivo que escribió el paciente al cancelar desde la app (null si no lo dio o canceló el staff). */
+  cancellationReason?: string | null;
 }
 
 /** Granularidad de la serie temporal del panel de métricas. */
