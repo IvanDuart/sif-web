@@ -92,6 +92,16 @@ export class BrandingSettings implements OnInit, OnDestroy {
   );
 
   /**
+   * El interruptor de pacientes solo tiene sentido con los intercambios activos. Con
+   * `[(ngModel)]` el objeto de preferencias se mutaba por dentro, el signal no emitía y
+   * `exchangeGroupsEnabled` seguía con el valor anterior: el interruptor de pacientes no se
+   * ocultaba. Aquí se crea un objeto nuevo para que el signal avise.
+   */
+  setExchangeGroupsEnabled(enabled: boolean): void {
+    this.preferences.update((current) => ({ ...current, exchange_groups_enabled: enabled }));
+  }
+
+  /**
    * Objetivo de asistencia en % (0..100). Se guarda en preferencias como 0..1.
    * Redondeo a 1 decimal para que el input no muestre colas de coma flotante.
    */

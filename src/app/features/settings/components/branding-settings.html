@@ -112,7 +112,8 @@
             id="exchange_groups_enabled"
             type="checkbox"
             tuiSwitch
-            [(ngModel)]="preferences().exchange_groups_enabled"
+            [ngModel]="preferences().exchange_groups_enabled"
+            (ngModelChange)="setExchangeGroupsEnabled($event)"
             aria-describedby="exchangeGroupsHint" />
           <label for="exchange_groups_enabled" class="text-sm font-medium text-surface-700 dark:text-surface-200 cursor-pointer">
             {{ t('settings.exchange_groups_enable') }}
