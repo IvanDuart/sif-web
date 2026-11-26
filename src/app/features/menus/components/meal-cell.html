@@ -6,6 +6,7 @@
           <textarea
             #mealTextarea
             tuiTextarea
+            [attr.aria-label]="t('diets.description')"
             [ngModel]="draft()"
             (ngModelChange)="draftChange.emit($event)"
             (keydown.enter)="onEnter($event)"
