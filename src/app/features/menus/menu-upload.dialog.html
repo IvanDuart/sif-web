@@ -61,6 +61,12 @@
   </div>
   }
 
+  @if (uploadError(); as error) {
+    <p role="alert" class="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
+      <i class="fa-solid fa-circle-exclamation mr-1" aria-hidden="true"></i>{{ error }}
+    </p>
+  }
+
   <div class="flex justify-end gap-2 mt-4 pt-4 border-t border-line">
     <button type="button" tuiButton appearance="secondary" size="m" (click)="cancel()">{{ 'common.cancel' | transloco }}</button>
     @if (selectedUserId && hasFile()) {

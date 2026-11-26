@@ -4,7 +4,9 @@ import { Subject, Observable, of, debounceTime, distinctUntilChanged, switchMap,
 import { injectContext } from '@taiga-ui/polymorpheus';
 import {TuiButton, TuiDialogContext, TuiTextfield, TuiDropdown, TuiInput} from '@taiga-ui/core';
 import {TuiComboBox, TuiDataListWrapper, TuiChevron, TuiTextarea, TuiFiles} from '@taiga-ui/kit';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { HttpErrorResponse } from '@angular/common/http';
+import { problemDetailMessage } from '../../core/http/error.interceptor';
 import { MenuUploadService } from '../../core/api/services/menu-upload.api';
 import { UserTenantRoleService } from '../../core/api/services/user-tenant-role.api';
 import { TenantContextService } from '../../core/tenant/tenant-context.service';
@@ -33,6 +35,14 @@ export class MenuUploadDialog implements OnInit, OnDestroy {
   selectedUserId: (AppUserDto & { fullName: string }) | null = null;
   selectedFile = signal<File | null>(null);
   uploading = signal(false);
+
+  /**
+   * Error del último intento, dentro del propio diálogo. El aviso global del interceptor sale
+   * fuera y puede quedar tapado por el diálogo: con un 500 el usuario veía el diálogo abierto
+   * sin ninguna explicación.
+   */
+  uploadError = signal<string | null>(null);
+  private readonly transloco = inject(TranslocoService);
   name = signal('');
   description = signal('');
 
@@ -125,6 +135,7 @@ export class MenuUploadDialog implements OnInit, OnDestroy {
       return;
     }
 
+    this.uploadError.set(null);
     this.selectedFile.set(file);
   }
 
@@ -143,14 +154,18 @@ export class MenuUploadDialog implements OnInit, OnDestroy {
     if (!file) return;
 
     this.uploading.set(true);
+    this.uploadError.set(null);
     this.menuUploadService.uploadMenu(tenantId, this.selectedUserId.id, file, this.name(), this.description()).subscribe({
       next: (createdMenu) => {
         this.notify.success('Menú extraído y creado correctamente');
         this.context.$implicit.next(createdMenu);
         this.context.$implicit.complete();
       },
-      error: () => {
+      error: (error: HttpErrorResponse) => {
         this.uploading.set(false);
+        // Un 4xx trae un motivo útil del backend; un 5xx o un corte de red no.
+        const detail = error.status >= 400 && error.status < 500 ? problemDetailMessage(error) : null;
+        this.uploadError.set(detail ?? this.transloco.translate('diets.upload_failed'));
       }
     });
   }

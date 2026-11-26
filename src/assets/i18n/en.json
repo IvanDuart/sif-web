@@ -334,6 +334,7 @@
     "menu_description": "Description",
     "menu_description_placeholder": "Notes or observations about this menu (optional)",
     "process_and_create": "Process & Create",
+    "upload_failed": "The file could not be processed. Try again; if it keeps failing, try another format.",
     "empty": "No menus yet. Start by creating one manually or uploading a file.",
     "empty_title": "No menus yet",
     "view": "View detail",
