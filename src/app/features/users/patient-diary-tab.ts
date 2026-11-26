@@ -11,6 +11,7 @@ import { DiaryService } from '../../core/api/services/diary.api';
 import { AdherenceDto, DiaryEntryDto, DiaryStatus } from '../../core/api/models/diary.model';
 import { TenantContextService } from '../../core/tenant/tenant-context.service';
 import { NotificationService } from '../../core/ui';
+import { normalizeMealType } from '../../core/api/models/meal-enums';
 
 type BadgeAppearance = 'positive' | 'warning' | 'negative' | 'info' | 'neutral';
 
@@ -92,6 +93,13 @@ export class PatientDiaryTab {
   adherencePercent(): number {
     const rate = this.adherence()?.adherenceRate ?? 0;
     return Math.round(rate * 1000) / 10;
+  }
+
+  /** El diario llega con el tipo en inglés (`LUNCH`); se pinta traducido como en la dieta. */
+  mealTypeLabel(mealType: string | null | undefined): string {
+    if (!mealType) return '';
+    const key = normalizeMealType(mealType).toLowerCase().replace('ñ', 'n');
+    return this.transloco.translate(`diet_detail.meal_types.${key}`, { defaultValue: mealType });
   }
 
   statusLabelKey(status: DiaryStatus): string {
