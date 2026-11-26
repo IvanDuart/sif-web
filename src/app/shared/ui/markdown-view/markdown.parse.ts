@@ -44,8 +44,22 @@ function safeHref(url: string): string | null {
   return /^(https?:\/\/|mailto:)/i.test(trimmed) ? trimmed : null;
 }
 
-const INLINE_PATTERN =
-  /(\*\*|__)([^\n]+?)\1|(\*|_)([^\n]+?)\3|`([^`\n]+)`|\[([^\]]+)\]\(([^)\s]+)\)/g;
+/**
+ * Con guiones bajos solo cuenta el énfasis que no está pegado a letras o números, como en
+ * CommonMark: `nombre__del__campo` o `snake_case` se quedan como texto. Con asteriscos sí vale
+ * dentro de una palabra.
+ */
+const INLINE_PATTERN = new RegExp(
+  [
+    String.raw`\*\*([^\n]+?)\*\*`,
+    String.raw`(?<![\p{L}\p{N}_])__([^\n]+?)__(?![\p{L}\p{N}_])`,
+    String.raw`\*([^\n]+?)\*`,
+    String.raw`(?<![\p{L}\p{N}_])_([^\n]+?)_(?![\p{L}\p{N}_])`,
+    String.raw`\x60([^\x60\n]+)\x60`,
+    String.raw`\[([^\]]+)\]\(([^)\s]+)\)`,
+  ].join('|'),
+  'gu'
+);
 
 export function parseMarkdownInline(text: string): MarkdownInline[] {
   const out: MarkdownInline[] = [];
@@ -56,10 +70,12 @@ export function parseMarkdownInline(text: string): MarkdownInline[] {
   while ((match = INLINE_PATTERN.exec(text)) !== null) {
     if (match.index > cursor) out.push(plain(text.slice(cursor, match.index)));
 
-    if (match[2] !== undefined) {
-      out.push({ text: match[2], bold: true, italic: false, code: false, href: null });
-    } else if (match[4] !== undefined) {
-      out.push({ text: match[4], bold: false, italic: true, code: false, href: null });
+    const bold = match[1] ?? match[2];
+    const italic = match[3] ?? match[4];
+    if (bold !== undefined) {
+      out.push({ text: bold, bold: true, italic: false, code: false, href: null });
+    } else if (italic !== undefined) {
+      out.push({ text: italic, bold: false, italic: true, code: false, href: null });
     } else if (match[5] !== undefined) {
       out.push({ text: match[5], bold: false, italic: false, code: true, href: null });
     } else if (match[6] !== undefined) {
