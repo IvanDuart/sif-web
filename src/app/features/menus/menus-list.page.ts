@@ -23,6 +23,16 @@ import { EmptyState } from '../../shared/ui/empty-state';
 import { PaginationFooter } from '../../shared/ui/pagination-footer';
 import { MascotFillService } from '../assistant/mascot/fill/mascot-fill.service';
 
+/**
+ * Propietario por el que se filtra el listado: el propio usuario si es
+ * paciente; ninguno (`undefined`) para el staff; `null` si es paciente pero
+ * aún no se conoce su id.
+ */
+export function menuOwnerFilter(userType: string | undefined, userId: string | undefined): string | undefined | null {
+  if (userType !== 'PATIENT') return undefined;
+  return userId ?? null;
+}
+
 /** Chip de estado del listado de menús. `all` no envía el parámetro `isActive`. */
 export type MenuStatusFilter = 'all' | 'active' | 'inactive';
 
@@ -57,6 +67,15 @@ export default class MenusListPage implements OnInit {
   canActivateMenu = computed(() =>
     this.canManageMenu() || this.tenantCtx.currentMembership()?.userType === 'PATIENT'
   );
+
+  /**
+   * El paciente solo ve sus menús; el staff ve los de todo el centro, así que
+   * no se filtra por propietario (filtrar por su propio id dejaba la lista
+   * vacía). `null` mientras no se sabe quién es el paciente.
+   */
+  private ownerFilter(): string | undefined | null {
+    return menuOwnerFilter(this.tenantCtx.currentMembership()?.userType, this.authService.user()?.id);
+  }
 
   menus = signal<Menu[]>([]);
   loading = signal(false);
@@ -147,8 +166,9 @@ export default class MenusListPage implements OnInit {
   /** Cuenta activos e inactivos con la búsqueda actual (dos peticiones ligeras `size=1`). */
   private loadStatusCounts() {
     const tenantId = this.tenantCtx.currentTenantId();
-    const userId = this.authService.user()?.id;
-    if (!tenantId || !userId) return;
+    if (!tenantId) return;
+    const userId = this.ownerFilter();
+    if (userId === null) return;
     const name = this.searchControl.value?.trim() || undefined;
 
     forkJoin({
@@ -165,8 +185,9 @@ export default class MenusListPage implements OnInit {
 
   loadMenus(page: number, size: number) {
     const tenantId = this.tenantCtx.currentTenantId();
-    const userId = this.authService.user()?.id;
-    if (!tenantId || !userId) return;
+    if (!tenantId) return;
+    const userId = this.ownerFilter();
+    if (userId === null) return;
 
     const isActive = this.statusFilter() === 'all' ? undefined : this.statusFilter() === 'active';
 
