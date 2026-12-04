@@ -28,6 +28,7 @@ import { BrandingStore } from '../../core/branding/branding.store';
 import { ShoppingListService } from '../../core/api/services/shopping-list.api';
 import { ShoppingListDialog, ShoppingListDialogInput } from './shopping-list.dialog';
 import { ALL_DAYS, MEAL_ORDER, MEAL_TYPES } from './menu.constants';
+import { mealsOfDayForAssistant } from './menu-assistant-context';
 import { KCAL, MenuNutritionDto, NutrientMap } from '../../core/api/models/food.model';
 import { normalizeDayOfWeek, normalizeMealType } from '../../core/api/models/meal-enums';
 import { MealCell } from './components/meal-cell';
@@ -108,6 +109,14 @@ export default class MenuDetailPage implements OnInit, OnDestroy {
         emptySlotsByDay,
       };
     });
+
+    // Los platos de cada día, para que Nuti pueda decir qué se come (no solo
+    // qué huecos hay ocupados). Una clave por día: ver mealsOfDayForAssistant.
+    for (const day of ALL_DAYS) {
+      fillService.provideExtras(`menu_platos_${day}`, () =>
+        this.menu() ? mealsOfDayForAssistant(this.groupedMeals().get(day) ?? []) : null,
+      );
+    }
 
     // Lo que esta pantalla sabe hacer sin que sea rellenar un formulario: cada
     // acción señala su botón para que la mascota lo pulse delante de la persona.
