@@ -14,6 +14,17 @@ import { AppUserDto } from '../../core/api/models/user.model';
 import { NotificationService } from '../../core/ui';
 import { Menu } from '../../core/api/models/menu.model';
 
+/**
+ * Motivo del backend que merece verse en el diálogo, o `null` para el texto genérico.
+ * Un 4xx trae un motivo útil (p. ej. `422 error.ai_api_key_invalid`), y también el
+ * `503 error.ai_unavailable`, que dice que Gemini falló y se puede reintentar. Un 500
+ * o un corte de red no traen nada que ayude a quien sube el archivo.
+ */
+export function uploadErrorDetail(error: HttpErrorResponse): string | null {
+  const useful = (error.status >= 400 && error.status < 500) || error.status === 503;
+  return useful ? problemDetailMessage(error) : null;
+}
+
 @Component({
   selector: 'app-menu-upload',
   standalone: true,
@@ -163,9 +174,7 @@ export class MenuUploadDialog implements OnInit, OnDestroy {
       },
       error: (error: HttpErrorResponse) => {
         this.uploading.set(false);
-        // Un 4xx trae un motivo útil del backend; un 5xx o un corte de red no.
-        const detail = error.status >= 400 && error.status < 500 ? problemDetailMessage(error) : null;
-        this.uploadError.set(detail ?? this.transloco.translate('diets.upload_failed'));
+        this.uploadError.set(uploadErrorDetail(error) ?? this.transloco.translate('diets.upload_failed'));
       }
     });
   }
