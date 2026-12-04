@@ -940,6 +940,11 @@
     "agenda_free_hint": "Tap a free slot to set the time.",
     "search_patient": "Search patient…",
     "searching_patients": "Searching patients…",
+    "search_patient_upcoming_placeholder": "Booked patient…",
+    "search_patient_upcoming": "Search patient with appointment…",
+    "search_no_upcoming": "No patient with an upcoming appointment matches.",
+    "search_next_appointment": "Next: {{date}}",
+    "search_more_appointments": "+{{count}} more",
     "no_upcoming_appointment": "The patient has no upcoming appointments.",
     "search_appointments_error": "The patient's appointments could not be loaded."
   },

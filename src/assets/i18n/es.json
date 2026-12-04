@@ -940,6 +940,11 @@
     "agenda_free_hint": "Tocá una franja libre para fijar la hora.",
     "search_patient": "Buscar paciente…",
     "searching_patients": "Buscando pacientes…",
+    "search_patient_upcoming_placeholder": "Paciente con cita…",
+    "search_patient_upcoming": "Buscar paciente con cita…",
+    "search_no_upcoming": "Ningún paciente con cita pendiente coincide.",
+    "search_next_appointment": "Próxima: {{date}}",
+    "search_more_appointments": "+{{count}} más",
     "no_upcoming_appointment": "El paciente no tiene citas futuras.",
     "search_appointments_error": "No se pudieron consultar las citas del paciente."
   },

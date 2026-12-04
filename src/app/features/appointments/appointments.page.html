@@ -26,8 +26,8 @@
             (ngModelChange)="onPatientSearchChange($event)"
             (focus)="onPatientSearchFocus()"
             (keydown.escape)="closePatientSearch()"
-            [placeholder]="t('appointments.search_patient')"
-            [attr.aria-label]="t('appointments.search_patient')"
+            [placeholder]="t('appointments.search_patient_upcoming_placeholder')"
+            [attr.aria-label]="t('appointments.search_patient_upcoming')"
             [attr.aria-expanded]="patientSearchOpen() && patientResults().length > 0"
           />
         </tui-textfield>
@@ -39,19 +39,24 @@
             @if (searchingPatients()) {
               <p class="px-3 py-2 text-sm text-surface-400">{{ t('appointments.searching_patients') }}</p>
             } @else if (patientResults().length === 0) {
-              <p class="px-3 py-2 text-sm text-surface-400">{{ t('common.no_results') }}</p>
+              <p class="px-3 py-2 text-sm text-surface-400">{{ t('appointments.search_no_upcoming') }}</p>
             } @else {
-              @for (patient of patientResults(); track patient.id) {
+              @for (patient of patientResults(); track patient.key) {
                 <button
                   type="button"
                   class="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm transition-colors hover:bg-surface-100 dark:hover:bg-surface-800"
                   (click)="selectPatient(patient)"
                 >
                   <span tuiAvatar size="xs" [round]="true">{{ patient.initials }}</span>
-                  <span class="min-w-0 truncate">{{ patient.label }}</span>
-                  @if (patient.email) {
-                    <span class="ml-auto min-w-0 truncate text-xs text-surface-400">{{ patient.email }}</span>
-                  }
+                  <span class="min-w-0 flex-1">
+                    <span class="block truncate">{{ patient.label }}</span>
+                    <span class="block truncate text-xs tabular-nums text-surface-400">
+                      {{ t('appointments.search_next_appointment', { date: formatNextAppointment(patient.nextStart) }) }}
+                      @if (patient.upcomingCount > 1) {
+                        · {{ t('appointments.search_more_appointments', { count: patient.upcomingCount - 1 }) }}
+                      }
+                    </span>
+                  </span>
                 </button>
               }
             }

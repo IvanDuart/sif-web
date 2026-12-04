@@ -253,8 +253,11 @@
     justify-content: center;
   }
 
+  /* En móvil solo se usa la vista de día, que tiene altura de sobra: cada
+     media hora mide 36 px para que una cita de 20 min (~24 px) tenga sitio
+     para su línea de texto y sea fácil de pulsar con el dedo. */
   .fc .fc-timegrid-slot {
-    height: 1.5rem;
+    height: 2.25rem;
   }
 }
 
@@ -312,4 +315,190 @@
     rgba(244, 242, 238, 0.4) 2px,
     rgba(244, 242, 238, 0.4) 4px
   );
+}
+
+/* ── Citas en las vistas de día y semana ─────────────────── */
+/* Ver `renderAppointmentContent` en appointments.page.ts. Cuando dos o más
+   citas se solapan comparten el ancho de la columna; el nombre se adapta al
+   hueco que le queda (completo → «María G.» → iniciales) y la cita se ensancha
+   por encima de sus vecinas al pasar el ratón. */
+.fc .fc-timegrid-event.fc-event--appointment .fc-event-main {
+  container-type: inline-size;
+  overflow: hidden;
+  /* El relleno lo pone `.fc-appt`, que sí puede encogerlo según el ancho. */
+  padding: 0;
+}
+
+.fc .fc-appt {
+  padding: 1px 6px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.fc .fc-appt__name {
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.fc .fc-appt__time {
+  font-size: 0.68rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fc .fc-appt__short,
+.fc .fc-appt__initials {
+  display: none;
+}
+
+.fc .fc-appt__time-start {
+  display: none;
+}
+
+/* «10:00 - 10:45» no cabe en una columna de semana: basta con el inicio. */
+@container (max-width: 110px) {
+  .fc .fc-appt__time-range {
+    display: none;
+  }
+  .fc .fc-appt__time-start {
+    display: inline;
+  }
+}
+
+@container (max-width: 60px) {
+  .fc .fc-appt__full {
+    display: none;
+  }
+  .fc .fc-appt__short {
+    display: inline;
+  }
+  .fc .fc-appt__name {
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    overflow-wrap: normal;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    display: block;
+  }
+}
+
+@container (max-width: 40px) {
+  .fc .fc-appt {
+    padding: 1px 2px;
+  }
+  .fc .fc-appt__short {
+    display: none;
+  }
+  .fc .fc-appt__name {
+    font-size: 0.65rem;
+    letter-spacing: -0.02em;
+    text-overflow: clip;
+  }
+  .fc .fc-appt__initials {
+    display: inline;
+  }
+  .fc .fc-appt__time {
+    display: none;
+  }
+}
+
+/* Cita corta (FullCalendar marca `fc-timegrid-event-short` las que miden
+   menos de `eventShortHeight`, 30 px): una cita de 20 min mide ~20 px y no
+   caben dos líneas, así que nombre y hora van en una sola, el nombre primero
+   y recortado con puntos suspensivos si hace falta. */
+.fc .fc-timegrid-event-short.fc-event--appointment .fc-appt {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 0.375rem;
+}
+
+.fc .fc-timegrid-event-short.fc-event--appointment .fc-appt__name {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  -webkit-line-clamp: unset;
+  line-clamp: none;
+}
+
+.fc .fc-timegrid-event-short.fc-event--appointment .fc-appt__time {
+  flex: none;
+}
+
+/* Corta y estrecha (semana con solapes, o día en móvil con solapes): manda el
+   nombre y la hora se oculta; la hora ya la da el eje del calendario. */
+@container (max-width: 170px) {
+  .fc .fc-timegrid-event-short.fc-event--appointment .fc-appt__time {
+    display: none;
+  }
+}
+
+/* Tan estrecha que no cabe ni una inicial (semana en móvil con solapes): solo
+   la barra de color. Pulsar la cabecera del día abre la vista de día. */
+@container (max-width: 20px) {
+  .fc .fc-appt__name {
+    visibility: hidden;
+  }
+}
+
+/* Al pasar el ratón la cita se pone delante y gana ancho y alto mínimos, así
+   se lee entera aunque comparta franja con otras. El fondo pasa a ser opaco
+   (tinte de la cita sobre el lienzo) para no mezclarse con la vecina. */
+@media (hover: hover) {
+  .fc .fc-timegrid-event-harness:has(> .fc-event--appointment:hover) {
+    z-index: 30 !important;
+  }
+
+  .fc .fc-timegrid-event-harness > .fc-timegrid-event.fc-event--appointment:hover {
+    min-width: 11rem;
+    min-height: 2.75rem;
+    background: linear-gradient(var(--appt-tint), var(--appt-tint)), var(--p-surface-0, #fff) !important;
+    box-shadow: 0 6px 18px rgba(31, 29, 26, 0.18);
+  }
+
+  /* En la última columna (domingo, o la vista de día) crece hacia la izquierda
+     para no salirse del calendario. */
+  .fc .fc-timegrid-col:last-child .fc-timegrid-event-harness > .fc-timegrid-event.fc-event--appointment:hover {
+    /* Con `left: auto` el ancho se ajustaría al contenido: se fija explícito. */
+    left: auto;
+    width: max(100%, 11rem);
+  }
+
+  /* Al ensancharse por el hover, también la corta vuelve a dos líneas. */
+  .fc .fc-timegrid-event.fc-event--appointment:hover .fc-appt {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .fc .fc-timegrid-event.fc-event--appointment:hover .fc-appt__full {
+    display: inline;
+  }
+  .fc .fc-timegrid-event.fc-event--appointment:hover .fc-appt__short,
+  .fc .fc-timegrid-event.fc-event--appointment:hover .fc-appt__initials {
+    display: none;
+  }
+  .fc .fc-timegrid-event.fc-event--appointment:hover .fc-appt__time {
+    display: block;
+  }
+  .fc .fc-timegrid-event.fc-event--appointment:hover .fc-appt__time-range {
+    display: inline;
+  }
+  .fc .fc-timegrid-event.fc-event--appointment:hover .fc-appt__time-start {
+    display: none;
+  }
 }

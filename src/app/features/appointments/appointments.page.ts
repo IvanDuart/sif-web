@@ -27,21 +27,21 @@ import type {
   CalendarOptions,
   DatesSetArg,
   EventClickArg,
+  EventContentArg,
+  EventMountArg,
   EventSourceInput,
 } from '@fullcalendar/core';
-import { Subject, debounceTime, distinctUntilChanged, map, of, switchMap } from 'rxjs';
+import { EMPTY, expand, reduce } from 'rxjs';
 import { SkeletonComponent } from 'boneyard-js/angular';
 
 import { TenantContextService } from '../../core/tenant/tenant-context.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { AppointmentService } from '../../core/api/services/appointment.api';
-import { UserTenantRoleService } from '../../core/api/services/user-tenant-role.api';
 import {
   AppointmentDto,
   AppointmentStatus,
   UpdateAppointmentStatusRequest,
 } from '../../core/api/models/appointment.model';
-import { AppUserDto } from '../../core/api/models/user.model';
 import { AppointmentFormDialog } from './appointment-form.dialog';
 import { AppointmentActionDialog } from './appointment-action.dialog';
 import { CreateEntryDialog, CreateEntryDialogData, CreateEntryResult } from './create-entry.dialog';
@@ -146,12 +146,38 @@ function persistLayers(layers: AgendaLayers): void {
   }
 }
 
-/** Fila del buscador de pacientes de la cabecera. */
+/**
+ * Fila del buscador de la cabecera: un paciente con cita pendiente en la
+ * agenda propia. Se agrupa por paciente y se queda con la cita más próxima.
+ */
 interface PatientOption {
-  id: string;
+  /** `patientId`, o el nombre libre en las citas sin paciente registrado. */
+  key: string;
   label: string;
-  email: string;
   initials: string;
+  /** Inicio de la próxima cita, al que salta la agenda al elegirlo. */
+  nextStart: string;
+  /** Citas pendientes que le quedan (incluida la próxima). */
+  upcomingCount: number;
+}
+
+/** Estados que cuentan como «cita pendiente» para el buscador. */
+const UPCOMING_STATUSES: readonly AppointmentStatus[] = ['SCHEDULED', 'PROPOSED'];
+
+/** Cuánto hacia delante mira el buscador. */
+const UPCOMING_HORIZON_MONTHS = 12;
+
+/** Tamaño de página al traer las citas pendientes (se recorren todas las páginas). */
+const UPCOMING_PAGE_SIZE = 100;
+
+/** Tope de páginas por si el backend devolviera un rango desmesurado. */
+const UPCOMING_MAX_PAGES = 10;
+
+const MAX_SEARCH_RESULTS = 8;
+
+/** Minúsculas y sin tildes, para que «maria» encuentre a «María». */
+function normalizeForSearch(value: string): string {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 }
 
 @Component({
@@ -184,7 +210,6 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
   private readonly calendarNoteService = inject(CalendarNoteService);
   private readonly permissions = inject(PermissionsService);
   private readonly notificationStream = inject(NotificationStreamService);
-  private readonly userRoleService = inject(UserTenantRoleService);
   private readonly destroyRef = inject(DestroyRef);
 
   @ViewChild('calendar') calendarComponent?: FullCalendarComponent;
@@ -208,11 +233,53 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
   // ── Buscador de pacientes ──────────────────────────────────────────────
 
   readonly patientQuery = signal('');
-  readonly patientResults = signal<PatientOption[]>([]);
-  readonly searchingPatients = signal(false);
   readonly patientSearchOpen = signal(false);
 
-  private readonly patientSearch$ = new Subject<string>();
+  /**
+   * Citas pendientes (`SCHEDULED`/`PROPOSED`) de la agenda propia desde ahora.
+   * `null` mientras no se han pedido: se cargan al usar el buscador por primera
+   * vez y se invalidan cuando la agenda cambia.
+   */
+  private readonly upcomingAppointments = signal<AppointmentDto[] | null>(null);
+  readonly searchingPatients = signal(false);
+
+  /** Un paciente por fila, con su próxima cita; ordenados por cercanía. */
+  private readonly upcomingPatients = computed<PatientOption[]>(() => {
+    const byPatient = new Map<string, PatientOption>();
+    for (const a of this.upcomingAppointments() ?? []) {
+      const label = a.patientName?.trim();
+      if (!label) continue;
+      const key = a.patientId || `name:${normalizeForSearch(label)}`;
+      const existing = byPatient.get(key);
+      if (existing) {
+        existing.upcomingCount++;
+        if (a.startTime < existing.nextStart) existing.nextStart = a.startTime;
+        continue;
+      }
+      byPatient.set(key, {
+        key,
+        label,
+        initials: this.getInitials(label),
+        nextStart: a.startTime,
+        upcomingCount: 1,
+      });
+    }
+    return [...byPatient.values()].sort(
+      (x, y) => new Date(x.nextStart).getTime() - new Date(y.nextStart).getTime()
+    );
+  });
+
+  /** Coincidencia por cada palabra escrita, en cualquier orden («garcia maria»). */
+  readonly patientResults = computed<PatientOption[]>(() => {
+    const words = normalizeForSearch(this.patientQuery()).split(/\s+/).filter(Boolean);
+    if (words.length === 0) return [];
+    return this.upcomingPatients()
+      .filter(p => {
+        const name = normalizeForSearch(p.label);
+        return words.every(w => name.includes(w));
+      })
+      .slice(0, MAX_SEARCH_RESULTS);
+  });
 
   // ── Capas visibles ─────────────────────────────────────────────────────
 
@@ -297,19 +364,25 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
     editable: false,
     selectable: false,
     dayMaxEvents: 4,
+    // Pulsar la cabecera de un día abre ese día: en la semana con solapes (y
+    // sobre todo en móvil, sin hover) es la vía rápida para leer los nombres.
+    navLinks: true,
+    // Por defecto FullCalendar abriría `dayGridDay` (sin horas): se fuerza el
+    // día con franjas horarias, que es la vista de día de la agenda.
+    navLinkDayClick: (date: Date) => {
+      const api = this.calendarComponent?.getApi();
+      if (!api) return;
+      api.gotoDate(date);
+      api.changeView('timeGridDay');
+    },
     dateClick: (info: DateClickArg) => {
       this.handleDateClick(info);
     },
     eventClick: (info: EventClickArg) => {
       this.handleEventClick(info);
     },
-    // La mascota abre una cita concreta pulsándola, como la persona: para
-    // encontrarla, cada cita lleva su id en el DOM (`open_appointment_status`).
-    eventDidMount: (arg) => {
-      if (arg.event.extendedProps['kind'] !== 'NOTE' && arg.event.id) {
-        arg.el.setAttribute('data-mascot-appointment', arg.event.id);
-      }
-    },
+    eventContent: (arg) => this.renderAppointmentContent(arg),
+    eventDidMount: (arg) => this.decorateAppointmentEvent(arg),
     datesSet: (info: DatesSetArg) => {
       this.onDatesSet(info);
     },
@@ -415,18 +488,6 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
 
     this.listenToRemoteChanges();
 
-    this.patientSearch$
-      .pipe(
-        debounceTime(250),
-        distinctUntilChanged(),
-        switchMap(term => this.fetchPatients(term)),
-        takeUntilDestroyed(this.destroyRef)
-      )
-      .subscribe(rows => {
-        this.patientResults.set(rows);
-        this.searchingPatients.set(false);
-      });
-
     this.route.queryParams.subscribe(params => {
       const dateParam = params['date'];
       if (dateParam) {
@@ -510,42 +571,75 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
 
   onPatientSearchChange(value: string) {
     this.patientQuery.set(value);
-    const term = value.trim();
-
-    if (!term) {
-      this.patientResults.set([]);
+    if (!value.trim()) {
       this.patientSearchOpen.set(false);
-      this.searchingPatients.set(false);
       return;
     }
+    this.patientSearchOpen.set(true);
+    this.ensureUpcomingLoaded();
+  }
+
+  /**
+   * Trae una vez todas las citas pendientes de la agenda propia; el filtrado
+   * por nombre se hace en local, así que teclear no lanza peticiones.
+   */
+  private ensureUpcomingLoaded() {
+    if (this.upcomingAppointments() !== null || this.searchingPatients()) return;
+    const tenantId = this.tenantCtx.currentTenantId();
+    const userId = this.currentUserId();
+    if (!tenantId || !userId) return;
+
+    const from = new Date();
+    const to = new Date(from);
+    to.setMonth(to.getMonth() + UPCOMING_HORIZON_MONTHS);
+    const fetchPage = (page: number) =>
+      this.appointmentService.getByNutritionist(
+        tenantId, userId, from.toISOString(), to.toISOString(), undefined, page, UPCOMING_PAGE_SIZE
+      );
 
     this.searchingPatients.set(true);
-    this.patientSearchOpen.set(true);
-    this.patientSearch$.next(term);
-  }
-
-  private fetchPatients(term: string) {
-    const tenantId = this.tenantCtx.currentTenantId();
-    if (!tenantId) return of<PatientOption[]>([]);
-
-    return this.userRoleService
-      .getUsersByTenantAndType(tenantId, 'PATIENT', { search: term, size: 6, enabled: true })
+    fetchPage(0)
       .pipe(
-        map((res) =>
-          (res.content || []).map((user: AppUserDto) => ({
-            id: user.id,
-            label: `${user.firstName} ${user.lastName}`.trim(),
-            email: user.email ?? '',
-            initials: `${user.firstName?.[0] ?? ''}${user.lastName?.[0] ?? ''}`.toUpperCase(),
-          }))
-        )
-      );
+        expand(res => {
+          const next = (res.page?.number ?? 0) + 1;
+          return next < (res.page?.totalPages ?? 0) && next < UPCOMING_MAX_PAGES
+            ? fetchPage(next)
+            : EMPTY;
+        }),
+        reduce((all, res) => all.concat(res.content ?? []), [] as AppointmentDto[]),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe({
+        next: (appointments) => {
+          this.upcomingAppointments.set(
+            appointments.filter(a => UPCOMING_STATUSES.includes(a.status))
+          );
+          this.searchingPatients.set(false);
+        },
+        error: () => {
+          this.searchingPatients.set(false);
+          this.notify.error(
+            this.transloco.translate('appointments.search_appointments_error'),
+            this.transloco.translate('common.error')
+          );
+        }
+      });
   }
 
+  /** La próxima consulta del buscador vuelve a pedir las citas pendientes. */
+  private invalidateUpcoming() {
+    this.upcomingAppointments.set(null);
+  }
+
+  /** Salta al día de la próxima cita del paciente elegido. */
   selectPatient(patient: PatientOption) {
     this.patientQuery.set(patient.label);
     this.patientSearchOpen.set(false);
-    this.goToNextAppointment(patient);
+
+    const api = this.calendarComponent?.getApi();
+    if (!api) return;
+    api.gotoDate(new Date(patient.nextStart));
+    api.changeView('timeGridDay');
   }
 
   closePatientSearch() {
@@ -553,6 +647,7 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
   }
 
   onPatientSearchFocus() {
+    this.ensureUpcomingLoaded();
     if (this.patientQuery().trim()) this.patientSearchOpen.set(true);
   }
 
@@ -566,44 +661,17 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
     }
   }
 
-  /**
-   * Salta al día de la próxima cita del paciente. Si no tiene ninguna cita
-   * `SCHEDULED`/`PROPOSED` en el próximo año, avisa en lugar de mover la
-   * agenda a un día sin nada que mostrar.
-   */
-  private goToNextAppointment(patient: PatientOption) {
-    const tenantId = this.tenantCtx.currentTenantId();
-    if (!tenantId) return;
+  /** «jue 12 dic · 10:30», para la fila del buscador. */
+  formatNextAppointment(iso: string): string {
+    const date = new Date(iso);
+    const locale = this.transloco.getActiveLang() === 'en' ? 'en-GB' : 'es-ES';
+    const day = date.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' });
+    return `${day} · ${this.formatClock(date)}`;
+  }
 
-    const from = new Date();
-    const to = new Date(from);
-    to.setFullYear(to.getFullYear() + 1);
-
-    this.appointmentService
-      .getByPatient(tenantId, patient.id, from.toISOString(), to.toISOString())
-      .subscribe({
-        next: (appointments) => {
-          const next = (appointments?.content ?? [])
-            .filter((a) => a.status === 'SCHEDULED' || a.status === 'PROPOSED')
-            .sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime())[0];
-
-          if (!next) {
-            this.notify.info(this.transloco.translate('appointments.no_upcoming_appointment'));
-            return;
-          }
-
-          const api = this.calendarComponent?.getApi();
-          if (!api) return;
-          api.gotoDate(new Date(next.startTime));
-          api.changeView('timeGridDay');
-        },
-        error: () => {
-          this.notify.error(
-            this.transloco.translate('appointments.search_appointments_error'),
-            this.transloco.translate('common.error')
-          );
-        }
-      });
+  /** «09:30», siempre en 24 h como el eje del calendario. */
+  private formatClock(date: Date): string {
+    return date.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   }
 
   // ── Datos ──────────────────────────────────────────────────────────────
@@ -643,6 +711,9 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
     const userId = this.currentUserId();
     if (!tenantId || !userId || !this.weekStart || !this.weekEnd) return;
     this.loadingWeek.set(true);
+    // Cualquier recarga (alta, cambio de estado, aviso remoto) puede cambiar
+    // quién tiene cita pendiente: el buscador vuelve a pedirlas al usarse.
+    this.invalidateUpcoming();
     this.appointmentService.getByNutritionist(tenantId, userId, this.weekStart, this.weekEnd).subscribe({
       next: (res) => {
         this.weekAppointments.set(res?.content ?? []);
@@ -750,7 +821,7 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
         end: a.endTime,
         backgroundColor: hexToRgba(baseColor, 0.15),
         borderColor: baseColor,
-        classNames: statusClass ? [statusClass] : [],
+        classNames: statusClass ? ['fc-event--appointment', statusClass] : ['fc-event--appointment'],
         extendedProps: {
           kind: 'APPOINTMENT',
           status: a.status,
@@ -768,6 +839,99 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
       .forEach(note => events.push(this.buildNoteEvent(note)));
 
     this.calendarEvents.set(events);
+  }
+
+  /**
+   * Contenido de una cita en las vistas de día y semana.
+   *
+   * Cuando dos citas se solapan, FullCalendar las pone en columnas y cada una
+   * se queda con la mitad (o menos) del ancho: con el nombre completo en una
+   * línea solo se leía «María…» en ambas. Por eso se pintan tres variantes del
+   * nombre —completo, «María G.» e iniciales— y el CSS (container queries en
+   * `styles-fullcalendar.css`) muestra la que cabe. El nombre ocupa la primera
+   * línea y puede partirse; la hora pasa debajo, que es lo menos distintivo.
+   *
+   * Se construye con nodos DOM (no `html`) porque el nombre lo escribe el
+   * usuario. En la vista de mes se deja el contenido por defecto.
+   */
+  private renderAppointmentContent(arg: EventContentArg) {
+    if (arg.event.extendedProps['kind'] !== 'APPOINTMENT' || !arg.view.type.startsWith('timeGrid')) {
+      return true;
+    }
+
+    const name = arg.event.title;
+    const root = document.createElement('div');
+    root.className = 'fc-appt';
+
+    const nameEl = document.createElement('div');
+    nameEl.className = 'fc-appt__name';
+    for (const [variant, text] of [
+      ['full', name],
+      ['short', this.shortName(name)],
+      ['initials', this.getInitials(name)],
+    ] as const) {
+      const span = document.createElement('span');
+      span.className = `fc-appt__${variant}`;
+      span.textContent = text;
+      // Solo la variante completa se anuncia: las otras son abreviaturas visuales.
+      if (variant !== 'full') span.setAttribute('aria-hidden', 'true');
+      nameEl.appendChild(span);
+    }
+    root.appendChild(nameEl);
+
+    if (arg.timeText) {
+      // Rango completo y, para columnas estrechas, solo la hora de inicio: el
+      // CSS muestra la que cabe en lugar de cortar «10:00 - 1…».
+      const time = document.createElement('div');
+      time.className = 'fc-appt__time';
+      const range = document.createElement('span');
+      range.className = 'fc-appt__time-range';
+      range.textContent = arg.timeText;
+      time.appendChild(range);
+      if (arg.event.start) {
+        const start = document.createElement('span');
+        start.className = 'fc-appt__time-start';
+        start.setAttribute('aria-hidden', 'true');
+        start.textContent = this.formatClock(arg.event.start);
+        time.appendChild(start);
+      }
+      root.appendChild(time);
+    }
+
+    return { domNodes: [root] };
+  }
+
+  /**
+   * Atributos de la cita ya montada en el DOM:
+   * - `title`: tooltip nativo con nombre completo, hora y tipo, que es lo que
+   *   se pierde cuando la columna es estrecha.
+   * - `--appt-tint`: el color de la cita, para que al pasar el ratón (y la
+   *   cita se ensanche por encima de sus vecinas) el fondo sea opaco.
+   * - `data-mascot-appointment`: la mascota abre una cita concreta pulsándola,
+   *   como la persona, y la encuentra por su id (`open_appointment_status`).
+   */
+  private decorateAppointmentEvent(arg: EventMountArg) {
+    const props = arg.event.extendedProps;
+    if (props['kind'] !== 'APPOINTMENT') return;
+
+    if (arg.event.id) arg.el.setAttribute('data-mascot-appointment', arg.event.id);
+
+    const start = arg.event.start;
+    const end = arg.event.end;
+    const time = start ? `${this.formatClock(start)}${end ? `–${this.formatClock(end)}` : ''}` : '';
+    const parts = [arg.event.title, time, props['typeName'] as string | undefined, this.getStatusLabel(props['status'] as string)];
+    arg.el.setAttribute('title', parts.filter(Boolean).join(' · '));
+
+    if (arg.event.backgroundColor) {
+      arg.el.style.setProperty('--appt-tint', arg.event.backgroundColor);
+    }
+  }
+
+  /** «María García López» → «María G.»; un solo nombre se deja igual. */
+  private shortName(name: string): string {
+    const words = name.trim().split(/\s+/);
+    if (words.length < 2) return name;
+    return `${words[0]} ${words[1][0]}.`;
   }
 
   /**
