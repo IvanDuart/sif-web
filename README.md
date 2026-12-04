@@ -58,11 +58,20 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
 
-## User for testing
-Nutritionist rol
-User: nelson@carajillolabs.com
-Password: nelson1234
+## Usuarios de prueba (entorno local de QA)
 
-Patient rol
-User: frink@carajillolabs.com
-Password: frink1234
+> Solo para el entorno local de pruebas (Keycloak `192.168.1.5:8088`, realm `master`, cliente `localhost-frontend`). No usar estas credenciales en ningún otro entorno.
+
+- **Web:** `http://localhost:4200` · **API:** `http://localhost:8081/api`.
+- Los alias son los de la batería `doc/roadmap/plan-mejoras/pruebas-fase-1b-1c.md` del backend (tus-dietas). Salvo P3, todos pertenecen al centro Carajillolabs.
+
+| Alias | Rol | Usuario | Contraseña |
+|---|---|---|---|
+| P1 | Paciente (John Frink) | `frink` | `frink1234` |
+| P2 | Paciente (Carl) | `carl` | `carl1234` |
+| P3 | Paciente de otro centro | `prueba.claude@carajillolabs.com` | `prueba.1234` |
+| P4 | Paciente en `ONBOARDING` (Lenny) | `lenny` | `lenny1234` |
+| P5 | Paciente `PAUSED`/`DISCHARGED` (Homer) | `homer` | `homer1234` |
+| Admin A | Administrador del centro | `carajillolabs` | `carajillo1234` |
+| Nutri A | Nutricionista titular (Nelson Muntz) | `nelson@carajillolabs.com` | `nelson1234` |
+| Nutri A2 | Nutricionista no titular | `demo.nutri@carajillolabs.com` | `demo.1234` |
