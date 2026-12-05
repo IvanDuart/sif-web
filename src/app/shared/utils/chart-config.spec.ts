@@ -1,4 +1,4 @@
-import { buildBarChartConfig, buildChartConfig, hexToRgba } from './chart-config';
+import { buildBarChartConfig, buildChartConfig, hexToRgba, timeTickLabel, timeTickStep } from './chart-config';
 
 /**
  * La gráfica de asistencia superpone una línea de objetivo sobre la serie.
@@ -56,6 +56,35 @@ describe('chart-config', () => {
       expect(target.pointRadius).toBe(0);
       // La serie principal sí dibuja puntos.
       expect(config.data.datasets[0].pointRadius).toBe(4);
+    });
+  });
+
+  describe('eje temporal', () => {
+    const day = 24 * 60 * 60 * 1000;
+
+    it('coloca cada punto en su instante, no en una etiqueta', () => {
+      const t0 = Date.UTC(2026, 10, 25, 9);
+      const config = buildChartConfig([], [{ label: 'Peso', data: [90, 89], borderColor: '#000', backgroundColor: '#000' }], undefined, {
+        timestamps: [t0, t0 + 3 * 60 * 60 * 1000],
+      });
+      expect(config.data.labels).toEqual([]);
+      expect(config.data.datasets[0].data).toEqual([
+        { x: t0, y: 90 },
+        { x: t0 + 3 * 60 * 60 * 1000, y: 89 },
+      ] as never);
+      expect((config.options!.scales!['x'] as { type?: string }).type).toBe('linear');
+    });
+
+    it('nunca pone dos marcas el mismo día', () => {
+      const t0 = Date.UTC(2026, 10, 25);
+      expect(timeTickStep([t0, t0 + 2 * 60 * 60 * 1000])).toBe(day);
+      expect(timeTickStep([t0, t0 + 60 * day])).toBe(10 * day);
+    });
+
+    it('la marca lleva el año sólo si no es el actual', () => {
+      const now = new Date(2026, 11, 5);
+      expect(timeTickLabel(new Date(2026, 10, 25).getTime(), now)).not.toMatch(/26$/);
+      expect(timeTickLabel(new Date(2025, 10, 25).getTime(), now)).toMatch(/25/);
     });
   });
 });

@@ -1511,6 +1511,7 @@ export default class UserDetailPage implements OnInit, OnDestroy {
     });
 
     const selectedFields = this.chartType() === 'composition' ? this.COMPOSITION_FIELDS : this.ANTHROPOMETRY_FIELDS;
+    const primaryField = this.chartType() === 'composition' ? 'weightKg' : 'waistCm';
     const pctFields = new Set<string>(['bmi', 'bodyFatPct', 'bodyWaterPct', 'muscleMassPct']);
     const kgFields = new Set<string>(['weightKg']);
     const cmFields = new Set<string>(['waistCm', 'chestCm', 'hipsCm', 'contourCm', 'armCm']);
@@ -1535,7 +1536,9 @@ export default class UserDetailPage implements OnInit, OnDestroy {
         borderColor: series.color,
         backgroundColor: series.color, // Will be transformed to gradient in buildChartConfig
         yAxisID: this.chartType() === 'composition' && pctFields.has(series.field) ? 'y1' as const : 'y' as const,
-        fill: !(this.chartType() === 'composition' && pctFields.has(series.field)),
+        // Sólo línea, y de partida un indicador (peso o cintura); el resto, desde la leyenda.
+        fill: false,
+        hidden: series.field !== primaryField,
         unit: unitFor(series.field),
         pointStyles,
         pointBackgroundColors: sorted.map(p => (isPendingReview(p) ? '#F59E0B' : series.color)),
@@ -1545,7 +1548,9 @@ export default class UserDetailPage implements OnInit, OnDestroy {
       ? { y: 'kg', y1: '% / IMC' }
       : { y: 'cm' };
 
-    const config = buildChartConfig(labels, datasets, axisTitles);
+    const config = buildChartConfig(labels, datasets, axisTitles, {
+      timestamps: sorted.map(p => new Date(p.measuredAt).getTime()),
+    });
     this.chartData = config.data;
     this.chartOptions = config.options;
     this.chartLoaded.set(true);

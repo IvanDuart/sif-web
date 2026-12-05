@@ -81,6 +81,16 @@ interface ScheduledSummary {
  * paciente elige entre horas reales libres en lugar de escribir una hora a
  * ciegas.
  */
+/**
+ * El día con el que arrancar: el elegido si abre; si no, el primero de la
+ * semana que abre; si no abre ninguno, el elegido (y se explica por qué).
+ */
+export function preferOpenDay(days: readonly { iso: string; disabled: boolean }[], selected: string): string {
+  const current = days.find((day) => day.iso === selected);
+  if (!current || !current.disabled) return selected;
+  return days.find((day) => !day.disabled)?.iso ?? selected;
+}
+
 @Component({
   selector: 'app-quick-schedule',
   standalone: true,
@@ -273,6 +283,9 @@ export class QuickScheduleWidget implements OnInit, OnDestroy {
     this.availability.load().subscribe(() => {
       this.buildDays();
       this.applyRescheduleDay();
+      // Hoy cerrado (fin de semana, festivo): se propone el próximo día que abre
+      // en vez de enseñar «La clínica no abre ese día» nada más llegar.
+      if (!this.isReschedule()) this.selectedDate.set(preferOpenDay(this.days(), this.selectedDate()));
       this.loading.set(false);
       this.refreshSlots();
     });

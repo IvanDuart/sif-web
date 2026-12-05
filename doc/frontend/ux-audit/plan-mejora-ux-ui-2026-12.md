@@ -281,7 +281,19 @@ Los problemas importantes no son estéticos: son de **robustez del arranque**, *
 | Listado de pacientes: acciones al final, columnas configurables, renombrar "Estado" | P2-3, P2-4 | M | `$impeccable layout` + `$impeccable clarify` |
 | Mediciones: tarjetas compactas en móvil y fecha corta en escritorio | P1-9 | M | `$impeccable adapt` |
 
-### Fase 4 — Agenda y gráficos · M
+### Fase 4 — Agenda y gráficos · M · ✅ hecha (2026-12-05, rama `fase-0-arranque-robusto`)
+
+> **Implementado:**
+> - **Filtros de la agenda** (P1-7): los chips de capa son neutros. Activo: relleno suave con su marca de color. Apagado: solo contorno y atenuado (`.layer-off`). El naranja sólido queda solo para «Crear». En móvil los chips van en una sola fila desplazable.
+> - **Tipografía de FullCalendar** (P1-7): las cabeceras de día y las horas pasan a 12,5 px. El texto de evento y la hora de la cita, a 11,5 px, que es el mínimo del sistema.
+> - **Gráficos de evolución** (P2-5, P2-6): el eje X es temporal, así que los puntos quedan separados según la fecha real y no a intervalos iguales. Muestra unas 6 marcas con fecha corta y, en el tooltip, la fecha completa. Las líneas van sin relleno. Por defecto solo se ve el indicador principal (peso en composición, cintura en antropometría); el resto se activa desde la leyenda, y cada eje Y aparece solo si tiene una serie visible. Sin adaptador de fechas nuevo: el eje es lineal con timestamps (`shared/utils/chart-config.ts`). Afecta a la ficha (staff) y a Evolución (paciente).
+> - **Evolución del paciente** (P2-5): los campos de fecha son más anchos y ya no cortan el año.
+> - **Agendado rápido** (P2-8): si el centro cierra el día seleccionado, el widget salta al siguiente día que abre (`preferOpenDay`). Al reagendar no salta.
+>
+> **Verificado (Playwright, escritorio 1440 px y móvil 390 px):** un sábado con el centro cerrado, el agendado rápido abre en el lunes; FullCalendar a 12,5 px; chips neutros en una sola fila en móvil; gráfico de peso con eje de fechas reales y la leyenda con el resto de indicadores tachados. 906/906 tests, lint limpio.
+>
+> **Pendiente:** «vista de lista en móvil» y «filtros en hoja». En móvil la agenda ya abre en vista de día, y añadir el plugin de lista de FullCalendar no compensaba. Los filtros, en una sola fila desplazable, ya no empujan el calendario.
+
 | Tarea | Hallazgo | Tamaño | Comando |
 |---|---|---|---|
 | Filtros neutros, vista de lista en móvil, filtros en hoja | P1-7 | M | `$impeccable adapt` + `$impeccable quieter` |

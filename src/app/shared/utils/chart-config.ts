@@ -79,6 +79,39 @@ export interface ChartDatasetInput {
   pointBackgroundColors?: string[];
   /** Color del borde por punto (por defecto, el del fondo elevado). */
   pointBorderColors?: string[];
+  /** Empieza oculta: se enciende desde la leyenda. */
+  hidden?: boolean;
+}
+
+export interface ChartBuildOptions {
+  /**
+   * Instante de cada punto (ms). Con esto el eje X es temporal: la distancia
+   * entre puntos es el tiempo que pasó, y no hay etiquetas repetidas cuando
+   * hay varias tomas el mismo día. Sustituye a `labels`.
+   */
+  timestamps?: number[];
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Paso de las marcas del eje temporal: unas seis marcas, nunca menos de un
+ * día entre ellas (dos marcas el mismo día repetirían la fecha).
+ */
+export function timeTickStep(timestamps: readonly number[], target = 6): number {
+  if (timestamps.length < 2) return DAY_MS;
+  const range = Math.max(...timestamps) - Math.min(...timestamps);
+  return Math.max(DAY_MS, Math.ceil(range / target / DAY_MS) * DAY_MS);
+}
+
+/** Fecha corta de una marca del eje: «25 nov», y con año si no es el actual. */
+export function timeTickLabel(value: number, now = new Date()): string {
+  const date = new Date(value);
+  return date.toLocaleDateString('es-AR', {
+    day: 'numeric',
+    month: 'short',
+    ...(date.getFullYear() !== now.getFullYear() ? { year: '2-digit' as const } : {}),
+  });
 }
 
 export interface ChartAxisTitles {
@@ -99,8 +132,10 @@ function axisTitleConfig(text: string, color: string) {
 export function buildChartConfig(
   labels: string[],
   datasets: ChartDatasetInput[],
-  axisTitles?: ChartAxisTitles
+  axisTitles?: ChartAxisTitles,
+  build: ChartBuildOptions = {},
 ): ChartConfiguration<'line'> {
+  const timestamps = build.timestamps;
   // Get CSS variables from root (Taiga UI theme colors)
   const cssVariables = getComputedStyle(document.documentElement);
   const textSecondary = cssVariables.getPropertyValue('--tui-text-secondary').trim() || '#64748b';
@@ -136,6 +171,22 @@ export function buildChartConfig(
         titleFont: { weight: 'bold' as const, size: 12 },
         bodyFont: { size: 12 },
         callbacks: {
+          ...(timestamps
+            ? {
+                title: (items: { parsed: { x: number | null } }[]) => {
+                  const x = items[0]?.parsed.x;
+                  return x == null
+                    ? ''
+                    : new Date(x).toLocaleDateString('es-AR', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      });
+                },
+              }
+            : {}),
           label: (item) => {
             const unit = (item.dataset as { unit?: string }).unit ?? '';
             return ` ${item.dataset.label}: ${item.formattedValue}${unit}`;
@@ -145,14 +196,26 @@ export function buildChartConfig(
     },
     scales: {
       x: {
+        ...(timestamps
+          ? {
+              type: 'linear' as const,
+              min: Math.min(...timestamps),
+              max: Math.max(...timestamps),
+            }
+          : {}),
         grid: { display: false },
         ticks: {
+          ...(timestamps
+            ? { stepSize: timeTickStep(timestamps), callback: (value: string | number) => timeTickLabel(Number(value)) }
+            : {}),
           maxRotation: 45,
           color: textSecondary,
           font: { family: "'system-ui', '-apple-system', 'Segoe UI', Roboto, sans-serif", size: 12 },
         },
       },
       y: {
+        // Sin series visibles en un eje (se apagaron desde la leyenda), el eje se va.
+        display: 'auto' as const,
         beginAtZero: false,
         grid: { color: borderColor },
         ticks: {
@@ -167,6 +230,7 @@ export function buildChartConfig(
       ...(datasets.some(d => d.yAxisID === 'y1')
         ? {
             y1: {
+              display: 'auto' as const,
               position: 'right' as const,
               beginAtZero: false,
               grid: { drawOnChartArea: false },
@@ -184,6 +248,7 @@ export function buildChartConfig(
   // Transform datasets to add fill gradient and point styling
   const styledDatasets = datasets.map(dataset => ({
     ...dataset,
+    data: timestamps ? dataset.data.map((y, i) => ({ x: timestamps[i], y })) : dataset.data,
     fill: dataset.fill ?? true,
     tension: 0.3,
     backgroundColor: dataset.flat
@@ -202,7 +267,7 @@ export function buildChartConfig(
 
   return {
     type: 'line',
-    data: { labels, datasets: styledDatasets },
+    data: { labels: timestamps ? [] : labels, datasets: styledDatasets as ChartConfiguration<'line'>['data']['datasets'] },
     options: chartOptions,
   };
 }

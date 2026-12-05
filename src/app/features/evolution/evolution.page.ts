@@ -311,6 +311,7 @@ export default class EvolutionPage implements OnInit, OnDestroy {
     );
 
     const selectedFields = new Set<string>(this.chartFields().map((def) => def.field));
+    const primaryField = this.chartFields().find((def) => def.primary)?.field ?? this.chartFields()[0]?.field;
 
     const unitFor = (field: string): string => {
       if (KG_FIELDS.has(field)) return ' kg';
@@ -328,7 +329,10 @@ export default class EvolutionPage implements OnInit, OnDestroy {
         borderColor: series.color,
         backgroundColor: series.color,
         yAxisID: (type === 'composition' && PCT_FIELDS.has(series.field) ? 'y1' : 'y') as 'y' | 'y1',
-        fill: !(type === 'composition' && PCT_FIELDS.has(series.field)),
+        // Sólo línea: el relleno bajo el peso dominaba la lectura.
+        fill: false,
+        // Un indicador de partida (el principal); el resto se enciende desde la leyenda.
+        hidden: series.field !== primaryField,
         unit: unitFor(series.field),
         pointStyles: points.map((point) => (measurementOrigin(point) === 'PATIENT' ? 'rectRot' : 'circle')),
         pointBackgroundColors: points.map((point) =>
@@ -337,7 +341,9 @@ export default class EvolutionPage implements OnInit, OnDestroy {
       }));
 
     const axisTitles = type === 'composition' ? { y: 'kg', y1: '% / IMC' } : { y: 'cm' };
-    const config = buildChartConfig(labels, datasets, axisTitles);
+    const config = buildChartConfig(labels, datasets, axisTitles, {
+      timestamps: points.map((point) => new Date(point.measuredAt).getTime()),
+    });
 
     this.chartData = config.data;
     this.chartOptions = config.options;

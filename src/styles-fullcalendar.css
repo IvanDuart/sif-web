@@ -66,7 +66,8 @@
 
 .fc .fc-event .fc-event-time {
   font-weight: 600;
-  font-size: 0.7rem;
+  /* Suelo de la Guía: nada por debajo de 11,5 px. */
+  font-size: 11.5px;
 }
 
 /* ── Day grid ────────────────────────────────────────────── */
@@ -109,7 +110,12 @@
 
 .fc .fc-col-header-cell-cushion {
   font-weight: 600;
-  font-size: 0.7rem;
+  /* 12,5 px y una diana de 28 px: la cabecera del día es un enlace a esa
+     vista, y a 11,2 px × 20 px se leía y se pulsaba mal. */
+  font-size: 12.5px;
+  display: inline-block;
+  min-height: 28px;
+  padding: 6px 4px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--p-surface-400, #94a3b8);
@@ -118,7 +124,7 @@
 /* ── Time labels (timegrid views) ────────────────────────── */
 .fc .fc-timegrid-axis-cushion,
 .fc .fc-timegrid-slot-label-cushion {
-  font-size: 0.7rem;
+  font-size: 12.5px;
   color: var(--p-surface-400, #94a3b8);
   font-weight: 500;
 }
@@ -296,6 +302,16 @@
 }
 
 /* Muestra de la leyenda: misma trama que el evento. */
+/* Filtro de capas de la agenda apagado: contorno y texto atenuado; la marca
+   de color se queda hueca para que el estado no dependa sólo del color. */
+[tuiChip].layer-off {
+  color: var(--ink-3);
+}
+
+[tuiChip].layer-off > i {
+  opacity: 0.45;
+}
+
 .legend-hatch {
   border: 1px dashed var(--line-strong);
   background-image: repeating-linear-gradient(
@@ -350,7 +366,7 @@
 }
 
 .fc .fc-appt__time {
-  font-size: 0.68rem;
+  font-size: 11.5px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   opacity: 0.75;
@@ -403,7 +419,7 @@
     display: none;
   }
   .fc .fc-appt__name {
-    font-size: 0.65rem;
+    font-size: 11.5px;
     letter-spacing: -0.02em;
     text-overflow: clip;
   }

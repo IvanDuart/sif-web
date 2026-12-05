@@ -124,12 +124,18 @@
         notas la agenda tiene una sola capa y el filtro sobraría.
       -->
       @if (canViewNotes()) {
-        <div class="mb-3 flex flex-wrap items-center gap-2" role="group" [attr.aria-label]="t('calendar_notes.filter_label')">
+        <!-- Filtros neutros: el naranja sólido es de la acción («Crear»). Activo,
+             relleno suave con su marca de color; apagado, sólo contorno y
+             atenuado. -->
+        <!-- En móvil, una sola fila desplazable: envueltos ocupaban dos filas
+             antes de llegar al calendario. -->
+        <div class="mb-3 flex items-center gap-2 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0 [&>*]:shrink-0" role="group" [attr.aria-label]="t('calendar_notes.filter_label')">
           <button
             tuiChip
             type="button"
             size="m"
-            [appearance]="layers().appointments ? 'primary' : 'neutral'"
+            [appearance]="layers().appointments ? 'neutral' : 'outline'"
+            [class.layer-off]="!layers().appointments"
             [attr.aria-pressed]="layers().appointments"
             (click)="toggleLayer('appointments')">
             <i class="inline-block size-2 rounded-[2px]" [style.background]="statusColor('SCHEDULED')" aria-hidden="true"></i>
@@ -141,7 +147,8 @@
             tuiChip
             type="button"
             size="m"
-            [appearance]="layers().reminders ? 'primary' : 'neutral'"
+            [appearance]="layers().reminders ? 'neutral' : 'outline'"
+            [class.layer-off]="!layers().reminders"
             [attr.aria-pressed]="layers().reminders"
             (click)="toggleLayer('reminders')">
             <i class="fa-regular fa-note-sticky text-[11.5px]" aria-hidden="true"></i>
@@ -153,7 +160,8 @@
             tuiChip
             type="button"
             size="m"
-            [appearance]="layers().blocks ? 'primary' : 'neutral'"
+            [appearance]="layers().blocks ? 'neutral' : 'outline'"
+            [class.layer-off]="!layers().blocks"
             [attr.aria-pressed]="layers().blocks"
             (click)="toggleLayer('blocks')">
             <!-- Trama, no color: el bloqueo se distingue también sin color. -->
