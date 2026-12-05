@@ -41,22 +41,32 @@
     </div>
 
     <nav class="nav">
-      @for (item of visibleNavItems(); track item.route) {
-        <a
-          class="nav-item"
-          [routerLink]="item.route"
-          routerLinkActive="active-link"
-          #rlaSide="routerLinkActive"
-          [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
-          [attr.title]="compactNav() ? navLabel(item) : null"
-          [attr.aria-current]="rlaSide.isActive ? 'page' : null"
-        >
-          <i [class]="item.icon" aria-hidden="true"></i>
-          <span class="nav-label">{{ navLabel(item) }}</span>
-          @if (item.route === '/chat/threads' && chatUnread.unread() > 0) {
-            <span class="dot-badge">{{ chatUnread.unread() }}</span>
+      @for (section of navSections(); track section.group) {
+        @if (section.group) {
+          <!-- En el raíl compacto no caben títulos: queda una raya. -->
+          <div class="nav-group" [attr.id]="'nav-group-' + section.group">
+            <span class="nav-group-label">{{ groupLabel(section.group) }}</span>
+          </div>
+        }
+        <div class="nav-section" role="group" [attr.aria-labelledby]="section.group ? 'nav-group-' + section.group : null">
+          @for (item of section.items; track item.route) {
+            <a
+              class="nav-item"
+              [routerLink]="item.route"
+              routerLinkActive="active-link"
+              #rlaSide="routerLinkActive"
+              [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+              [attr.title]="compactNav() ? navLabel(item) : null"
+              [attr.aria-current]="rlaSide.isActive ? 'page' : null"
+            >
+              <i [class]="item.icon" aria-hidden="true"></i>
+              <span class="nav-label">{{ navLabel(item) }}</span>
+              @if (item.route === '/chat/threads' && chatUnread.unread() > 0) {
+                <span class="dot-badge">{{ chatUnread.unread() }}</span>
+              }
+            </a>
           }
-        </a>
+        </div>
       }
     </nav>
 
@@ -347,27 +357,32 @@
         (window:blur)="onMobileMenuDragCancel()"
       ></div>
 
-      <ul class="mobile-nav-list">
-        @for (item of visibleNavItems(); track item.route) {
-          <li>
-            <a
-              class="mobile-nav-link"
-              [routerLink]="item.route"
-              routerLinkActive="active-link"
-              #rlaMobile="routerLinkActive"
-              [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
-              [attr.aria-current]="rlaMobile.isActive ? 'page' : null"
-              (click)="closeMobileMenu()"
-            >
-              <i [class]="item.icon" aria-hidden="true"></i>
-              <span>{{ navLabel(item) }}</span>
-              @if (item.route === '/chat/threads' && chatUnread.unread() > 0) {
-                <span class="dot-badge">{{ chatUnread.unread() }}</span>
-              }
-            </a>
-          </li>
+      @for (section of navSections(); track section.group) {
+        @if (section.group) {
+          <div class="mobile-section-title" [attr.id]="'mobile-nav-group-' + section.group">{{ groupLabel(section.group) }}</div>
         }
-      </ul>
+        <ul class="mobile-nav-list" [attr.aria-labelledby]="section.group ? 'mobile-nav-group-' + section.group : null">
+            @for (item of section.items; track item.route) {
+              <li>
+                <a
+                  class="mobile-nav-link"
+                  [routerLink]="item.route"
+                  routerLinkActive="active-link"
+                  #rlaMobile="routerLinkActive"
+                  [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+                  [attr.aria-current]="rlaMobile.isActive ? 'page' : null"
+                  (click)="closeMobileMenu()"
+                >
+                  <i [class]="item.icon" aria-hidden="true"></i>
+                  <span>{{ navLabel(item) }}</span>
+                  @if (item.route === '/chat/threads' && chatUnread.unread() > 0) {
+                    <span class="dot-badge">{{ chatUnread.unread() }}</span>
+                  }
+                </a>
+              </li>
+            }
+        </ul>
+      }
 
       @if (proposedAppointments().length > 0) {
         <div class="mobile-block">

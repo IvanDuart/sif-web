@@ -44,10 +44,18 @@ import { ClinicalStatusDialog, ClinicalStatusDialogInput } from './clinical-stat
 import { PatientDiaryTab } from './patient-diary-tab';
 import { PatientConsentTab } from './patient-consent-tab';
 import { PatientFormsTab } from './patient-forms-tab';
+import {
+  groupPatientTabs,
+  rememberTab,
+  rememberedTab,
+  sectionOf,
+  type PatientFileGroupId,
+  type PatientFileTab,
+} from './patient-file-sections';
 import { ClinicalStatusChangeDto } from '../../core/api/models/user.model';
 import { MenuUploadDialog } from '../menus/menu-upload.dialog';
 import { MenuFormDialog } from '../menus/menu-form.dialog';
-import { formatInstant, formatInstantWithTime } from '../../shared/utils/date';
+import { formatInstant, formatInstantShort, formatInstantWithTime } from '../../shared/utils/date';
 import { METRIC_SERIES, buildChartConfig, hexToRgba, themePrimary } from '../../shared/utils/chart-config';
 import type { ChartConfiguration } from 'chart.js/auto';
 
@@ -1095,7 +1103,10 @@ export default class UserDetailPage implements OnInit, OnDestroy {
     })),
   }));
 
-  activeTabIndex = signal(0);
+  /** Pestaña elegida. Si deja de estar disponible (permisos), manda la primera. */
+  private readonly selectedTabId = signal('profile');
+  /** Última pestaña abierta en cada sección, para volver a ella al cambiar de sección. */
+  private readonly lastTabInSection = new Map<PatientFileGroupId, string>();
 
   /** Tab solicitado por `?tab=` (lo usa el asistente para abrir una sección). */
   private pendingTabId: string | null = null;
@@ -1108,7 +1119,7 @@ export default class UserDetailPage implements OnInit, OnDestroy {
   readonly formsAssignmentId = signal<string | null>(null);
 
   protected readonly tabs = computed(() => {
-    const items: { id: string; label: string; defaultValue?: string; icon: string }[] = [];
+    const items: PatientFileTab[] = [];
 
     items.push({ id: 'profile', label: 'users.tab_profile', icon: 'fa-solid fa-user' });
     items.push({ id: 'measurements', label: 'users.tab_measurements', icon: 'fa-solid fa-chart-line' });
@@ -1144,7 +1155,48 @@ export default class UserDetailPage implements OnInit, OnDestroy {
     return items;
   });
 
-  activeTabId = computed(() => this.tabs()[this.activeTabIndex()]?.id ?? 'profile');
+  activeTabId = computed(() => {
+    const selected = this.selectedTabId();
+    const tabs = this.tabs();
+    return tabs.some((tab) => tab.id === selected) ? selected : (tabs[0]?.id ?? 'profile');
+  });
+
+  /** Las pestañas agrupadas por tarea (ver `patient-file-sections.ts`). */
+  protected readonly sections = computed(() => groupPatientTabs(this.tabs()));
+  protected readonly activeSection = computed(() => sectionOf(this.sections(), this.activeTabId()) ?? this.sections()[0]);
+  protected readonly activeSectionIndex = computed(() =>
+    Math.max(0, this.sections().findIndex((section) => section.id === this.activeSection()?.id)),
+  );
+  protected readonly activeSubTabIndex = computed(() =>
+    Math.max(0, this.activeSection()?.tabs.findIndex((tab) => tab.id === this.activeTabId()) ?? 0),
+  );
+
+  /** Abre una pestaña y la recuerda para este paciente y para su sección. */
+  selectTab(tabId: string): void {
+    this.selectedTabId.set(tabId);
+    const section = sectionOf(this.sections(), tabId);
+    if (section) this.lastTabInSection.set(section.id, tabId);
+    rememberTab(this.userId, tabId);
+  }
+
+  /** Al cambiar de sección se vuelve a la pestaña que se dejó abierta en ella. */
+  selectSection(index: number): void {
+    const section = this.sections()[index];
+    if (!section) return;
+    const last = this.lastTabInSection.get(section.id);
+    const tab = section.tabs.find((candidate) => candidate.id === last) ?? section.tabs[0];
+    this.selectTab(tab.id);
+  }
+
+  /** Las pestañas de la sección, separadas por espacios: para `[data-mascot-section~=…]`. */
+  protected sectionTabIds(section: { tabs: readonly PatientFileTab[] }): string {
+    return section.tabs.map((tab) => tab.id).join(' ');
+  }
+
+  selectSubTab(index: number): void {
+    const tab = this.activeSection()?.tabs[index];
+    if (tab) this.selectTab(tab.id);
+  }
 
   // Chart
   chartData: ChartConfiguration<'line'>['data'] | null = null;
@@ -1173,6 +1225,39 @@ export default class UserDetailPage implements OnInit, OnDestroy {
 
   protected readonly formatInstant = formatInstant;
   protected readonly formatInstantWithTime = formatInstantWithTime;
+  protected readonly formatInstantShort = formatInstantShort;
+
+  /**
+   * Cuánto cambió el peso respecto de la toma anterior con peso, entre las
+   * cargadas. `null` si no hay con qué comparar.
+   */
+  protected readonly weightDeltas = computed(() => {
+    const withWeight = this.measurements()
+      .filter((m) => m.weightKg != null)
+      .sort((a, b) => new Date(b.measuredAt).getTime() - new Date(a.measuredAt).getTime());
+    const deltas = new Map<string, number>();
+    withWeight.forEach((m, index) => {
+      const previous = withWeight[index + 1];
+      if (previous) deltas.set(m.id, Math.round((m.weightKg! - previous.weightKg!) * 10) / 10);
+    });
+    return deltas;
+  });
+
+  /**
+   * Los valores secundarios de una toma que tienen dato. En móvil se pintaban
+   * los nueve campos aunque estuvieran vacíos y la página pasaba de 4000 px.
+   */
+  protected measurementDetails(m: BodyMeasurementDto): { label: string; value: number }[] {
+    const fields: [string, number | null | undefined][] = [
+      ['measurements.bmi', m.bmi],
+      ['measurements.body_fat', m.bodyFatPct],
+      ['measurements.muscle_mass', m.muscleMassPct],
+      ['measurements.body_water', m.bodyWaterPct],
+      ['measurements.visceral_fat', m.visceralFatLevel],
+      ['measurements.waist', m.waistCm],
+    ];
+    return fields.flatMap(([label, value]) => (value == null ? [] : [{ label, value }]));
+  }
 
   getInitials(user: AppUserDto): string {
     const first = (user.firstName ?? '').trim();
@@ -1240,6 +1325,11 @@ export default class UserDetailPage implements OnInit, OnDestroy {
     if (this.canViewPatientEvents()) {
       this.loadPatientEvents();
     }
+    // Sin sección pedida por URL, se vuelve a la última que se abrió con este paciente.
+    if (!this.pendingTabId) {
+      const remembered = rememberedTab(this.userId);
+      if (remembered && this.tabs().some((tab) => tab.id === remembered)) this.selectTab(remembered);
+    }
     this.applyPendingTab();
   }
 
@@ -1252,8 +1342,7 @@ export default class UserDetailPage implements OnInit, OnDestroy {
     if (!tabId) return;
     this.pendingTabId = null;
 
-    const index = this.tabs().findIndex(tab => tab.id === tabId);
-    if (index >= 0) this.activeTabIndex.set(index);
+    if (this.tabs().some(tab => tab.id === tabId)) this.selectTab(tabId);
   }
 
   private loadUser() {

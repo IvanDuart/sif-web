@@ -40,26 +40,44 @@ interface NavItem {
    * destinos que son prefijo de otro: sin esto se encenderían los dos a la vez.
    */
   exact?: boolean;
+  /**
+   * Bloque del menú del profesional. Con 12 destinos seguidos la barra no se
+   * podía leer de un vistazo; agrupados por tarea se encuentra cada cosa por
+   * su sitio. Los destinos del paciente (pocos) no llevan grupo.
+   */
+  group?: NavGroup;
+}
+
+type NavGroup = 'clinic' | 'nutrition' | 'center';
+
+interface NavSection {
+  group: NavGroup | null;
+  items: NavItem[];
 }
 
 const NAV_ITEMS: NavItem[] = [
   { labelKey: 'dashboard', icon: 'fa-solid fa-house', route: '/dashboard' },
   // TODO(V45): "Mis Pacientes" oculto temporalmente para todos los roles (reactivar cuando se implemente del todo).
   // { labelKey: 'my_patients', icon: 'fa-solid fa-user-group', route: '/my-patients', permission: 'MY_PATIENTS' },
-  { labelKey: 'patients', icon: 'fa-solid fa-user-injured', route: '/patients', permission: 'VIEW_USER' },
-  { labelKey: 'staff', icon: 'fa-solid fa-user-doctor', route: '/staff', permission: 'VIEW_USER' },
-  { labelKey: 'appointments', icon: 'fa-solid fa-calendar-days', route: '/appointments', permission: 'VIEW_APPOINTMENTS' },
-  { labelKey: 'messages', icon: 'fa-solid fa-comments', route: '/chat/threads', permission: 'MANAGE_CHAT' },
-  { labelKey: 'revenue', icon: 'fa-solid fa-chart-line', route: '/revenue', permission: 'VIEW_REVENUE' },
+  // Paciente
   { labelKey: 'my_diet', icon: 'fa-solid fa-utensils', route: '/my-diet', permission: 'VIEW_MENU' },
   { labelKey: 'shopping_list', icon: 'fa-solid fa-cart-shopping', route: '/shopping-lists', permission: 'VIEW_MENU' },
   { labelKey: 'evolution', icon: 'fa-solid fa-chart-line', route: '/evolution', permission: 'VIEW_EVOLUTION' },
-  { labelKey: 'templates', icon: 'fa-solid fa-clipboard-list', route: '/templates', permission: 'MANAGE_TEMPLATE' },
-  { labelKey: 'forms', icon: 'fa-solid fa-clipboard-question', route: '/forms', permission: 'MANAGE_FORMS' },
-  { labelKey: 'recipes', icon: 'fa-solid fa-book-open', route: '/recipes', permission: 'MANAGE_RECIPES' },
-  { labelKey: 'billing', icon: 'fa-solid fa-credit-card', route: '/billing', permission: 'VIEW_BILLING' },
-  { labelKey: 'settings', icon: 'fa-solid fa-gear', route: '/settings', permission: 'MANAGE_TENANT_BRANDING' },
-  { labelKey: 'admin', icon: 'fa-solid fa-shield-halved', route: '/admin', permission: 'MANAGE_TENANT' },
+  // Consulta: el día a día con los pacientes.
+  { labelKey: 'patients', icon: 'fa-solid fa-user-injured', route: '/patients', permission: 'VIEW_USER', group: 'clinic' },
+  { labelKey: 'appointments', icon: 'fa-solid fa-calendar-days', route: '/appointments', permission: 'VIEW_APPOINTMENTS', group: 'clinic' },
+  { labelKey: 'messages', icon: 'fa-solid fa-comments', route: '/chat/threads', permission: 'MANAGE_CHAT', group: 'clinic' },
+  // Nutrición: lo que se prepara para ellos.
+  { labelKey: 'diets', icon: 'fa-solid fa-bowl-food', route: '/menus', permission: 'MANAGE_MENU', group: 'nutrition' },
+  { labelKey: 'templates', icon: 'fa-solid fa-clipboard-list', route: '/templates', permission: 'MANAGE_TEMPLATE', group: 'nutrition' },
+  { labelKey: 'recipes', icon: 'fa-solid fa-book-open', route: '/recipes', permission: 'MANAGE_RECIPES', group: 'nutrition' },
+  { labelKey: 'forms', icon: 'fa-solid fa-clipboard-question', route: '/forms', permission: 'MANAGE_FORMS', group: 'nutrition' },
+  // Centro: gestión.
+  { labelKey: 'staff', icon: 'fa-solid fa-user-doctor', route: '/staff', permission: 'VIEW_USER', group: 'center' },
+  { labelKey: 'revenue', icon: 'fa-solid fa-chart-line', route: '/revenue', permission: 'VIEW_REVENUE', group: 'center' },
+  { labelKey: 'billing', icon: 'fa-solid fa-credit-card', route: '/billing', permission: 'VIEW_BILLING', group: 'center' },
+  { labelKey: 'settings', icon: 'fa-solid fa-gear', route: '/settings', permission: 'MANAGE_TENANT_BRANDING', group: 'center' },
+  { labelKey: 'admin', icon: 'fa-solid fa-shield-halved', route: '/admin', permission: 'MANAGE_TENANT', group: 'center' },
 ];
 
 /** Centros que caben en el desplegable del superadmin; el resto, en `/select-tenant`. */
@@ -471,6 +489,10 @@ export class Shell implements OnInit, OnDestroy, AfterViewInit {
       if (item.permission === 'MANAGE_CHAT') {
         return this.activeTenant()?.userType === 'STAFF' && this.permissionsService.has('MANAGE_CHAT');
       }
+      // Los menús se gestionan desde el centro; el paciente ve el suyo en «Mi Dieta».
+      if (item.permission === 'MANAGE_MENU') {
+        return this.activeTenant()?.userType === 'STAFF' && this.permissionsService.has('MANAGE_MENU');
+      }
       // El recetario lo usan los profesionales; hasta que el backend reparta
       // `MANAGE_RECIPES`, quien puede gestionar menús también entra.
       if (item.permission === 'MANAGE_RECIPES') {
@@ -493,6 +515,26 @@ export class Shell implements OnInit, OnDestroy, AfterViewInit {
     });
   });
 
+  /**
+   * Los destinos visibles en bloques consecutivos. Un bloque sin grupo (el
+   * panel, los destinos del paciente) no lleva título.
+   */
+  readonly navSections = computed<NavSection[]>(() => {
+    const sections: NavSection[] = [];
+    for (const item of this.visibleNavItems()) {
+      const group = item.group ?? null;
+      const last = sections.at(-1);
+      if (last && last.group === group) last.items.push(item);
+      else sections.push({ group, items: [item] });
+    }
+    return sections;
+  });
+
+  groupLabel(group: NavGroup): string {
+    const key = `group_${group}`;
+    return this.navTranslations()[key] || key;
+  }
+
   navLabel(item: NavItem): string {
     const nav = this.navTranslations();
     return nav[item.labelKey] || item.labelKey;
@@ -508,7 +550,7 @@ export class Shell implements OnInit, OnDestroy, AfterViewInit {
    */
   private static readonly MOBILE_PRIORITY = [
     '/dashboard', '/my-diet', '/shopping-lists', '/evolution', '/appointments',
-    '/chat/threads', '/patients', '/revenue', '/staff', '/templates', '/recipes', '/settings', '/billing',
+    '/chat/threads', '/patients', '/menus', '/revenue', '/staff', '/templates', '/recipes', '/forms', '/settings', '/billing',
     '/admin',
   ];
 

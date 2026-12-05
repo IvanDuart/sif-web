@@ -157,7 +157,6 @@
                     [attr.aria-label]="t('patients.select_all')"
                   />
                 </th>
-                <th tuiTh scope="col" class="w-14"><span class="sr-only">{{ t('common.actions') }}</span></th>
                 <th
                   tuiTh
                   scope="col"
@@ -181,7 +180,7 @@
                   [attr.aria-sort]="isSorted('enabled') ? (sortDirection() === 'ASC' ? 'ascending' : 'descending') : null"
                 >
                   <button type="button" class="sort-header" (click)="onSort('enabled')">
-                    {{ t('users.status') }}
+                    {{ t('patients.col_access') }}
                     <i
                       class="fa-solid text-[10px]"
                       [class.fa-arrow-up]="isSorted('enabled') && sortDirection() === 'ASC'"
@@ -231,7 +230,7 @@
                 <th
                   tuiTh
                   scope="col"
-                  class="w-36"
+                  class="w-36 hidden 2xl:table-cell"
                   [attr.aria-sort]="isSorted('phone') ? (sortDirection() === 'ASC' ? 'ascending' : 'descending') : null"
                 >
                   <button type="button" class="sort-header" (click)="onSort('phone')">
@@ -265,7 +264,7 @@
                 <th
                   tuiTh
                   scope="col"
-                  class="w-32"
+                  class="w-32 hidden 2xl:table-cell"
                   [attr.aria-sort]="isSorted('lastNoShowDate') ? (sortDirection() === 'ASC' ? 'ascending' : 'descending') : null"
                 >
                   <button type="button" class="sort-header" (click)="onSort('lastNoShowDate')">
@@ -296,6 +295,7 @@
                     ></i>
                   </button>
                 </th>
+                <th tuiTh scope="col" class="w-14"><span class="sr-only">{{ t('common.actions') }}</span></th>
               </tr>
             </thead>
             <tbody tuiTbody>
@@ -313,12 +313,84 @@
                       [attr.aria-label]="t('patients.select_row', { name: row.user.firstName + ' ' + row.user.lastName })"
                     />
                   </td>
+                  <td tuiTd>
+                    <div class="flex items-center gap-3">
+                      <span
+                        class="grid size-9 shrink-0 place-items-center rounded-pill bg-surface-100 text-xs font-semibold text-surface-500 dark:bg-surface-800 dark:text-surface-300"
+                        aria-hidden="true"
+                      >
+                        {{ getInitials(row.user.firstName, row.user.lastName) }}
+                      </span>
+                      <div class="min-w-0">
+                        <p class="truncate font-medium text-surface-900 dark:text-surface-0" [class.text-surface-400]="row.user.enabled === false">
+                          {{ row.user.firstName }} {{ row.user.lastName }}
+                        </p>
+                        <p class="truncate text-xs text-surface-400">{{ row.user.email }}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <!-- Acceso a la app, no estado clínico: sólo se destaca la excepción,
+                       para no repetir dos insignias verdes «Activo» por fila. -->
+                  <td tuiTd>
+                    @if (row.user.enabled !== false) {
+                      <span class="text-surface-500 dark:text-surface-400">{{ t('patients.access_enabled') }}</span>
+                    } @else {
+                      <span tuiBadge appearance="neutral">{{ t('patients.access_disabled') }}</span>
+                    }
+                  </td>
+                  <td tuiTd>
+                    @if (row.user.clinicalStatus; as status) {
+                      <span tuiBadge [appearance]="clinicalStatusAppearance(status)">
+                        {{ t(clinicalStatusLabel(status)) }}
+                      </span>
+                    } @else {
+                      <span class="text-surface-300 dark:text-surface-600">—</span>
+                    }
+                  </td>
+                  <td tuiTd class="tabular-nums whitespace-nowrap text-surface-500 dark:text-surface-400">
+                    {{ row.user.age !== null && row.user.age !== undefined ? row.user.age + ' ' + t('common.years') : '—' }}
+                  </td>
+                  @if (isTenantAdmin()) {
+                    <td tuiTd class="text-surface-500 dark:text-surface-400">
+                      <span class="truncate">{{ row.user.assignedNutritionistName || '—' }}</span>
+                    </td>
+                  }
+                  <td tuiTd class="hidden tabular-nums text-surface-500 dark:text-surface-400 2xl:table-cell">
+                    {{ row.user.phone || '—' }}
+                  </td>
+                  <td tuiTd class="text-surface-500 dark:text-surface-400">
+                    @if (row.lastVisit; as rel) {
+                      <span class="tabular-nums" [attr.title]="absoluteDate(row.user.lastVisitDate)">
+                        {{ t(rel.key, rel.params) }}
+                      </span>
+                    } @else {
+                      <span class="text-surface-300 dark:text-surface-600">—</span>
+                    }
+                  </td>
+                  <td tuiTd class="hidden text-surface-500 dark:text-surface-400 2xl:table-cell">
+                    @if (row.lastNoShow; as rel) {
+                      <span class="tabular-nums" [attr.title]="absoluteDate(row.user.lastNoShowDate)">
+                        {{ t(rel.key, rel.params) }}
+                      </span>
+                    } @else {
+                      <span class="text-surface-300 dark:text-surface-600">—</span>
+                    }
+                  </td>
+                  <td tuiTd class="text-surface-500 dark:text-surface-400">
+                    @if (row.nextAppointment; as rel) {
+                      <span class="tabular-nums" [attr.title]="absoluteDate(row.user.nextAppointmentDate)">
+                        {{ t(rel.key, rel.params) }}
+                      </span>
+                    } @else {
+                      <span class="text-surface-300 dark:text-surface-600">{{ t('patients.no_next_appointment') }}</span>
+                    }
+                  </td>
                   <td tuiTd (click)="$event.stopPropagation()">
                     <div
                       class="inline-block"
                       [tuiDropdown]="rowMenu"
                       tuiDropdownAuto
-                      tuiDropdownAlign="start"
+                      tuiDropdownAlign="end"
                       tuiDropdownLimitWidth="min"
                     >
                       <button
@@ -361,74 +433,6 @@
                       </ng-template>
                     </div>
                   </td>
-                  <td tuiTd>
-                    <div class="flex items-center gap-3">
-                      <span
-                        class="grid size-9 shrink-0 place-items-center rounded-pill bg-surface-100 text-xs font-semibold text-surface-500 dark:bg-surface-800 dark:text-surface-300"
-                        aria-hidden="true"
-                      >
-                        {{ getInitials(row.user.firstName, row.user.lastName) }}
-                      </span>
-                      <div class="min-w-0">
-                        <p class="truncate font-medium text-surface-900 dark:text-surface-0" [class.text-surface-400]="row.user.enabled === false">
-                          {{ row.user.firstName }} {{ row.user.lastName }}
-                        </p>
-                        <p class="truncate text-xs text-surface-400">{{ row.user.email }}</p>
-                      </div>
-                    </div>
-                  </td>
-                  <td tuiTd>
-                    <span tuiBadge [appearance]="row.user.enabled !== false ? 'positive' : 'neutral'">
-                      {{ row.user.enabled !== false ? t('users.status_active') : t('users.status_disabled') }}
-                    </span>
-                  </td>
-                  <td tuiTd>
-                    @if (row.user.clinicalStatus; as status) {
-                      <span tuiBadge [appearance]="clinicalStatusAppearance(status)">
-                        {{ t(clinicalStatusLabel(status)) }}
-                      </span>
-                    } @else {
-                      <span class="text-surface-300 dark:text-surface-600">—</span>
-                    }
-                  </td>
-                  <td tuiTd class="tabular-nums whitespace-nowrap text-surface-500 dark:text-surface-400">
-                    {{ row.user.age !== null && row.user.age !== undefined ? row.user.age + ' ' + t('common.years') : '—' }}
-                  </td>
-                  @if (isTenantAdmin()) {
-                    <td tuiTd class="text-surface-500 dark:text-surface-400">
-                      <span class="truncate">{{ row.user.assignedNutritionistName || '—' }}</span>
-                    </td>
-                  }
-                  <td tuiTd class="tabular-nums text-surface-500 dark:text-surface-400">
-                    {{ row.user.phone || '—' }}
-                  </td>
-                  <td tuiTd class="text-surface-500 dark:text-surface-400">
-                    @if (row.lastVisit; as rel) {
-                      <span class="tabular-nums" [attr.title]="absoluteDate(row.user.lastVisitDate)">
-                        {{ t(rel.key, rel.params) }}
-                      </span>
-                    } @else {
-                      <span class="text-surface-300 dark:text-surface-600">—</span>
-                    }
-                  </td>
-                  <td tuiTd class="text-surface-500 dark:text-surface-400">
-                    @if (row.lastNoShow; as rel) {
-                      <span class="tabular-nums" [attr.title]="absoluteDate(row.user.lastNoShowDate)">
-                        {{ t(rel.key, rel.params) }}
-                      </span>
-                    } @else {
-                      <span class="text-surface-300 dark:text-surface-600">—</span>
-                    }
-                  </td>
-                  <td tuiTd class="text-surface-500 dark:text-surface-400">
-                    @if (row.nextAppointment; as rel) {
-                      <span class="tabular-nums" [attr.title]="absoluteDate(row.user.nextAppointmentDate)">
-                        {{ t(rel.key, rel.params) }}
-                      </span>
-                    } @else {
-                      <span class="text-surface-300 dark:text-surface-600">{{ t('patients.no_next_appointment') }}</span>
-                    }
-                  </td>
                 </tr>
               }
             </tbody>
@@ -458,9 +462,9 @@
                   </div>
                 </div>
                 <div class="flex items-center gap-2">
-                  <span tuiBadge [appearance]="row.user.enabled !== false ? 'positive' : 'neutral'">
-                    {{ row.user.enabled !== false ? t('users.status_active') : t('users.status_disabled') }}
-                  </span>
+                  @if (row.user.enabled === false) {
+                    <span tuiBadge appearance="neutral">{{ t('patients.access_disabled') }}</span>
+                  }
                   <input
                     type="checkbox"
                     tuiCheckbox

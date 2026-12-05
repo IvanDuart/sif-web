@@ -261,7 +261,19 @@ Los problemas importantes no son estéticos: son de **robustez del arranque**, *
 | Formularios de ajustes bloqueados hasta cargar | P1-3 | S | `$impeccable harden` |
 | Estado vacío compartido (facturas, "Tu día") | P2-9, P2-12 | S | `$impeccable onboard` |
 
-### Fase 3 — Arquitectura de información del staff · L
+### Fase 3 — Arquitectura de información del staff · L · ✅ hecha (2026-12-05, rama `fase-0-arranque-robusto`)
+
+> **Implementado:**
+> - **Navegación** (P1-5): los destinos del staff se agrupan en *Consulta* (Pacientes, Citas, Mensajes), *Nutrición* (Dietas y Menús, Plantillas, Recetario, Formularios) y *Centro* (Equipo, Métricas, Facturación, Configuración, Administración), en la barra lateral y en el panel «Más». "Dietas y Menús" entra en la navegación (`MANAGE_MENU`, solo staff). En el raíl compacto los títulos se cambian por una raya.
+> - **Ficha de paciente** (P1-2): las 12 pestañas quedan en 5 secciones (Resumen, Seguimiento, Plan, Adherencia, Administrativo; `features/users/patient-file-sections.ts`) y, dentro de cada una, un `tui-segmented` con sus pestañas. Se recuerda la última pestaña por paciente (`localStorage`, hasta 40 pacientes) y la última de cada sección. En móvil, las secciones no activas se muestran solo con su icono. `?tab=` sigue funcionando.
+> - **Mascota:** abre una pestaña en dos pasos, primero la sección (`[data-mascot-section~="<pestaña>"]`) y luego la pestaña. Se han actualizado las superficies de perfil médico, pautas, eventos, asignar nutricionista y plantilla de menú.
+> - **Listado de pacientes** (P2-3, P2-4): las acciones van al final; "Estado" pasa a llamarse **"Acceso"** y solo destaca la excepción ("Sin acceso"); Teléfono y Última ausencia aparecen solo desde 1536 px, de modo que "Próxima cita" se ve a 1440 px. En las tarjetas de móvil solo hay insignia si el paciente no tiene acceso.
+> - **Mediciones** (P1-9): en escritorio, fecha corta en una línea (`04/12/26, 21:26`, con la fecha larga en `title`). En móvil, la tarjeta muestra el peso y su variación respecto a la toma anterior, y solo los valores con dato.
+>
+> **Verificado (Playwright, escritorio 1440 px y móvil 390 px):** barra lateral y «Más» agrupados; columnas del listado a 1440 px: Paciente, Acceso, Estado clínico, Edad, Última visita, Próxima cita, Acciones; la ficha abre en Resumen, al cambiar de sección se muestran sus pestañas, y tras recargar vuelve a la última pestaña abierta (Agua); mediciones en móvil sin campos vacíos; sin errores en consola. 900/900 tests, lint limpio.
+>
+> **Pendiente:** "columnas configurables" del listado (se ha resuelto ocultando columnas según el ancho); P2-2 (botón de llave sin etiqueta en la ficha); el esqueleto boneyard de `user-detail-header` se capturó con las pestañas antiguas y conviene regenerarlo.
+
 | Tarea | Hallazgo | Tamaño | Comando |
 |---|---|---|---|
 | Rediseñar la ficha de paciente en 4–5 grupos con subnavegación y versión móvil | P1-2 | L | `$impeccable shape` → `$impeccable distill` |

@@ -40,7 +40,11 @@ export function toBoolean(raw: string): boolean {
 }
 
 /** La anamnesis vive en su pestaña: hay que abrirla antes de escribir en ella. */
-const REVEAL = '[data-mascot-reveal="tab-patient_profile"]';
+/**
+ * La ficha agrupa sus pestañas en secciones: primero la sección que contiene
+ * la pestaña y luego la pestaña (ver `features/users/patient-file-sections.ts`).
+ */
+const REVEAL = ['[data-mascot-section~="patient_profile"]', '[data-mascot-reveal="tab-patient_profile"]'];
 
 const fields: FillField[] = CHECKLIST.flatMap(([id, notesId, alias]) => [
   { key: id, kind: 'boolean', from: [id, alias], reveal: REVEAL, parse: toBoolean } satisfies FillField,
@@ -72,7 +76,11 @@ const NOTES: FillField[] = [
     kind: 'text',
     from: ['observations'],
     long: true,
-    reveal: ['[data-mascot-reveal="tab-fixed_guidelines"]', '[data-mascot-open="patient-guidelines"]'],
+    reveal: [
+      '[data-mascot-section~="fixed_guidelines"]',
+      '[data-mascot-reveal="tab-fixed_guidelines"]',
+      '[data-mascot-open="patient-guidelines"]',
+    ],
   },
 ];
 

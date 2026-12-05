@@ -199,6 +199,27 @@
   }
 }
 
+.nav-section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Título de bloque: discreto, para que se lea la estructura sin competir
+   con los destinos. */
+.nav-group {
+  margin-top: 14px;
+  padding: 0 10px 4px;
+}
+
+.nav-group-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
 .nav-label {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -905,6 +926,22 @@
 
   .nav-label {
     display: none;
+  }
+
+  /* Raíl compacto: el título se cambia por una raya entre bloques. */
+  .nav-group {
+    margin: 8px 10px;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .nav-group-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 
   .side-tools {

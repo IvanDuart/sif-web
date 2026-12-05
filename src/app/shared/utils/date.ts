@@ -21,6 +21,22 @@ export function formatInstantWithTime(isoString: string | null | undefined): str
   });
 }
 
+/**
+ * Fecha y hora cortas para tablas densas: `04/12/26, 21:26`. La versión larga
+ * («4 dic 2026, 09:26 p. m.») partía la celda en tres líneas.
+ */
+export function formatInstantShort(isoString: string | null | undefined): string {
+  if (!isoString) return '—';
+  return new Date(isoString).toLocaleString('es-AR', {
+    year: '2-digit',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+}
+
 export function formatDateInput(isoString: string | null | undefined): Date | undefined {
   if (!isoString) return undefined;
   const d = new Date(isoString);
