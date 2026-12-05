@@ -5,7 +5,7 @@ import { take } from 'rxjs/operators';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { SkeletonComponent } from 'boneyard-js/angular';
 
-import { TuiButton } from '@taiga-ui/core';
+import { TuiButton, TuiDataList, TuiDropdown } from '@taiga-ui/core';
 import { TuiBadge, TuiTabs } from '@taiga-ui/kit';
 import { TuiTable } from '@taiga-ui/addon-table';
 
@@ -46,6 +46,8 @@ const AGENDA_WINDOW_DAYS = 60;
     EmptyState,
     SkeletonComponent,
     TuiButton,
+    TuiDataList,
+    TuiDropdown,
     TuiBadge,
     TuiTabs,
     TuiTable,
@@ -70,6 +72,8 @@ export default class StaffDetailPage implements OnInit {
   loading = signal(true);
   loadingActivity = signal(false);
   isSendingResetPassword = signal(false);
+  /** Menú «Más acciones» (⋮) de la cabecera. */
+  moreActionsOpen = false;
 
   /** Basic identity record (`/users/{id}`): createdAt, gender, etc. */
   staff = signal<AppUserDto | null>(null);

@@ -25,7 +25,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <span tuiBadge appearance="info">
-              <i class="fa-solid fa-user-doctor"></i>
+              <i class="fa-solid fa-user-doctor" aria-hidden="true"></i>
               {{ staffRoleLabel() }}
             </span>
             <span tuiBadge [appearance]="isEnabled() ? 'positive' : 'neutral'">
@@ -35,17 +35,8 @@
               *appIfPermission="'MANAGE_USER'"
               type="button"
               tuiButton appearance="secondary" size="m"
-              [disabled]="isSendingResetPassword()"
-              (click)="resetPassword()">
-              <i class="fa-solid fa-key"></i>
-              {{ t('users.reset_password') }}
-            </button>
-            <button
-              *appIfPermission="'MANAGE_USER'"
-              type="button"
-              tuiButton appearance="secondary" size="m"
               (click)="showEditDialog()">
-              <i class="fa-solid fa-pen-to-square"></i>
+              <i class="fa-solid fa-pen-to-square mr-1" aria-hidden="true"></i>
               {{ t('users.edit') }}
             </button>
             <button
@@ -53,18 +44,52 @@
               type="button"
               tuiButton appearance="secondary" size="m"
               (click)="showNewAppointmentDialog()">
-              <i class="fa-solid fa-calendar-plus"></i>
+              <i class="fa-solid fa-calendar-plus mr-1" aria-hidden="true"></i>
               {{ t('appointments.new_appointment') }}
             </button>
-            <button
+            <!-- Como en la ficha de paciente: lo poco frecuente y lo destructivo
+                 va en un menú con la acción escrita, no como botones sueltos. -->
+            <div
               *appIfPermission="'MANAGE_USER'"
-              type="button"
-              tuiButton appearance="secondary-destructive" size="m"
-              [disabled]="!isEnabled()"
-              (click)="revokeAccess()">
-              <i class="fa-solid fa-user-slash"></i>
-              {{ t('users.revoke') }}
-            </button>
+              class="inline-block"
+              [tuiDropdown]="moreActions"
+              tuiDropdownAlign="end"
+              tuiDropdownLimitWidth="min"
+              [(tuiDropdownOpen)]="moreActionsOpen"
+            >
+              <button
+                type="button"
+                tuiButton appearance="flat" size="m"
+                [attr.title]="t('users.more_actions')"
+                [attr.aria-label]="t('users.more_actions')"
+                class="icon-action"
+              >
+                <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
+              </button>
+              <ng-template #moreActions>
+                <tui-data-list>
+                  <button
+                    tuiOption
+                    type="button"
+                    [disabled]="isSendingResetPassword()"
+                    (click)="moreActionsOpen = false; resetPassword()"
+                  >
+                    <i class="fa-solid fa-key mr-2" aria-hidden="true"></i>
+                    {{ t('users.reset_password') }}
+                  </button>
+                  <button
+                    tuiOption
+                    type="button"
+                    class="text-err-text"
+                    [disabled]="!isEnabled()"
+                    (click)="moreActionsOpen = false; revokeAccess()"
+                  >
+                    <i class="fa-solid fa-user-slash mr-2" aria-hidden="true"></i>
+                    {{ t('users.revoke') }}
+                  </button>
+                </tui-data-list>
+              </ng-template>
+            </div>
           </div>
         </div>
       </div>
