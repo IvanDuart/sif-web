@@ -11,6 +11,14 @@
       </div>
       <div class="tray__body">
         @for (message of history(); track message.id) {
+          @switch (historyMarks().get(message.id)) {
+            @case ('earlier') {
+              <p class="tray__mark">{{ t('assistant.history_earlier', { date: (message.createdAt | date: 'd MMM') }) }}</p>
+            }
+            @case ('now') {
+              <p class="tray__mark">{{ t('assistant.history_now') }}</p>
+            }
+          }
           <div class="tray__msg" [class.tray__msg--mine]="message.role === 'USER'">
             <app-mascot-rich-text [text]="message.content" />
           </div>

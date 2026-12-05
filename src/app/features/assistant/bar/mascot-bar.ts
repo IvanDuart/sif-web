@@ -11,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NavigationEnd, Router } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -54,7 +55,7 @@ function boxOf(element: HTMLElement): Box {
 @Component({
   selector: 'app-mascot-bar',
   standalone: true,
-  imports: [CatalogDebug, FormsModule, TranslocoDirective, MascotActionCard, MascotRichText],
+  imports: [CatalogDebug, DatePipe, FormsModule, TranslocoDirective, MascotActionCard, MascotRichText],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.is-compact]': 'compact()',
@@ -119,8 +120,14 @@ export class MascotBar {
   private readonly doingRow = viewChild<ElementRef<HTMLElement>>('doingRow');
 
   /** Lo último que dijo la mascota. */
+  /** Lo hablado en esta visita: sin lo que llega del historial. */
+  private readonly current = computed(() => {
+    const earlier = this.state.earlierIds();
+    return this.state.messages().filter((message) => !earlier.has(message.id));
+  });
+
   private readonly reply = computed(() => {
-    const messages = this.state.messages();
+    const messages = this.current();
     for (let at = messages.length - 1; at >= 0; at -= 1) {
       if (messages[at].role === 'ASSISTANT') return messages[at].content;
     }
@@ -225,15 +232,32 @@ export class MascotBar {
 
   /** El saludo, mientras no haya conversación que enseñar en su lugar. */
   protected readonly greeting = computed(() =>
-    this.state.consentRequired() || this.state.messages().length > 0 ? '' : this.state.greeting(),
+    this.state.consentRequired() || this.current().length > 0 ? '' : this.state.greeting(),
   );
 
   /** Lo que el centro sugiere preguntar, hasta que hay conversación. */
   protected readonly prompts = computed(() =>
-    this.state.consentRequired() || this.state.messages().length > 0 ? [] : this.state.suggestedPrompts(),
+    this.state.consentRequired() || this.current().length > 0 ? [] : this.state.suggestedPrompts(),
   );
 
   protected readonly history = computed(() => this.state.messages());
+
+  /**
+   * Dónde poner una marca en el historial: antes del primer mensaje de la
+   * conversación anterior (con su fecha) y antes del primero de esta visita.
+   */
+  protected readonly historyMarks = computed(() => {
+    const earlier = this.state.earlierIds();
+    const marks = new Map<string, 'earlier' | 'now'>();
+    const messages = this.history();
+    const firstEarlier = messages.find((message) => earlier.has(message.id));
+    const firstNow = messages.find((message) => !earlier.has(message.id));
+    if (firstEarlier) {
+      marks.set(firstEarlier.id, 'earlier');
+      if (firstNow) marks.set(firstNow.id, 'now');
+    }
+    return marks;
+  });
 
   constructor() {
     // Las ofertas del estreno siguen a la ruta: cambiar de pantalla con la

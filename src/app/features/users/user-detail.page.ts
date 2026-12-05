@@ -568,6 +568,8 @@ export default class UserDetailPage implements OnInit, OnDestroy {
   loadingProfile = signal(false);
   calculatingComposition = signal(false);
   downloadingCompositionPdf = signal(false);
+  /** Menú «Más acciones» de la cabecera (restablecer contraseña). */
+  moreActionsOpen = false;
   isSendingResetPassword = signal(false);
 
   /** Informe vigente. El backend **recalcula** el informe en cada lectura de la medición,

@@ -119,6 +119,13 @@ export class MascotStateService {
    */
   private readonly activePatientId = signal<string | null>(null);
   readonly messages = signal<MascotMessage[]>([]);
+  /**
+   * Mensajes que vienen del historial de una visita anterior. La tarjeta no
+   * los repite como si acabaran de decirse (P2-14: al abrir Nuti en el panel
+   * aparecía «Para el domingo en la cena…» sin contexto); siguen en el
+   * historial, bajo una marca con su fecha.
+   */
+  readonly earlierIds = signal<ReadonlySet<string>>(new Set());
   readonly pendingAction = signal<AssistantPendingActionDto | null>(null);
   /** Lo que alguien dejó escrito para que la persona lo termine. Lo lee el panel. */
   readonly draft = signal('');
@@ -473,7 +480,10 @@ export class MascotStateService {
         // No pisar lo que el usuario haya escrito mientras cargaba el historial.
         if (this.messages().length > 0) return;
         const history = [...(page.items ?? [])].reverse().map((message) => this.toUiMessage(message));
-        if (history.length > 0) this.messages.set(history);
+        if (history.length > 0) {
+          this.earlierIds.set(new Set(history.map((message) => message.id)));
+          this.messages.set(history);
+        }
       },
       // El historial es opcional: si falla, la conversación sigue desde el saludo.
       error: () => undefined,

@@ -1,9 +1,10 @@
-import { Component, effect, inject, input, signal } from '@angular/core';
+import { Component, effect, inject, input, signal, untracked } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { TuiButton } from '@taiga-ui/core';
-import { TuiBadge } from '@taiga-ui/kit';
+import { TuiCalendar, TuiDropdown, TuiTextfield } from '@taiga-ui/core';
+import { TuiDay } from '@taiga-ui/cdk';
+import { TuiBadge, TuiInputDate } from '@taiga-ui/kit';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 
@@ -15,15 +16,12 @@ import { normalizeMealType } from '../../core/api/models/meal-enums';
 
 type BadgeAppearance = 'positive' | 'warning' | 'negative' | 'info' | 'neutral';
 
-function isoDate(date: Date): string {
-  return date.toISOString().split('T')[0];
-}
 
 /** Ficha del paciente → Diario y adherencia (rango de fechas + métricas + registros). */
 @Component({
   selector: 'app-patient-diary-tab',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, FormsModule, TranslocoDirective, TuiButton, TuiBadge],
+  imports: [DatePipe, DecimalPipe, FormsModule, TranslocoDirective, TuiBadge, TuiCalendar, TuiDropdown, TuiInputDate, TuiTextfield],
   templateUrl: './patient-diary-tab.html',
 })
 export class PatientDiaryTab {
@@ -35,35 +33,40 @@ export class PatientDiaryTab {
   userId = input.required<string>();
 
   readonly today = new Date();
-  fromDate: string = isoDate(new Date(Date.now() - 29 * 24 * 60 * 60 * 1000));
-  toDate: string = isoDate(this.today);
+  /**
+   * Rango de los últimos 30 días por defecto. Al cambiar cualquiera de las dos
+   * fechas se recarga solo: antes había un botón «Aplicar» manual.
+   */
+  readonly fromDay = signal<TuiDay | null>(TuiDay.currentLocal().append({ day: -29 }));
+  readonly toDay = signal<TuiDay | null>(TuiDay.currentLocal());
 
   readonly entries = signal<DiaryEntryDto[]>([]);
   readonly adherence = signal<AdherenceDto | null>(null);
   readonly loading = signal(false);
-  private loadedUserId: string | null = null;
 
   constructor() {
     effect(() => {
       const userId = this.userId();
-      if (!userId || userId === this.loadedUserId) return;
-      this.loadedUserId = userId;
-      this.load();
+      const from = this.fromDay();
+      const to = this.toDay();
+      // Un rango a medio escribir o invertido no se consulta: el calendario
+      // ya impide elegir «hasta» antes de «desde».
+      if (!userId || !from || !to || from.dayAfter(to)) return;
+      untracked(() => this.load(userId, from.toJSON(), to.toJSON()));
     });
   }
 
-  load(): void {
+  private load(userId: string, fromDate: string, toDate: string): void {
     const tenantId = this.tenantCtx.currentTenantId();
-    const userId = this.userId();
-    if (!tenantId || !userId) return;
+    if (!tenantId) return;
 
     this.loading.set(true);
     forkJoin({
       entries: this.diaryService
-        .list(tenantId, userId, this.fromDate, this.toDate)
+        .list(tenantId, userId, fromDate, toDate)
         .pipe(catchError(() => of([] as DiaryEntryDto[]))),
       adherence: this.diaryService
-        .adherence(tenantId, userId, this.fromDate, this.toDate)
+        .adherence(tenantId, userId, fromDate, toDate)
         .pipe(catchError(() => of(null))),
     }).subscribe({
       next: ({ entries, adherence }) => {
@@ -80,14 +83,6 @@ export class PatientDiaryTab {
         this.notify.error(this.transloco.translate('diary.load_error'));
       },
     });
-  }
-
-  applyRange(): void {
-    if (this.fromDate > this.toDate) {
-      this.notify.warning(this.transloco.translate('diary.invalid_range'));
-      return;
-    }
-    this.load();
   }
 
   adherencePercent(): number {

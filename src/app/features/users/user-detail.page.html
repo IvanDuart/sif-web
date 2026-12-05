@@ -122,20 +122,41 @@
               {{ t('measurements.register') }}
             </button>
           }
-          <button
+          <!-- Antes era una llave suelta sin texto: ahora es un menú con la
+               acción escrita, donde caben otras acciones poco frecuentes. -->
+          <div
             *appIfPermission="'MANAGE_USER'"
-            type="button"
-            tuiButton appearance="flat" size="m"
-            [disabled]="isSendingResetPassword()"
-            [attr.title]="t('users.reset_password')"
-            [attr.aria-label]="t('users.reset_password')"
-            data-mascot-point="patient-reset-password"
-            data-mascot-danger
-            (click)="resetPassword()"
-            class="icon-action"
+            class="inline-block"
+            [tuiDropdown]="moreActions"
+            tuiDropdownAlign="end"
+            tuiDropdownLimitWidth="min"
+            [(tuiDropdownOpen)]="moreActionsOpen"
           >
-            <i class="fa-solid fa-key" aria-hidden="true"></i>
-          </button>
+            <button
+              type="button"
+              tuiButton appearance="flat" size="m"
+              [attr.title]="t('users.more_actions')"
+              [attr.aria-label]="t('users.more_actions')"
+              class="icon-action"
+            >
+              <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
+            </button>
+            <ng-template #moreActions>
+              <tui-data-list>
+                <button
+                  tuiOption
+                  type="button"
+                  [disabled]="isSendingResetPassword()"
+                  data-mascot-point="patient-reset-password"
+                  data-mascot-danger
+                  (click)="moreActionsOpen = false; resetPassword()"
+                >
+                  <i class="fa-solid fa-key mr-2" aria-hidden="true"></i>
+                  {{ t('users.reset_password') }}
+                </button>
+              </tui-data-list>
+            </ng-template>
+          </div>
         </div>
       </header>
 

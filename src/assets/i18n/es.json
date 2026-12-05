@@ -68,7 +68,10 @@
     "admin": "Administración",
     "platform_billing": "Facturación (plataforma)",
     "help": "Ayuda",
-    "forms": "Formularios"
+    "forms": "Formularios",
+    "short_dashboard": "Inicio",
+    "short_shopping_list": "Compra",
+    "short_diets": "Dietas"
   },
   "auth": {
     "select_tenant": "Seleccionar Clínica",
@@ -187,7 +190,8 @@
     "situation_menu": "Menú activo desde el {{date}}.",
     "situation_empty": "Todavía no hay actividad registrada para este paciente.",
     "anthropometry": "Antropometría",
-    "role_superadmin": "Superadministrador"
+    "role_superadmin": "Superadministrador",
+    "more_actions": "Más acciones"
   },
   "patients": {
     "title": "Pacientes",
@@ -1571,7 +1575,6 @@
     "subtitle": "Registro de comidas del paciente y tasa de adherencia al plan.",
     "from": "Desde",
     "to": "Hasta",
-    "apply": "Actualizar",
     "adherence_rate": "Tasa de adherencia",
     "planned": "Comidas planificadas",
     "registered": "Comidas registradas",
@@ -1584,7 +1587,6 @@
     "empty_title": "Sin diario",
     "empty": "El paciente aún no ha registrado comidas en este rango.",
     "load_error": "No se pudo cargar el diario",
-    "invalid_range": "La fecha desde no puede ser posterior a la fecha hasta",
     "today_title": "Diario de hoy",
     "today_hint": "Marca cómo te fue con cada comida del día.",
     "notes_placeholder": "Notas (opcional)",
@@ -1978,7 +1980,9 @@
     "first_measurement": "Registrar una medición",
     "first_measurement_draft": "Apunta el peso de hoy de ",
     "first_menu": "Preparar un menú",
-    "first_menu_draft": "Prepárame un menú semanal para "
+    "first_menu_draft": "Prepárame un menú semanal para ",
+    "history_earlier": "Conversación anterior · {{date}}",
+    "history_now": "Ahora"
   },
   "errors": {
     "not_authorized_title": "403",

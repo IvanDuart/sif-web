@@ -354,8 +354,37 @@ Los problemas importantes no son estéticos: son de **robustez del arranque**, *
 | Deriva tipográfica y de color del detector (mascota, `chart-config.ts`, `shell.scss`) | P3-6 | M | `$impeccable typeset` |
 | Tema de Keycloak alineado con la Guía y "¿Olvidaste tu contraseña?" | P3-3 | S | `$impeccable polish` |
 
-### Fase 7 — Pulido final · S
+### Fase 7 — Pulido final · S · ✅ hecha (2026-12-05, rama `fase-0-arranque-robusto`)
 - P2-2, P2-7, P2-14 y P3-1 a P3-5, y una nueva pasada de `$impeccable audit`. Objetivo: **≥ 17/20**.
+
+> **Implementado:**
+> - **P2-2:** la llave suelta de la ficha pasa a ser un menú «Más acciones» (⋮) con la opción escrita «Restablecer contraseña».
+> - **P2-7:** *Diario y adherencia* usa `tuiInputDate` con calendario, en lugar de `input type=date`. Recarga sola al cambiar el rango, así que desaparece el botón «Aplicar». Las fechas se toman en hora local; antes se convertían a UTC y podían quedarse un día atrás.
+> - **P2-14:** Nuti ya no repite como recién dicho un mensaje de otra visita. Lo que llega del historial queda marcado (`earlierIds`). La tarjeta vuelve al saludo, y en el historial aparece «Conversación anterior · 26 nov» y luego «Ahora».
+> - **P3-1:** en la cabecera móvil, la campana heredaba el `width: 100%` del raíl compacto y ocupaba 244 px. Ahora el nombre del centro llena el hueco («Carajillolabs» completo).
+> - **P3-2:** la barra inferior usa etiquetas cortas: «Inicio», «Compra» y «Dietas».
+> - **P3-4:** Pacientes y Equipo tienen iconos distintos (`hospital-user` / `people-group`). En el raíl compacto, el nombre de cada destino aparece en un `tuiHint`. Además, el raíl perdía el nombre accesible porque la etiqueta estaba en `display: none`; ahora se oculta solo visualmente.
+> - **P3-5:** la insignia «Exento» ya no se repite cuando el estado es «Exenta».
+>
+> **Verificado (Playwright):** en móvil (390 px), la cabecera muestra el nombre completo y la barra inferior va en una sola línea. En tablet (900 px), al pasar el ratón por el raíl aparece «Pacientes». En escritorio (1440 px), el menú «Más acciones» funciona y al cambiar «Desde» el diario pide `/diary?from=2026-11-01&to=2026-12-05` sin pulsar nada. 917/917 tests, lint limpio.
+>
+> **Nueva puntuación (`impeccable audit`, misma escala que §1):**
+>
+> | # | Dimensión | Antes | Ahora | Motivo |
+> |---|---|---|---|---|
+> | 1 | Accesibilidad | 2/4 | 3/4 | Primarios a 4,56:1, H1 en todos los paneles, etiquetas en buscadores, objetivos ≥ 24 px (44 px en táctil), nombres accesibles en el raíl. No llega a 4 porque el login de Keycloak no se ha tocado y no se ha hecho una pasada con lector de pantalla. |
+> | 2 | Rendimiento | 3/4 | 3/4 | Sin cambios de fondo; el arranque ya no se queda en blanco (Fase 0). |
+> | 3 | Theming | 2/4 | 3/4 | No queda azul ni violeta de Taiga, y hay política de contraste por centro. Siguen las paletas literales de la mascota y de `chart-config.ts` (unos 140 colores). |
+> | 4 | Responsive | 3/4 | 4/4 | Nada tapa nada, agenda y mediciones compactas en móvil, cabecera y barra inferior sin cortes. |
+> | 5 | Integridad | 3/4 | 3/4 | Carga, vacío y error unificados. Queda la dispersión de tamaños de letra (todos ≥ 11,5 px). |
+> | | **Total** | **13/20** | **16/20** | Por debajo del objetivo de 17. |
+>
+> **El detector usa una referencia obsoleta:** `impeccable detect` mide contra `DESIGN.md`, que está sustituido por `design/guia-diseno.md`. Por eso da como fuera de escala valores que la Guía sí recoge, como 11,5 px (123 avisos de tamaño y 140 de color). Antes de usar sus números como criterio, hay que actualizar `DESIGN.md` a partir de la Guía (`$impeccable document`).
+>
+> **Para llegar a ≥ 17:**
+> 1. Pasar las paletas de la mascota y de los gráficos a tokens de la Guía (Theming 4/4).
+> 2. Tema de Keycloak alineado con la Guía y con «¿Olvidaste tu contraseña?», en el servidor de Keycloak (Accesibilidad).
+> 3. Pasada de `typeset` para reducir la escala de tamaños (Integridad).
 
 ---
 

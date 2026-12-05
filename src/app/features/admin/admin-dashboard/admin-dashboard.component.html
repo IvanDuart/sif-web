@@ -145,7 +145,8 @@
                   } @else {
                     <span class="text-surface-400">—</span>
                   }
-                  @if (tenant.billingExempt) {
+                  <!-- Si el estado ya es «Exenta», la marca de exención sobra. -->
+                  @if (tenant.billingExempt && tenant.billingStatus !== 'EXEMPT') {
                     <span tuiBadge appearance="info" class="ml-1.5">{{ t('billing.exempt_short') }}</span>
                   }
                 </td>
@@ -218,7 +219,7 @@
                     {{ t('billing.status.' + tenant.billingStatus) }}
                   </span>
                 }
-                @if (tenant.billingExempt) {
+                @if (tenant.billingExempt && tenant.billingStatus !== 'EXEMPT') {
                   <span tuiBadge appearance="info">{{ t('billing.exempt_short') }}</span>
                 }
               </div>

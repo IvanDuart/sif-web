@@ -116,6 +116,22 @@ describe('cambiar de ficha no tira la conversación anterior', () => {
     expect(state.session()?.sessionId).toBe('sesion-marge');
   });
 
+  it('marca como anterior lo que llega del historial', () => {
+    state.openPanel();
+    http
+      .expectOne((r) => r.url.endsWith(sessionsUrl()) && r.method === 'POST')
+      .flush({ sessionId: 'sesion-marge', consentRequired: false, greeting: '', subjectUserId: MARGE });
+    http.expectOne((r) => r.url.includes('/messages') && r.method === 'GET').flush({
+      items: [
+        { id: 'm2', role: 'ASSISTANT', content: 'Para el domingo en la cena…', createdAt: '2026-11-26T17:05:00Z' },
+        { id: 'm1', role: 'USER', content: '¿Qué ceno el domingo?', createdAt: '2026-11-26T17:04:00Z' },
+      ],
+    });
+
+    expect(state.messages().map((m) => m.id)).toEqual(['m1', 'm2']);
+    expect([...state.earlierIds()]).toEqual(['m1', 'm2']);
+  });
+
   it('con la misma ficha abierta no pide otra sesión', () => {
     openFor('sesion-marge', MARGE);
 

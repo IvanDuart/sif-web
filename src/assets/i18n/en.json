@@ -68,7 +68,10 @@
     "admin": "Administration",
     "platform_billing": "Platform billing",
     "help": "Help",
-    "forms": "Forms"
+    "forms": "Forms",
+    "short_dashboard": "Home",
+    "short_shopping_list": "Shopping",
+    "short_diets": "Diets"
   },
   "auth": {
     "select_tenant": "Select Clinic",
@@ -187,7 +190,8 @@
     "situation_menu": "Active menu since {{date}}.",
     "situation_empty": "No activity recorded for this patient yet.",
     "anthropometry": "Anthropometry",
-    "role_superadmin": "Superadmin"
+    "role_superadmin": "Superadmin",
+    "more_actions": "More actions"
   },
   "patients": {
     "title": "Patients",
@@ -1511,7 +1515,6 @@
     "subtitle": "Patient meal log and plan adherence rate.",
     "from": "From",
     "to": "To",
-    "apply": "Refresh",
     "adherence_rate": "Adherence rate",
     "planned": "Planned meals",
     "registered": "Logged meals",
@@ -1524,7 +1527,6 @@
     "empty_title": "No diary",
     "empty": "The patient has not logged any meals in this range yet.",
     "load_error": "Could not load the diary",
-    "invalid_range": "The from date cannot be after the to date",
     "today_title": "Today's diary",
     "today_hint": "Mark how each meal of the day went.",
     "notes_placeholder": "Notes (optional)",
@@ -1815,7 +1817,9 @@
     "first_measurement": "Record a measurement",
     "first_measurement_draft": "Record today's weight for ",
     "first_menu": "Prepare a menu",
-    "first_menu_draft": "Prepare a weekly menu for "
+    "first_menu_draft": "Prepare a weekly menu for ",
+    "history_earlier": "Earlier conversation · {{date}}",
+    "history_now": "Now"
   },
   "errors": {
     "not_authorized_title": "403",

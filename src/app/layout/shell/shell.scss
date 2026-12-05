@@ -622,7 +622,18 @@
   }
 }
 
+/* La campana de la cabecera móvil no hereda el `width: 100%` de los botones
+   del raíl compacto: con él se comía media barra y cortaba el nombre. */
+.mobile-bar .icon-btn {
+  flex: none;
+  width: 44px;
+}
+
 .mobile-bar-tenant {
+  /* Ocupa todo el hueco hasta la campana: antes medía lo que su contenido
+     mínimo y cortaba el nombre («Carajil…») con espacio libre a la derecha. */
+  flex: 1 1 auto;
+  min-width: 0;
   font-family: var(--font-display);
   font-size: 15px;
   font-weight: var(--display-weight);
@@ -926,8 +937,15 @@
     padding: 10px 0;
   }
 
+  /* Oculta solo a la vista: sigue siendo el nombre del enlace para lectores
+     de pantalla (antes lo daba un `title`, ahora se ve con un tuiHint). */
   .nav-label {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   /* Raíl compacto: el título se cambia por una raya entre bloques. */

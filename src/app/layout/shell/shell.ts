@@ -65,7 +65,7 @@ const NAV_ITEMS: NavItem[] = [
   { labelKey: 'shopping_list', icon: 'fa-solid fa-cart-shopping', route: '/shopping-lists', permission: 'VIEW_MENU' },
   { labelKey: 'evolution', icon: 'fa-solid fa-chart-line', route: '/evolution', permission: 'VIEW_EVOLUTION' },
   // Consulta: el día a día con los pacientes.
-  { labelKey: 'patients', icon: 'fa-solid fa-user-injured', route: '/patients', permission: 'VIEW_USER', group: 'clinic' },
+  { labelKey: 'patients', icon: 'fa-solid fa-hospital-user', route: '/patients', permission: 'VIEW_USER', group: 'clinic' },
   { labelKey: 'appointments', icon: 'fa-solid fa-calendar-days', route: '/appointments', permission: 'VIEW_APPOINTMENTS', group: 'clinic' },
   { labelKey: 'messages', icon: 'fa-solid fa-comments', route: '/chat/threads', permission: 'MANAGE_CHAT', group: 'clinic' },
   // Nutrición: lo que se prepara para ellos.
@@ -74,7 +74,7 @@ const NAV_ITEMS: NavItem[] = [
   { labelKey: 'recipes', icon: 'fa-solid fa-book-open', route: '/recipes', permission: 'MANAGE_RECIPES', group: 'nutrition' },
   { labelKey: 'forms', icon: 'fa-solid fa-clipboard-question', route: '/forms', permission: 'MANAGE_FORMS', group: 'nutrition' },
   // Centro: gestión.
-  { labelKey: 'staff', icon: 'fa-solid fa-user-doctor', route: '/staff', permission: 'VIEW_USER', group: 'center' },
+  { labelKey: 'staff', icon: 'fa-solid fa-people-group', route: '/staff', permission: 'VIEW_USER', group: 'center' },
   { labelKey: 'revenue', icon: 'fa-solid fa-chart-line', route: '/revenue', permission: 'VIEW_REVENUE', group: 'center' },
   { labelKey: 'billing', icon: 'fa-solid fa-credit-card', route: '/billing', permission: 'VIEW_BILLING', group: 'center' },
   { labelKey: 'settings', icon: 'fa-solid fa-gear', route: '/settings', permission: 'MANAGE_TENANT_BRANDING', group: 'center' },
@@ -540,6 +540,14 @@ export class Shell implements OnInit, OnDestroy, AfterViewInit {
   navLabel(item: NavItem): string {
     const nav = this.navTranslations();
     return nav[item.labelKey] || item.labelKey;
+  }
+
+  /**
+   * Etiqueta de la barra inferior: corta cuando la completa ocupaba dos
+   * líneas («Panel Principal» → «Inicio», «Lista de la Compra» → «Compra»).
+   */
+  bottomNavLabel(item: NavItem): string {
+    return this.navTranslations()['short_' + item.labelKey] || this.navLabel(item);
   }
 
   /**

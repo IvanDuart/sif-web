@@ -56,7 +56,8 @@
               routerLinkActive="active-link"
               #rlaSide="routerLinkActive"
               [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
-              [attr.title]="compactNav() ? navLabel(item) : null"
+              [tuiHint]="compactNav() ? navLabel(item) : null"
+              tuiHintDirection="end"
               [attr.aria-current]="rlaSide.isActive ? 'page' : null"
             >
               <i [class]="item.icon" aria-hidden="true"></i>
@@ -305,7 +306,7 @@
         [attr.aria-current]="rlaBottom.isActive ? 'page' : null"
       >
         <i [class]="item.icon" aria-hidden="true"></i>
-        <span>{{ navLabel(item) }}</span>
+        <span>{{ bottomNavLabel(item) }}</span>
       </a>
     }
 
