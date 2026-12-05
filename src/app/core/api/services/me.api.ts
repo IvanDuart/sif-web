@@ -24,4 +24,13 @@ export class MeService {
   updateLocale(timezone: string, language: string): Observable<void> {
     return this.http.patch<void>(`${this.baseUrl}/users/me/locale`, { timezone, language });
   }
+
+  /**
+   * Elimina la cuenta del usuario en toda la plataforma (todos sus centros).
+   * Es irreversible; después hay que cerrar la sesión de Keycloak. Mismo
+   * endpoint que usa la app (requisito de las tiendas).
+   */
+  deleteAccount(): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/v1/users/me`);
+  }
 }

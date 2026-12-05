@@ -26,47 +26,8 @@ import { UserTenantProfileFixedMealsDto } from '../../core/api/models/user.model
 import { EmptyState } from '../../shared/ui/empty-state';
 import { LiveIndicator } from '../../shared/ui/live-indicator';
 import { patientMenuName } from '../../shared/utils/menu-name';
-
-/** Semana de lunes a domingo, como la app nativa. */
-const DAY_KEYS = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO'] as const;
-
-const JS_DAY_TO_KEY: Record<number, string> = {
-  0: 'DOMINGO',
-  1: 'LUNES',
-  2: 'MARTES',
-  3: 'MIERCOLES',
-  4: 'JUEVES',
-  5: 'VIERNES',
-  6: 'SABADO',
-};
-
-/** Hora orientativa de cada comida (la API no guarda hora propia). */
-const MEAL_HOURS: Record<string, number> = {
-  DESAYUNO: 8,
-  MEDIA_MANANA: 10,
-  ALMUERZO: 11,
-  COMIDA: 13,
-  MERIENDA: 17,
-  CENA: 21,
-};
-
-const MEAL_ICONS: Record<string, string> = {
-  DESAYUNO: 'fa-solid fa-mug-saucer',
-  MEDIA_MANANA: 'fa-solid fa-mug-hot',
-  ALMUERZO: 'fa-solid fa-mug-hot',
-  COMIDA: 'fa-solid fa-bowl-food',
-  MERIENDA: 'fa-solid fa-apple-whole',
-  CENA: 'fa-solid fa-moon',
-};
-
-const MEAL_LABELS: Record<string, string> = {
-  DESAYUNO: 'Desayuno',
-  MEDIA_MANANA: 'Media Mañana',
-  ALMUERZO: 'Almuerzo',
-  COMIDA: 'Comida',
-  MERIENDA: 'Merienda',
-  CENA: 'Cena',
-};
+import { MEAL_HOURS, MEAL_LABELS, todayDayKey } from './diet-agenda';
+import { DietDayView } from './diet-day-view';
 
 
 const SUPERMARKETS = [
@@ -83,23 +44,6 @@ const SUPERMARKETS = [
   { value: 'MASYMAS', label: 'Mas y Mas' },
 ];
 
-/** Entrada de la agenda del día: una comida del menú o una pauta fija. */
-interface MealEntryVm {
-  key: string;
-  mealType: string;
-  hour: number;
-  time: string;
-  description: string;
-  /** `true` si viene de las pautas fijas (se repite todos los días). */
-  everyDay: boolean;
-  icon: string;
-  /** Receta asignada a la comida, si la hay. */
-  recipeId: string | null;
-  recipeName: string | null;
-  /** Personas/raciones pautadas de la receta. */
-  servings: number | null;
-}
-
 interface DiaryRowVm {
   mealId: string;
   mealType: string;
@@ -114,61 +58,8 @@ interface DiaryRowVm {
 @Component({
   selector: 'app-my-diet',
   standalone: true,
-  imports: [RouterModule, FormsModule, TranslocoDirective, SkeletonComponent, EmptyState, LiveIndicator, TuiDropdown, TuiDataList, TuiButton, TuiButtonLoading, TuiBadge],
+  imports: [RouterModule, FormsModule, TranslocoDirective, SkeletonComponent, EmptyState, LiveIndicator, DietDayView, TuiDropdown, TuiDataList, TuiButton, TuiButtonLoading, TuiBadge],
   templateUrl: './my-diet.page.html',
-  styles: [`
-    /* ── Selector de día ─────────────────────────────────────────────── */
-    .day-tabs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: none;
-    }
-    .day-tabs::-webkit-scrollbar { display: none; }
-    .day-tab {
-      flex: none;
-      min-width: 52px;
-      padding: 8px 14px;
-      border-radius: var(--r-pill);
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--ink-2);
-      transition: background-color var(--motion-duration-fast) var(--motion-ease-out),
-        color var(--motion-duration-fast) var(--motion-ease-out);
-    }
-    .day-tab:hover { background: var(--sunken); color: var(--ink); }
-    .day-tab[aria-pressed="true"] {
-      background: var(--primary-soft);
-      color: var(--accent-text);
-      font-weight: 600;
-    }
-    .day-tab.is-today:not([aria-pressed="true"]) { color: var(--accent); }
-
-    /* ── Fila de comida ──────────────────────────────────────────────── */
-    .meal-row[data-next] { background: var(--primary-soft); }
-
-    /* Pastilla "Ver receta" de la comida pautada. */
-    .recipe-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 8px;
-      padding: 3px 10px;
-      border-radius: var(--r-pill);
-      border: 1px solid color-mix(in srgb, var(--brand-primary) 35%, transparent);
-      background: color-mix(in srgb, var(--brand-primary) 10%, transparent);
-      color: var(--accent-text);
-      font-size: 12px;
-      font-weight: 600;
-      transition: background-color var(--motion-duration-fast) var(--motion-ease-out);
-    }
-    .recipe-chip:hover { background: color-mix(in srgb, var(--brand-primary) 18%, transparent); }
-
-    @media (prefers-reduced-motion: reduce) {
-      .day-tab { transition: none; }
-    }
-  `],
 })
 export default class MyDietPage implements OnInit, OnDestroy {
   private readonly menuService = inject(MenuService);
@@ -190,14 +81,13 @@ export default class MyDietPage implements OnInit, OnDestroy {
   readonly supermarketMenuOpen = signal(false);
   readonly generatingList = signal(false);
 
-  readonly weekDays = DAY_KEYS;
-  readonly todayKey = JS_DAY_TO_KEY[new Date().getDay()] ?? 'LUNES';
+  readonly todayKey = todayDayKey();
 
   loading = signal(true);
   menu = signal<Menu | null>(null);
   meals = signal<Meal[]>([]);
   fixedMeals = signal<UserTenantProfileFixedMealsDto | null>(null);
-  selectedDay = signal<string>(this.todayKey);
+  readonly downloadingPdf = signal(false);
 
   /** Canal SSE conectado: se muestra la pastilla "en directo". */
   readonly live = signal(false);
@@ -252,53 +142,6 @@ export default class MyDietPage implements OnInit, OnDestroy {
           saving: this.savingDiary()[meal.id] === true,
         };
       });
-  });
-
-  /**
-   * Agenda del día seleccionado: comidas del menú + pautas fijas ("todos los
-   * días"), ordenadas por la hora orientativa. Si una pauta fija coincide con
-   * una comida del menú, gana la del menú (es la concreta de ese día).
-   */
-  readonly entries = computed<MealEntryVm[]>(() => {
-    const day = this.selectedDay();
-
-    const fromMenu: MealEntryVm[] = this.meals()
-      .filter((meal) => meal.dayOfWeek?.toUpperCase() === day)
-      .map((meal) => this.toEntry(
-        meal.mealType,
-        meal.description ?? '',
-        false,
-        meal.id,
-        meal.recipeId ?? null,
-        meal.recipeName ?? null,
-        meal.servings ?? null
-      ));
-
-    const fixed = this.fixedMeals();
-    const fromFixed: MealEntryVm[] = fixed
-      ? ([
-          ['DESAYUNO', fixed.breakfast],
-          // `LUNCH` se normaliza a `COMIDA` en `meal-enums.ts`; usar el mismo
-          // valor evita duplicar la comida del menú y la pauta fija.
-          ['COMIDA', fixed.lunch],
-          ['MERIENDA', fixed.snack],
-        ] as [string, string | null][])
-          .filter(([, text]) => !!text?.trim())
-          .map(([type, text]) => this.toEntry(type, text!.trim(), true, `fixed-${type}`))
-      : [];
-
-    const menuTypes = new Set(fromMenu.map((entry) => entry.mealType));
-    return [...fromMenu, ...fromFixed.filter((entry) => !menuTypes.has(entry.mealType))]
-      .sort((a, b) => a.hour - b.hour);
-  });
-
-  /** Clave de la próxima comida, solo cuando el día seleccionado es hoy. */
-  readonly nextEntryKey = computed<string | null>(() => {
-    if (this.selectedDay() !== this.todayKey) return null;
-    const hour = new Date().getHours();
-    const all = this.entries();
-    const index = all.findIndex((entry) => entry.hour >= hour);
-    return index < 0 ? null : all[index].key;
   });
 
   ngOnInit() {
@@ -376,25 +219,33 @@ export default class MyDietPage implements OnInit, OnDestroy {
     });
   }
 
-  selectDay(day: string) {
-    this.selectedDay.set(day);
-  }
-
-  isToday(day: string): boolean {
-    return day === this.todayKey;
-  }
-
-  dayLabel(day: string): string {
-    return this.transloco.translate(`diet_detail.days.${day.toLowerCase()}`, { defaultValue: day });
-  }
-
-  dayShort(day: string): string {
-    return this.dayLabel(day).slice(0, 3);
-  }
-
   mealLabel(mealType: string): string {
     return this.transloco.translate(`diet_detail.meal_types.${mealType.toLowerCase()}`, {
       defaultValue: MEAL_LABELS[mealType.toUpperCase()] ?? mealType,
+    });
+  }
+
+  /**
+   * Descarga el PDF de la dieta activa. El backend devuelve una URL prefirmada
+   * (no los bytes); se abre con un enlace temporal, como en el detalle del menú.
+   */
+  downloadPdf(): void {
+    const tenantId = this.tenantCtx.currentTenantId();
+    const active = this.menu();
+    if (!tenantId || !active) return;
+
+    this.downloadingPdf.set(true);
+    this.menuService.getPdf(tenantId, active.id).subscribe({
+      next: (pdf) => {
+        const anchor = document.createElement('a');
+        anchor.href = pdf.url;
+        anchor.target = '_blank';
+        anchor.rel = 'noopener';
+        anchor.download = 'dieta.pdf';
+        anchor.click();
+        this.downloadingPdf.set(false);
+      },
+      error: () => this.downloadingPdf.set(false),
     });
   }
 
@@ -488,31 +339,6 @@ export default class MyDietPage implements OnInit, OnDestroy {
       default:
         return 'negative';
     }
-  }
-
-  private toEntry(
-    mealType: string,
-    description: string,
-    everyDay: boolean,
-    key: string,
-    recipeId: string | null = null,
-    recipeName: string | null = null,
-    servings: number | null = null
-  ): MealEntryVm {
-    const type = mealType.toUpperCase();
-    const hour = MEAL_HOURS[type] ?? 99;
-    return {
-      key,
-      mealType: type,
-      hour,
-      time: hour === 99 ? '' : `${hour.toString().padStart(2, '0')}:00`,
-      description,
-      everyDay,
-      icon: MEAL_ICONS[type] ?? 'fa-solid fa-utensils',
-      recipeId,
-      recipeName,
-      servings,
-    };
   }
 
   /**

@@ -17,7 +17,10 @@ import { normalizeMealType } from '../../core/api/models/meal-enums';
 type BadgeAppearance = 'positive' | 'warning' | 'negative' | 'info' | 'neutral';
 
 
-/** Ficha del paciente → Diario y adherencia (rango de fechas + métricas + registros). */
+/**
+ * Diario y adherencia (rango de fechas + métricas + registros). Lo usan la
+ * ficha del paciente (staff) y «Mi diario» del propio paciente (`selfView`).
+ */
 @Component({
   selector: 'app-patient-diary-tab',
   standalone: true,
@@ -31,6 +34,12 @@ export class PatientDiaryTab {
   private readonly transloco = inject(TranslocoService);
 
   userId = input.required<string>();
+  /**
+   * El propio paciente mirando su diario: la página ya lleva su título, así
+   * que la tarjeta no repite el del staff («…del paciente»), y «Saltada» va en
+   * neutro, como en la app (no es un fallo que señalar en rojo).
+   */
+  selfView = input(false);
 
   readonly today = new Date();
   /**
@@ -110,7 +119,7 @@ export class PatientDiaryTab {
       case 'SWAPPED':
         return 'info';
       default:
-        return 'negative';
+        return this.selfView() ? 'neutral' : 'negative';
     }
   }
 }

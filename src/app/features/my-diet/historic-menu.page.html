@@ -1,0 +1,36 @@
+<div class="space-y-6" *transloco="let t">
+  <a tuiButton appearance="flat" size="s" routerLink="/my-diet/history" class="-ml-2">
+    <i class="fa-solid fa-arrow-left mr-1.5" aria-hidden="true"></i>
+    {{ t('menu_history_patient.title') }}
+  </a>
+
+  @if (loading()) {
+    <p class="py-10 text-center text-sm text-surface-400">{{ t('common.loading') }}</p>
+  } @else if (notFound() || !menu()) {
+    <p class="py-10 text-center text-sm text-surface-500">{{ t('menu_history_patient.not_found') }}</p>
+  } @else if (menu(); as menu) {
+    <header class="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+      <div class="min-w-0">
+        <h1 class="font-display text-[26px] font-bold leading-tight tracking-tight text-surface-900 text-balance dark:text-surface-0 lg:text-[32px]">
+          {{ menuName(menu.name) }}
+        </h1>
+        <p class="mt-1.5 flex flex-wrap items-center gap-2 text-[13px] text-surface-400">
+          <span tuiBadge [appearance]="isActive(menu) ? 'positive' : 'neutral'">
+            {{ isActive(menu) ? t('menu_history.active') : t('menu_history.inactive') }}
+          </span>
+          @if (menu.assignedAt) {
+            <span class="tabular-nums">{{ t('menu_history.assigned_at') }} {{ menu.assignedAt | date: 'mediumDate' }}</span>
+          }
+        </p>
+      </div>
+      @if (!isActive(menu) && canWrite()) {
+        <button type="button" tuiButton appearance="primary" size="m" [loading]="activating()" (click)="activate()">
+          <i class="fa-solid fa-circle-check mr-2" aria-hidden="true"></i>
+          {{ t('menu_history_patient.activate_this') }}
+        </button>
+      }
+    </header>
+
+    <app-diet-day-view [meals]="meals()" [highlightNext]="isActive(menu)" />
+  }
+</div>

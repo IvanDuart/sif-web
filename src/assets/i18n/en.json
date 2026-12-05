@@ -71,7 +71,8 @@
     "forms": "Forms",
     "short_dashboard": "Home",
     "short_shopping_list": "Shopping",
-    "short_diets": "Diets"
+    "short_diets": "Diets",
+    "my_diary": "My Diary"
   },
   "auth": {
     "select_tenant": "Select Clinic",
@@ -782,7 +783,9 @@
     "empty_day_title": "Free day",
     "empty_day": "There are no meals defined for this day.",
     "live": "Up to date",
-    "live_hint": "Changes from your nutritionist appear here right away"
+    "live_hint": "Changes from your nutritionist appear here right away",
+    "history": "History",
+    "download_pdf": "Download PDF"
   },
   "template_detail": {
     "title": "Weekly Meals",
@@ -1482,7 +1485,8 @@
     "target_type": "Assign to",
     "target_menu": "Patient menu",
     "target_template": "Menu template",
-    "select_template": "Template"
+    "select_template": "Template",
+    "back_to_diet": "Back to my diet"
   },
   "exchange": {
     "title": "Exchange groups",
@@ -1539,7 +1543,11 @@
     "status_done": "Done",
     "status_partial": "Partial",
     "status_swapped": "Swapped",
-    "status_skipped": "Skipped"
+    "status_skipped": "Skipped",
+    "self_title": "My diary",
+    "self_subtitle": "What you have logged for each meal and how you are doing with your plan.",
+    "self_log_today": "Log today",
+    "self_adherence_title": "Your adherence"
   },
   "notifications_inbox": {
     "title": "Notifications",
@@ -1826,8 +1834,6 @@
     "not_authorized": "Not authorized",
     "not_authorized_desc": "You do not have permission to access this section. If you think this is a mistake, contact your clinic administrator.",
     "go_dashboard": "Back to home",
-    "consent_required_title": "Consent pending",
-    "consent_required_desc": "Your centre needs you to accept its informed consent before continuing. Open your centre's app and accept it; then you can sign in here again.",
     "forbidden": "Access denied: you do not have permission for this action",
     "not_found": "Not found: the requested resource does not exist",
     "unexpected": "An unexpected error occurred",
@@ -2995,5 +3001,55 @@
     "paused": "Your treatment is paused. You can view your plan and history, but not log new data.",
     "discharged": "You have been discharged. You can view your plan and history, but no longer log new data.",
     "dropped_out": "Your treatment is closed. You can view your plan and history, but not log new data."
+  },
+  "menu_history_patient": {
+    "title": "Diet history",
+    "subtitle": "Every diet your professional has assigned you. You can switch back to an earlier one.",
+    "empty": "You have no assigned diets yet.",
+    "not_found": "This diet could not be found.",
+    "activate_this": "Use this diet",
+    "deactivate_confirm_title": "Deactivate this diet?",
+    "deactivate_confirm_content": "You will have no current diet until you activate another one or your professional assigns a new one."
+  },
+  "consent_gate": {
+    "title": "Informed consent",
+    "intro": "Before you continue, {{tenant}} needs you to read and accept how it will handle your personal and health data.",
+    "load_error": "The consent document could not be loaded.",
+    "version": "Version {{version}}",
+    "agree": "I have read the document and accept the processing of my data.",
+    "accept": "Accept and continue",
+    "outdated": "Your centre has published a new version. Please read it before accepting.",
+    "accept_error": "Your acceptance could not be saved. Please try again.",
+    "switch_tenant": "Want to go to another centre?",
+    "logout": "Log out"
+  },
+  "my_profile": {
+    "title": "My profile",
+    "subtitle": "Your preferences, privacy and account.",
+    "preferences": "Preferences",
+    "theme": "Theme",
+    "theme_light": "Light",
+    "theme_dark": "Dark",
+    "language": "Language",
+    "lang_es": "Español",
+    "lang_en": "English",
+    "privacy": "Privacy",
+    "consent_load_error": "Your consent could not be checked.",
+    "consent_not_required": "Your centre does not require informed consent.",
+    "consent_pending": "You still need to accept your centre’s consent.",
+    "consent_accepted_detail": "Version {{version}} · accepted on {{date}}",
+    "revoke": "Withdraw consent",
+    "revoke_confirm_title": "Withdraw your consent?",
+    "revoke_confirm_content": "Your centre will no longer be able to process your data, and you will not be able to keep using the app until you accept it again.",
+    "revoked": "Consent withdrawn",
+    "account": "Account",
+    "switch_tenant": "Switch centre",
+    "logout_hint": "Sign out of your account in this browser.",
+    "logout": "Log out",
+    "delete_account": "Delete account",
+    "delete_hint": "Deletes your account and your data in all your centres. This cannot be undone.",
+    "delete_confirm_title": "Delete your account?",
+    "delete_confirm_content": "Your account and your data in all your centres will be deleted. This is permanent and cannot be undone.",
+    "deleted": "Your account has been deleted"
   }
 }

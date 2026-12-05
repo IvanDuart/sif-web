@@ -1,0 +1,85 @@
+<main class="min-h-dvh bg-surface-50 px-4 py-8 dark:bg-surface-950 sm:py-12" *transloco="let t">
+  <div class="mx-auto w-full max-w-2xl space-y-6">
+    <header class="flex flex-col items-center gap-3 text-center">
+      <app-tenant-logo imgClass="h-12 object-contain" placeholderClass="w-12 h-12 rounded-lg text-xl" />
+      <h1 class="font-display text-[26px] font-bold leading-tight tracking-tight text-surface-900 text-balance dark:text-surface-0">
+        {{ t('consent_gate.title') }}
+      </h1>
+      <p class="max-w-[60ch] text-sm leading-relaxed text-surface-500 dark:text-surface-400">
+        {{ t('consent_gate.intro', { tenant: tenantName() }) }}
+      </p>
+    </header>
+
+    <section class="data-card" [attr.aria-busy]="loading()">
+      @if (loading()) {
+        <p class="py-10 text-center text-sm text-surface-400">{{ t('common.loading') }}</p>
+      } @else if (loadError()) {
+        <div class="py-8 text-center">
+          <p class="text-sm text-surface-600 dark:text-surface-300">{{ t('consent_gate.load_error') }}</p>
+          <button type="button" tuiButton appearance="secondary" size="m" class="mt-4" (click)="load()">
+            {{ t('common.retry') }}
+          </button>
+        </div>
+      } @else if (current()?.document; as document) {
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 class="font-display text-lg font-bold tracking-tight text-surface-900 dark:text-surface-0">
+            {{ document.title }}
+          </h2>
+          <span class="text-xs tabular-nums text-surface-400">{{ t('consent_gate.version', { version: document.version }) }}</span>
+        </div>
+
+        <div
+          class="mt-4 max-h-[50vh] overflow-y-auto rounded-md border border-line bg-surface-0 p-4 dark:bg-surface-900"
+          tabindex="0"
+          [attr.aria-label]="document.title"
+        >
+          <app-markdown-view [text]="document.content" />
+        </div>
+
+        <div class="mt-5 flex items-start gap-2">
+          <input
+            id="consent-agree"
+            type="checkbox"
+            tuiCheckbox
+            class="mt-0.5"
+            [ngModel]="agreed()"
+            (ngModelChange)="agreed.set($event)"
+          />
+          <label for="consent-agree" class="text-sm leading-relaxed text-surface-700 dark:text-surface-300">
+            {{ t('consent_gate.agree') }}
+          </label>
+        </div>
+
+        <button
+          type="button"
+          tuiButton
+          appearance="primary"
+          size="l"
+          class="mt-5 w-full"
+          [disabled]="!agreed()"
+          [loading]="accepting()"
+          (click)="accept()"
+        >
+          {{ t('consent_gate.accept') }}
+        </button>
+      }
+    </section>
+
+    <footer class="flex flex-col items-center gap-3 text-sm">
+      @if (otherTenants().length > 0) {
+        <p class="text-surface-500 dark:text-surface-400">{{ t('consent_gate.switch_tenant') }}</p>
+        <div class="flex flex-wrap justify-center gap-2">
+          @for (tenant of otherTenants(); track tenant.tenantId) {
+            <button type="button" tuiButton appearance="secondary" size="s" (click)="switchTenant(tenant)">
+              {{ tenant.tenantName }}
+            </button>
+          }
+        </div>
+      }
+      <button type="button" tuiButton appearance="flat" size="s" (click)="logout()">
+        <i class="fa-solid fa-arrow-right-from-bracket mr-1.5" aria-hidden="true"></i>
+        {{ t('consent_gate.logout') }}
+      </button>
+    </footer>
+  </div>
+</main>

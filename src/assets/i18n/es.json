@@ -71,7 +71,8 @@
     "forms": "Formularios",
     "short_dashboard": "Inicio",
     "short_shopping_list": "Compra",
-    "short_diets": "Dietas"
+    "short_diets": "Dietas",
+    "my_diary": "Mi Diario"
   },
   "auth": {
     "select_tenant": "Seleccionar Clínica",
@@ -782,7 +783,9 @@
     "empty_day_title": "Día libre",
     "empty_day": "No hay comidas definidas para este día.",
     "live": "Al día",
-    "live_hint": "Los cambios de tu profesional aparecen aquí al momento"
+    "live_hint": "Los cambios de tu profesional aparecen aquí al momento",
+    "history": "Historial",
+    "download_pdf": "Descargar PDF"
   },
   "template_detail": {
     "title": "Platos de la Semana",
@@ -1542,7 +1545,8 @@
     "target_type": "Asignar a",
     "target_menu": "Menú de paciente",
     "target_template": "Plantilla de menú",
-    "select_template": "Plantilla"
+    "select_template": "Plantilla",
+    "back_to_diet": "Volver a mi dieta"
   },
   "exchange": {
     "title": "Grupos de intercambio",
@@ -1599,7 +1603,11 @@
     "status_done": "Hecha",
     "status_partial": "Parcial",
     "status_swapped": "Sustituida",
-    "status_skipped": "Omitida"
+    "status_skipped": "Omitida",
+    "self_title": "Mi diario",
+    "self_subtitle": "Lo que has registrado de cada comida y cómo vas con tu plan.",
+    "self_log_today": "Registrar hoy",
+    "self_adherence_title": "Tu adherencia"
   },
   "notifications_inbox": {
     "title": "Notificaciones",
@@ -1989,8 +1997,6 @@
     "not_authorized": "No autorizado",
     "not_authorized_desc": "No tienes permisos para acceder a esta sección. Si crees que es un error, contacta con el administrador de tu centro.",
     "go_dashboard": "Volver al inicio",
-    "consent_required_title": "Consentimiento pendiente",
-    "consent_required_desc": "Tu centro necesita que aceptes su consentimiento informado antes de seguir. Abre la app de tu centro y acéptalo; después podrás volver a entrar aquí.",
     "forbidden": "Acceso Denegado: No tienes permisos para esta acción",
     "not_found": "No encontrado: El recurso solicitado no existe",
     "unexpected": "Ocurrió un error inesperado",
@@ -3098,5 +3104,55 @@
     "paused": "Tu tratamiento está en pausa. Puedes consultar tu plan y tu historial, pero no registrar datos nuevos.",
     "discharged": "Has recibido el alta. Puedes consultar tu plan y tu historial, pero ya no registrar datos nuevos.",
     "dropped_out": "Tu tratamiento está cerrado. Puedes consultar tu plan y tu historial, pero no registrar datos nuevos."
+  },
+  "menu_history_patient": {
+    "title": "Historial de dietas",
+    "subtitle": "Todas las dietas que te ha asignado tu profesional. Puedes volver a activar una anterior.",
+    "empty": "Todavía no tienes dietas asignadas.",
+    "not_found": "No se ha encontrado esta dieta.",
+    "activate_this": "Activar esta dieta",
+    "deactivate_confirm_title": "¿Desactivar esta dieta?",
+    "deactivate_confirm_content": "Te quedarás sin dieta vigente hasta que actives otra o tu profesional te asigne una nueva."
+  },
+  "consent_gate": {
+    "title": "Consentimiento informado",
+    "intro": "Antes de seguir, {{tenant}} necesita que leas y aceptes cómo tratará tus datos personales y de salud.",
+    "load_error": "No se ha podido cargar el documento de consentimiento.",
+    "version": "Versión {{version}}",
+    "agree": "He leído el documento y acepto el tratamiento de mis datos.",
+    "accept": "Aceptar y continuar",
+    "outdated": "El centro ha publicado una versión nueva. Léela antes de aceptar.",
+    "accept_error": "No se ha podido guardar tu aceptación. Inténtalo de nuevo.",
+    "switch_tenant": "¿Quieres entrar en otro centro?",
+    "logout": "Cerrar sesión"
+  },
+  "my_profile": {
+    "title": "Mi perfil",
+    "subtitle": "Tus preferencias, tu privacidad y tu cuenta.",
+    "preferences": "Preferencias",
+    "theme": "Tema",
+    "theme_light": "Claro",
+    "theme_dark": "Oscuro",
+    "language": "Idioma",
+    "lang_es": "Español",
+    "lang_en": "English",
+    "privacy": "Privacidad",
+    "consent_load_error": "No se ha podido consultar tu consentimiento.",
+    "consent_not_required": "Tu centro no exige consentimiento informado.",
+    "consent_pending": "Tienes pendiente aceptar el consentimiento de tu centro.",
+    "consent_accepted_detail": "Versión {{version}} · aceptado el {{date}}",
+    "revoke": "Revocar consentimiento",
+    "revoke_confirm_title": "¿Revocar el consentimiento?",
+    "revoke_confirm_content": "Tu centro dejará de poder tratar tus datos y no podrás seguir usando la aplicación hasta que vuelvas a aceptarlo.",
+    "revoked": "Consentimiento revocado",
+    "account": "Cuenta",
+    "switch_tenant": "Cambiar de centro",
+    "logout_hint": "Salir de tu cuenta en este navegador.",
+    "logout": "Cerrar sesión",
+    "delete_account": "Eliminar cuenta",
+    "delete_hint": "Borra tu cuenta y tus datos en todos tus centros. No se puede deshacer.",
+    "delete_confirm_title": "¿Eliminar tu cuenta?",
+    "delete_confirm_content": "Se borrarán tu cuenta y tus datos en todos tus centros. Esta acción es definitiva y no se puede deshacer.",
+    "deleted": "Tu cuenta se ha eliminado"
   }
 }

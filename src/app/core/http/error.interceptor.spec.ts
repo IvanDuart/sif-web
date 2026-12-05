@@ -102,10 +102,10 @@ describe('el 403 de un centro suspendido', () => {
     expect(router.navigate).toHaveBeenCalledTimes(2);
   });
 
-  it('el consentimiento pendiente lleva a «no autorizado» explicando el motivo, sin aviso', () => {
+  it('el consentimiento pendiente lleva a la pantalla de consentimiento, sin aviso', () => {
     fail403({ code: 'CONSENT_REQUIRED', consentDocumentId: 'd1' });
 
     expect(notify.error).not.toHaveBeenCalled();
-    expect(router.navigate).toHaveBeenCalledWith(['/not-authorized'], { queryParams: { reason: 'consent' } });
+    expect(router.navigate).toHaveBeenCalledWith(['/consent']);
   });
 });

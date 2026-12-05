@@ -52,6 +52,14 @@ export interface ConsentCurrent {
   acceptedAt: string | null;
 }
 
+/**
+ * El paciente no puede seguir hasta aceptar: el centro lo exige, hay una
+ * versión publicada y no la ha aceptado.
+ */
+export function mustAcceptConsent(current: ConsentCurrent | null | undefined): boolean {
+  return !!current && current.required && !!current.document && !current.accepted;
+}
+
 /** Una aceptación (o su revocación) de un paciente. */
 export interface PatientConsent {
   id: string;

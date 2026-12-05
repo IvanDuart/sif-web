@@ -19,8 +19,11 @@ There is one folder per business area. Each folder owns its pages (lazy-loaded, 
   `settings` (tenant branding), `billing` (subscription, invoices and the suspension screen, gated
   by `VIEW_BILLING`), `tenant` (dashboard), `admin` (platform admins manage tenant properties and
   platform billing from a unified list at `/admin` and detail at `/admin/:tenantId`), `help`.
-- **Patient side:** `my-diet`, `evolution`, `shopping-lists`, and the patient branch of the
-  `tenant` dashboard. The patient is getting the same self-service as in the mobile app (see
+- **Patient side:** `my-diet` (active diet, plus `/my-diet/history` and its detail),
+  `my-diary` (diary history and adherence, reusing the staff `PatientDiaryTab` in `selfView`),
+  `my-profile` (theme, language, consent and its withdrawal, account deletion), `consent` (the
+  blocking consent page), `evolution`, `shopping-lists`, and the patient branch of the `tenant`
+  dashboard. The patient is getting the same self-service as in the mobile app (see
   `product`); new patient pages are `/my-…` routes behind `patientGuard`, and their writes are gated
   by `canWriteOwnData()` (see `architecture`, *Patient self-access*).
 - **Infrastructure:** `error` (not-authorized / not-found) and `sandbox` (an unauthenticated

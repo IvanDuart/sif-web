@@ -124,9 +124,10 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
           // volver a la pestaña) sin mandarlo a /not-authorized.
           notify.error(transloco.translate('errors.chat_superadmin_read_only'));
         } else if (problemDetailCode(error) === CONSENT_REQUIRED_CODE) {
-          // No es un problema de permisos: el paciente tiene que aceptar el consentimiento,
-          // y eso se hace desde la app. La pantalla lo explica; sin toast.
-          router.navigate(['/not-authorized'], { queryParams: { reason: 'consent' } });
+          // No es un problema de permisos: el paciente tiene que aceptar el
+          // consentimiento (p. ej. el centro publicó una versión nueva durante
+          // la sesión). Su pantalla lo pide; sin toast.
+          router.navigate(['/consent']);
         } else if (!req.context.get(IGNORE_FORBIDDEN)) {
           if (forbiddenNotice.shouldShow()) {
             notify.error(transloco.translate('errors.forbidden'));

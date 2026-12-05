@@ -4,6 +4,8 @@ import { brandingResolver } from './core/branding/branding.resolver';
 import { authGuard } from './core/auth/auth.guard';
 import { adminGuard } from './core/auth/admin.guard';
 import { chatGuard } from './core/auth/chat.guard';
+import { consentGuard } from './core/auth/consent.guard';
+import { patientGuard } from './core/auth/patient.guard';
 import { superAdminGuard } from './core/auth/superadmin.guard';
 import { permissionGuard } from './core/permissions/permission.guard';
 import { sandboxRoutes } from './features/sandbox/sandbox.routes';
@@ -22,10 +24,18 @@ export const routes: Routes = [
     canActivate: [superAdminGuard],
     loadComponent: () => import('./features/superadmin/select-tenant.page').then(m => m.default)
   },
+  // Fuera del `Shell`: bloquea la aplicación hasta que el paciente acepta el
+  // consentimiento del centro (`consentGuard` y `errorInterceptor` traen aquí).
+  {
+    path: 'consent',
+    canActivate: [authGuard, patientGuard],
+    resolve: { branding: brandingResolver },
+    loadComponent: () => import('./features/consent/consent.page').then(m => m.default)
+  },
   {
     path: '',
     component: Shell,
-    canActivate: [authGuard],
+    canActivate: [authGuard, consentGuard],
     resolve: { branding: brandingResolver },
     children: [
       {
@@ -39,6 +49,27 @@ export const routes: Routes = [
       {
         path: 'my-diet',
         loadComponent: () => import('./features/my-diet/my-diet.page').then(m => m.default)
+      },
+      // Área del paciente (`/my-…`): sólo para quien es paciente en el centro.
+      {
+        path: 'my-diet/history',
+        canActivate: [patientGuard],
+        loadComponent: () => import('./features/my-diet/menu-history.page').then(m => m.default)
+      },
+      {
+        path: 'my-diet/history/:menuId',
+        canActivate: [patientGuard],
+        loadComponent: () => import('./features/my-diet/historic-menu.page').then(m => m.default)
+      },
+      {
+        path: 'my-diary',
+        canActivate: [patientGuard],
+        loadComponent: () => import('./features/my-diary/my-diary.page').then(m => m.default)
+      },
+      {
+        path: 'my-profile',
+        canActivate: [patientGuard],
+        loadComponent: () => import('./features/my-profile/my-profile.page').then(m => m.default)
       },
       {
         path: 'patients',

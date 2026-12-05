@@ -71,6 +71,7 @@ const NAV_ITEMS: NavItem[] = [
   { labelKey: 'my_diet', icon: 'fa-solid fa-utensils', route: '/my-diet', audience: 'patient' },
   { labelKey: 'shopping_list', icon: 'fa-solid fa-cart-shopping', route: '/shopping-lists', audience: 'patient' },
   { labelKey: 'evolution', icon: 'fa-solid fa-chart-line', route: '/evolution', audience: 'patient' },
+  { labelKey: 'my_diary', icon: 'fa-solid fa-book', route: '/my-diary', audience: 'patient' },
   // Consulta: el día a día con los pacientes.
   { labelKey: 'patients', icon: 'fa-solid fa-hospital-user', route: '/patients', permission: 'VIEW_USER', group: 'clinic' },
   { labelKey: 'appointments', icon: 'fa-solid fa-calendar-days', route: '/appointments', permission: 'VIEW_APPOINTMENTS', group: 'clinic' },
@@ -144,6 +145,7 @@ export class Shell implements OnInit, OnDestroy, AfterViewInit {
   user = this.authService.user;
   activeTenant = this.authService.selectedTenant;
   readonly isSuperAdmin = this.authService.isSuperAdmin;
+  readonly isPatient = this.tenantCtx.isPatient;
 
   /**
    * El superadministrador no es miembro de ningún centro, así que el
@@ -529,7 +531,7 @@ export class Shell implements OnInit, OnDestroy, AfterViewInit {
   private static readonly MOBILE_PRIORITY = [
     // Paciente: lo del día a día (dieta, citas, mensajes) va en la barra; la
     // compra, la evolución y el resto quedan en «Más».
-    '/dashboard', '/my-diet', '/my-appointments', '/my-chat', '/shopping-lists', '/evolution',
+    '/dashboard', '/my-diet', '/my-appointments', '/my-chat', '/shopping-lists', '/evolution', '/my-diary',
     '/appointments',
     '/chat/threads', '/patients', '/menus', '/revenue', '/staff', '/templates', '/recipes', '/forms', '/settings', '/billing',
     '/admin',

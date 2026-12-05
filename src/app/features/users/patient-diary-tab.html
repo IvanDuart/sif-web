@@ -3,9 +3,11 @@
     <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <h2 class="font-display text-lg font-bold tracking-tight text-surface-900 dark:text-surface-0">
-          {{ t('diary.tab_title') }}
+          {{ selfView() ? t('diary.self_adherence_title') : t('diary.tab_title') }}
         </h2>
-        <p class="mt-1 text-[13px] text-surface-400">{{ t('diary.subtitle') }}</p>
+        @if (!selfView()) {
+          <p class="mt-1 text-[13px] text-surface-400">{{ t('diary.subtitle') }}</p>
+        }
       </div>
       <div class="flex flex-wrap items-end gap-2" [attr.aria-busy]="loading()">
         <label class="flex w-[170px] flex-col gap-1">

@@ -231,7 +231,10 @@ export default class RecipeDetailPage implements OnInit {
       });
   }
 
+  /** El paciente llega desde su dieta (no tiene recetario): vuelve a ella. */
+  readonly isPatient = this.tenantCtx.isPatient;
+
   back(): void {
-    this.router.navigate(['/recipes']);
+    this.router.navigate([this.isPatient() ? '/my-diet' : '/recipes']);
   }
 }

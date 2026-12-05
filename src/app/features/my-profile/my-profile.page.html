@@ -1,0 +1,126 @@
+<div class="mx-auto max-w-3xl" *transloco="let t">
+  <app-page-header [title]="t('my_profile.title')" [description]="t('my_profile.subtitle')" />
+
+  <div class="space-y-5">
+    <!-- Identidad -->
+    <section class="data-card flex items-center gap-4">
+      <span tuiAvatar size="l" [round]="true" aria-hidden="true">{{ initials() }}</span>
+      <div class="min-w-0">
+        <p class="truncate font-display text-lg font-bold tracking-tight text-surface-900 dark:text-surface-0">{{ fullName() }}</p>
+        <p class="truncate text-sm text-surface-500 dark:text-surface-400">{{ user()?.email }}</p>
+        @if (tenantName()) {
+          <p class="mt-0.5 truncate text-xs text-surface-400">{{ tenantName() }}</p>
+        }
+      </div>
+    </section>
+
+    <!-- Preferencias -->
+    <section class="data-card" aria-labelledby="profile-preferences">
+      <h2 id="profile-preferences" class="font-display text-base font-bold tracking-tight text-surface-900 dark:text-surface-0">
+        {{ t('my_profile.preferences') }}
+      </h2>
+      <dl class="mt-4 divide-y divide-line">
+        <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+          <dt class="text-sm text-surface-700 dark:text-surface-300">{{ t('my_profile.theme') }}</dt>
+          <dd>
+            <tui-segmented size="s" [activeItemIndex]="isDark() ? 1 : 0" (activeItemIndexChange)="setDark($event === 1)">
+              <button type="button">
+                <i class="fa-solid fa-sun mr-1.5" aria-hidden="true"></i>{{ t('my_profile.theme_light') }}
+              </button>
+              <button type="button">
+                <i class="fa-solid fa-moon mr-1.5" aria-hidden="true"></i>{{ t('my_profile.theme_dark') }}
+              </button>
+            </tui-segmented>
+          </dd>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+          <dt class="text-sm text-surface-700 dark:text-surface-300">{{ t('my_profile.language') }}</dt>
+          <dd>
+            <tui-segmented size="s" [activeItemIndex]="langs.indexOf(activeLang())" (activeItemIndexChange)="setLang(langs[$event])">
+              @for (lang of langs; track lang) {
+                <button type="button">{{ langLabel(lang) }}</button>
+              }
+            </tui-segmented>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- Privacidad -->
+    <section class="data-card" aria-labelledby="profile-privacy">
+      <h2 id="profile-privacy" class="font-display text-base font-bold tracking-tight text-surface-900 dark:text-surface-0">
+        {{ t('my_profile.privacy') }}
+      </h2>
+      @switch (consentState()) {
+        @case ('loading') {
+          <p class="mt-3 text-sm text-surface-400">{{ t('common.loading') }}</p>
+        }
+        @case ('error') {
+          <div class="mt-3 flex flex-wrap items-center gap-3">
+            <p class="text-sm text-surface-500">{{ t('my_profile.consent_load_error') }}</p>
+            <button type="button" tuiButton appearance="secondary" size="s" (click)="loadConsent()">{{ t('common.retry') }}</button>
+          </div>
+        }
+        @case ('not_required') {
+          <p class="mt-3 text-sm text-surface-500 dark:text-surface-400">{{ t('my_profile.consent_not_required') }}</p>
+        }
+        @case ('pending') {
+          <p class="mt-3 text-sm text-surface-500 dark:text-surface-400">{{ t('my_profile.consent_pending') }}</p>
+        }
+        @case ('accepted') {
+          @if (consent(); as current) {
+            <div class="mt-3 flex flex-wrap items-start justify-between gap-3">
+              <div class="min-w-0">
+                <p class="flex items-center gap-2 text-sm font-medium text-surface-900 dark:text-surface-0">
+                  <i class="fa-solid fa-circle-check text-ok" aria-hidden="true"></i>
+                  {{ current.document?.title }}
+                </p>
+                <p class="mt-1 text-[13px] tabular-nums text-surface-500 dark:text-surface-400">
+                  {{ t('my_profile.consent_accepted_detail', { version: current.document?.version, date: (current.acceptedAt | date: 'mediumDate') }) }}
+                </p>
+              </div>
+              <button type="button" tuiButton appearance="secondary-destructive" size="s" [loading]="revoking()" (click)="revokeConsent()">
+                {{ t('my_profile.revoke') }}
+              </button>
+            </div>
+          }
+        }
+      }
+    </section>
+
+    <!-- Cuenta -->
+    <section class="data-card" aria-labelledby="profile-account">
+      <h2 id="profile-account" class="font-display text-base font-bold tracking-tight text-surface-900 dark:text-surface-0">
+        {{ t('my_profile.account') }}
+      </h2>
+      <div class="mt-4 divide-y divide-line">
+        @if (otherTenants().length > 0) {
+          <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+            <p class="text-sm text-surface-700 dark:text-surface-300">{{ t('my_profile.switch_tenant') }}</p>
+            <div class="flex flex-wrap gap-2">
+              @for (tenant of otherTenants(); track tenant.tenantId) {
+                <button type="button" tuiButton appearance="secondary" size="s" (click)="switchTenant(tenant)">{{ tenant.tenantName }}</button>
+              }
+            </div>
+          </div>
+        }
+        <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+          <p class="text-sm text-surface-700 dark:text-surface-300">{{ t('my_profile.logout_hint') }}</p>
+          <button type="button" tuiButton appearance="secondary" size="s" (click)="logout()">
+            <i class="fa-solid fa-arrow-right-from-bracket mr-1.5" aria-hidden="true"></i>
+            {{ t('my_profile.logout') }}
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+          <div class="min-w-0 max-w-[48ch]">
+            <p class="text-sm font-medium text-err-text">{{ t('my_profile.delete_account') }}</p>
+            <p class="mt-0.5 text-[13px] text-surface-500 dark:text-surface-400">{{ t('my_profile.delete_hint') }}</p>
+          </div>
+          <button type="button" tuiButton appearance="secondary-destructive" size="s" [loading]="deleting()" (click)="deleteAccount()">
+            {{ t('my_profile.delete_account') }}
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

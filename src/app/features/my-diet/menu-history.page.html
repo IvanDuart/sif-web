@@ -1,0 +1,48 @@
+<div *transloco="let t">
+  <a tuiButton appearance="flat" size="s" routerLink="/my-diet" class="-ml-2 mb-3">
+    <i class="fa-solid fa-arrow-left mr-1.5" aria-hidden="true"></i>
+    {{ t('my_diet.title') }}
+  </a>
+  <app-page-header [title]="t('menu_history_patient.title')" [description]="t('menu_history_patient.subtitle')" />
+
+  @if (loading()) {
+    <p class="py-10 text-center text-sm text-surface-400">{{ t('common.loading') }}</p>
+  } @else if (menus().length === 0) {
+    <div class="data-card">
+      <app-empty-state icon="fa-solid fa-clock-rotate-left" [title]="t('menu_history.empty_title')" [description]="t('menu_history_patient.empty')" />
+    </div>
+  } @else {
+    <ul class="divide-y divide-line overflow-hidden rounded-md border border-line bg-surface-0 dark:bg-surface-800">
+      @for (menu of menus(); track menu.id) {
+        <li class="flex items-center gap-3 px-4 py-3.5">
+          <a class="min-w-0 flex-1 rounded-sm" [routerLink]="['/my-diet/history', menu.id]">
+            <span class="flex flex-wrap items-center gap-2">
+              <span class="truncate font-display text-base font-bold tracking-tight text-surface-900 dark:text-surface-0">
+                {{ menuName(menu.name) }}
+              </span>
+              <span tuiBadge [appearance]="isActive(menu) ? 'positive' : 'neutral'">
+                {{ isActive(menu) ? t('menu_history.active') : t('menu_history.inactive') }}
+              </span>
+            </span>
+            @if (menu.assignedAt) {
+              <span class="mt-1 block text-[13px] tabular-nums text-surface-400">
+                {{ t('menu_history.assigned_at') }} {{ menu.assignedAt | date: 'mediumDate' }}
+              </span>
+            }
+          </a>
+          @if (canWrite()) {
+            <input
+              type="checkbox"
+              tuiSwitch
+              [attr.aria-label]="(isActive(menu) ? t('menu_history.deactivate') : t('menu_history.activate')) + ': ' + menuName(menu.name)"
+              [disabled]="updatingId() !== null"
+              [ngModel]="switchOn()[menu.id]"
+              (ngModelChange)="toggle(menu, $event)"
+            />
+          }
+          <i class="fa-solid fa-chevron-right text-xs text-surface-300" aria-hidden="true"></i>
+        </li>
+      }
+    </ul>
+  }
+</div>

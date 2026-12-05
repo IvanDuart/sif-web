@@ -19,6 +19,19 @@
       }
     </div>
 
+    <div class="flex shrink-0 flex-wrap items-center gap-2">
+    <!-- Historial de dietas (el diario tiene su propio destino en el menú). -->
+    <a tuiButton appearance="flat" size="m" routerLink="/my-diet/history">
+      <i class="fa-solid fa-clock-rotate-left mr-2" aria-hidden="true"></i>
+      {{ t('my_diet.history') }}
+    </a>
+    @if (menu()) {
+      <button type="button" tuiButton appearance="secondary" size="m" [loading]="downloadingPdf()" (click)="downloadPdf()">
+        <i class="fa-solid fa-file-pdf mr-2" aria-hidden="true"></i>
+        {{ t('my_diet.download_pdf') }}
+      </button>
+    }
+
     <!-- Generar la lista de la compra con IA (solo si la clínica la tiene
          activa). Va en la cabecera, en línea: flotando tapaba «Guardar
          registro» de la última comida y la mascota. -->
@@ -28,7 +41,6 @@
         tuiButton
         appearance="secondary"
         size="m"
-        class="shrink-0"
         [loading]="generatingList()"
         [disabled]="readOnly()"
         [tuiDropdown]="supermarketDropdown"
@@ -51,6 +63,7 @@
         </tui-data-list>
       </ng-template>
     }
+    </div>
   </header>
 
   <boneyard-skeleton name="my-diet" [loading]="loading()">
@@ -64,81 +77,7 @@
       </div>
     } @else if (!loading()) {
       <div class="space-y-6">
-        <!-- Selector de día -->
-        <div class="day-tabs" role="group" [attr.aria-label]="t('my_diet.select_day')">
-          @for (day of weekDays; track day) {
-            <button
-              type="button"
-              class="day-tab"
-              [class.is-today]="isToday(day)"
-              [attr.aria-pressed]="selectedDay() === day"
-              (click)="selectDay(day)"
-            >
-              {{ dayShort(day) }}
-            </button>
-          }
-        </div>
-
-        <!-- Agenda del día -->
-        @if (entries().length > 0) {
-          <ul
-            class="divide-y divide-line overflow-hidden rounded-md border border-line bg-surface-0 dark:bg-surface-800"
-          >
-            @for (entry of entries(); track entry.key) {
-              <li
-                class="meal-row flex items-start gap-3 px-4 py-3.5"
-                [attr.data-next]="entry.key === nextEntryKey() ? '' : null"
-              >
-                <span
-                  class="grid size-11 shrink-0 place-items-center rounded-md bg-surface-100 text-surface-500 dark:bg-surface-900 dark:text-surface-400"
-                >
-                  <i [class]="entry.icon" aria-hidden="true"></i>
-                </span>
-                <div class="min-w-0 flex-1">
-                  <div class="flex flex-wrap items-baseline gap-x-2">
-                    <h2
-                      class="font-display text-base font-bold tracking-tight text-surface-900 dark:text-surface-0"
-                    >
-                      {{ mealLabel(entry.mealType) }}
-                    </h2>
-                    @if (entry.everyDay) {
-                      <span class="text-xs text-surface-400">· {{ t('my_diet.every_day') }}</span>
-                    }
-                  </div>
-                  <p class="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-surface-500 dark:text-surface-400">
-                    {{ entry.description }}
-                  </p>
-                  @if (entry.recipeId) {
-                    <a
-                      class="recipe-chip"
-                      [routerLink]="['/recipes', entry.recipeId]"
-                      [queryParams]="{ servings: entry.servings || 1 }"
-                    >
-                      <i class="fa-solid fa-book-open" aria-hidden="true"></i>
-                      {{ t('recipes.view_recipe') }}: {{ entry.recipeName || t('recipes.title') }}
-                      @if (entry.servings) {
-                        <span>· {{ entry.servings }} {{ t('recipes.servings_short') }}</span>
-                      }
-                    </a>
-                  }
-                </div>
-                @if (entry.time) {
-                  <span class="shrink-0 pt-0.5 text-sm tabular-nums text-surface-400">
-                    {{ entry.time }}
-                  </span>
-                }
-              </li>
-            }
-          </ul>
-        } @else {
-          <div class="data-card">
-            <app-empty-state
-              icon="fa-solid fa-utensils"
-              [title]="t('my_diet.empty_day_title')"
-              [description]="t('my_diet.empty_day')"
-            />
-          </div>
-        }
+        <app-diet-day-view [meals]="meals()" [fixedMeals]="fixedMeals()" />
 
         <!-- Diario de hoy -->
         @if (diaryRows().length > 0) {

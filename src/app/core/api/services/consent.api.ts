@@ -1,8 +1,9 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { ConfigService } from '../../config/config.service';
+import { SILENT_ERROR } from '../../http/http-context.tokens';
 import {
   ConsentCurrent,
   ConsentDocument,
@@ -16,7 +17,8 @@ import {
  * Las rutas de gestión (`consent-documents`) exigen `MANAGE_CONSENT` (ADMIN);
  * `consents` de un usuario exige `VIEW_CONSENT` (ADMIN y NUTRITIONIST) o ser
  * el propio usuario. Los endpoints de paciente (`/consent/**`) los usan la app
- * y, desde la web, solo tienen sentido si quien navega es paciente.
+ * y la web (`consentGuard`, página `/consent` y «Mi perfil») cuando quien
+ * navega es paciente.
  */
 @Injectable({ providedIn: 'root' })
 export class ConsentService {
@@ -58,8 +60,20 @@ export class ConsentService {
   }
 
   /** Documento vigente + si el usuario actual (paciente) ya lo aceptó. */
-  getCurrent(tenantId: string): Observable<ConsentCurrent> {
-    return this.http.get<ConsentCurrent>(`${this.endpoint(tenantId)}/consent/current`);
+  getCurrent(tenantId: string, silent = false): Observable<ConsentCurrent> {
+    return this.http.get<ConsentCurrent>(
+      `${this.endpoint(tenantId)}/consent/current`,
+      silent ? { context: new HttpContext().set(SILENT_ERROR, true) } : {}
+    );
+  }
+
+  /** Aceptación idempotente que deja el error al llamante (versión desfasada). */
+  acceptSilently(tenantId: string, docId: string): Observable<PatientConsent> {
+    return this.http.post<PatientConsent>(
+      `${this.endpoint(tenantId)}/consent/${docId}/accept`,
+      {},
+      { context: new HttpContext().set(SILENT_ERROR, true) }
+    );
   }
 
   /** Aceptación idempotente. `409 error.consent_version_outdated` si ya no es la vigente. */

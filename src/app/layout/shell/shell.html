@@ -250,6 +250,12 @@
           </div>
         </div>
         <div class="user-menu-divider"></div>
+        @if (isPatient()) {
+          <a [routerLink]="'/my-profile'" class="user-menu-item" (click)="userMenuOpen.set(false)">
+            <i class="fa-solid fa-user" aria-hidden="true"></i>
+            <span>{{ 'my_profile.title' | transloco }}</span>
+          </a>
+        }
         <a [routerLink]="'/help'" class="user-menu-item" (click)="userMenuOpen.set(false)">
           <i class="fa-solid fa-circle-question" aria-hidden="true"></i>
           <span>{{ 'common.help' | transloco }}</span>
@@ -425,6 +431,13 @@
           </span>
           <span>{{ 'shell.change_theme_mobile' | transloco }}</span>
         </button>
+
+        @if (isPatient()) {
+          <a [routerLink]="'/my-profile'" class="mobile-action-btn" (click)="closeMobileMenu()">
+            <i class="fa-solid fa-user" aria-hidden="true"></i>
+            <span>{{ 'my_profile.title' | transloco }}</span>
+          </a>
+        }
 
         <a [routerLink]="'/help'" class="mobile-action-btn" (click)="closeMobileMenu()">
           <i class="fa-solid fa-circle-question" aria-hidden="true"></i>
