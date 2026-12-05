@@ -43,7 +43,8 @@ doc/
 │   ├── assistant/
 │   ├── chat/
 │   ├── mascot/
-│   └── billing/
+│   ├── billing/
+│   └── ux-audit/                 # Auditorías UX/UI transversales
 ├── roadmap/                      # Planes de futuro y sesiones por fases
 │   ├── plan-mejoras/
 │   └── plan-chat-mascota/
@@ -97,6 +98,7 @@ doc/
 - [`frontend/chat/`](frontend/chat/README.md) — *(reservado)* implementación Angular del chat.
 - [`frontend/mascot/`](frontend/mascot/README.md) — planes de mejora de la mascota.
 - [`frontend/billing/`](frontend/billing/README.md) — *(reservado)* implementación Angular de facturación.
+- [`frontend/ux-audit/`](frontend/ux-audit/README.md) — auditorías UX/UI transversales y plan de mejora por fases.
 
 ### Roadmap
 

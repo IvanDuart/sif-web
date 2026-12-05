@@ -21,6 +21,7 @@ Documentación del desarrollo de la aplicación web Angular: guías de integraci
 | [`chat/`](chat/README.md) | *(Reservado)* Implementación Angular del chat 1:1. |
 | [`mascot/`](mascot/README.md) | Planes de mejora y ejemplos de implementación de la mascota. |
 | [`billing/`](billing/README.md) | *(Reservado)* Implementación Angular de facturación/suscripciones. |
+| [`ux-audit/`](ux-audit/README.md) | Auditorías UX/UI transversales y planes de mejora por fases. |
 
 ---
 
