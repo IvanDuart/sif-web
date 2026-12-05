@@ -287,18 +287,28 @@
     </div>
   } @else {
     <!-- ═══════════ Panel del paciente ═══════════
-         En móvil las tarjetas se apilan en el mismo orden que la app nativa
-         (comidas → próxima cita → agua); la evolución de medidas vive en su
-         propia pantalla (`/evolution`) y la lista de la compra en la suya
-         (`/shopping-lists`). Las columnas de escritorio se reconstruyen con
-         `md:flex` sobre envoltorios que en móvil son `contents`, de modo que
-         el `order` actúa sobre la rejilla. -->
-    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+         Mismo saludo que el panel del staff, como H1 de la página. Lo más
+         consultado va primero: la próxima cita, arriba a la derecha en
+         escritorio y la primera en móvil (móvil: cita → comidas → agua). Las
+         columnas de escritorio se reconstruyen con `md:flex` sobre envoltorios
+         que en móvil son `contents`, de modo que `order` actúa sobre la
+         rejilla. La evolución vive en `/evolution` y la compra en
+         `/shopping-lists`. -->
+    <header class="min-w-0">
+      <p class="mb-1.5 text-[13px] text-surface-400">{{ todayLongLabel() }}</p>
+      <h1
+        class="font-display text-[26px] font-bold leading-tight tracking-tight text-surface-900 text-balance dark:text-surface-0 lg:text-[32px]"
+      >
+        {{ t(greetingKey()) }}, {{ firstName() }}
+      </h1>
+    </header>
+
+    <div class="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
       <div class="contents md:flex md:flex-col md:gap-6">
-        <app-patient-today-meals class="order-1 md:order-none" />
-        <app-patient-next-appointment class="order-2 md:order-none" />
+        <app-patient-today-meals class="order-2 md:order-none" />
       </div>
       <div class="contents md:flex md:flex-col md:gap-6">
+        <app-patient-next-appointment class="order-1 md:order-none" />
         <app-water-intake-widget [patientId]="currentUserId()" class="order-3 md:order-none" />
       </div>
     </div>

@@ -9,9 +9,11 @@
       </h1>
       @if (menu(); as activeMenu) {
         <p class="mt-1.5 flex items-center gap-2 text-[13px] text-surface-400">
-          <span>{{ activeMenu.name }}</span>
+          <span>{{ menuName(activeMenu.name) }}</span>
           @if (live()) {
-            <app-live-indicator [label]="t('my_diet.live')" />
+            <!-- «En directo» no se entendía: lo que indica es que los cambios
+                 de tu profesional llegan al momento. -->
+            <app-live-indicator [label]="t('my_diet.live')" [attr.title]="t('my_diet.live_hint')" />
           }
         </p>
       }
@@ -28,6 +30,7 @@
         size="m"
         class="shrink-0"
         [loading]="generatingList()"
+        [disabled]="readOnly()"
         [tuiDropdown]="supermarketDropdown"
         tuiDropdownAlign="end"
         tuiDropdownLimitWidth="min"
@@ -147,6 +150,9 @@
               <p class="mt-1 text-[13px] text-surface-400">{{ t('diary.today_hint') }}</p>
             </div>
 
+            <!-- En pausa o de alta el diario se consulta pero no se edita: el
+                 fieldset deshabilita de una vez botones, texto y foto. -->
+            <fieldset class="m-0 min-w-0 border-0 p-0" [disabled]="readOnly()">
             <ul class="space-y-3">
               @for (row of diaryRows(); track row.mealId) {
                 <li class="rounded-md border border-line p-3">
@@ -169,7 +175,7 @@
                       @for (status of diaryStatuses; track status) {
                         <button
                           type="button"
-                          class="rounded-pill border px-2.5 py-1 text-[12px] font-medium transition-colors"
+                          class="rounded-pill border px-2.5 py-1 text-[12px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                           [class]="row.status === status
                             ? diaryStatusClass(status)
                             : 'border-line text-surface-500 hover:bg-surface-100 dark:text-surface-400 dark:hover:bg-surface-900'"
@@ -184,7 +190,7 @@
                   <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
                     <textarea
                       rows="2"
-                      class="w-full rounded-md border border-line bg-surface-0 px-3 py-2 text-sm outline-none focus:border-primary-400 dark:bg-surface-900"
+                      class="w-full rounded-md border border-line bg-surface-0 px-3 py-2 text-sm outline-none focus:border-primary-400 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-surface-900"
                       [ngModel]="row.notes"
                       (ngModelChange)="setDiaryNotes(row.mealId, $event)"
                       [placeholder]="t('diary.notes_placeholder')"
@@ -202,7 +208,7 @@
                         (change)="onDiaryPhotoSelected(row.mealId, $event)"
                       />
                       <div class="flex items-center gap-2">
-                        <button type="button" class="text-[12.5px] text-surface-500 hover:text-ink-accent" (click)="diaryPhoto.click()">
+                        <button type="button" class="text-[12.5px] text-surface-500 hover:text-ink-accent disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:text-surface-500" (click)="diaryPhoto.click()">
                           <i class="fa-solid fa-camera mr-1" aria-hidden="true"></i>
                           {{ row.photoName || t('diary.attach_photo') }}
                         </button>
@@ -225,6 +231,7 @@
                 </li>
               }
             </ul>
+            </fieldset>
           </section>
         }
 

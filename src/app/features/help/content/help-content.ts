@@ -11,6 +11,8 @@ export interface HelpTopic {
   steps?: string[];           // i18n keys for numbered steps (optional)
   relatedRoutes?: string[];   // Angular routes related to this topic
   tags?: string[];            // search tags (optional, for better UX)
+  /** Solo tiene sentido si el usuario pertenece a más de un centro. */
+  multiTenantOnly?: boolean;
 }
 
 export interface HelpSection {
@@ -20,6 +22,11 @@ export interface HelpSection {
   topics: HelpTopic[];
   roles: ('nutritionist' | 'patient' | 'common')[];  // who can see this
   order: number;              // sort order
+  /**
+   * Restringe una sección común a un rol: sigue en la pestaña «General»,
+   * pero el otro rol no la ve (p. ej. los atajos solo existen para el staff).
+   */
+  onlyFor?: 'nutritionist' | 'patient';
 }
 
 // ============================================================================
@@ -50,6 +57,7 @@ export const HELP_CONTENT: HelpSection[] = [
       {
         id: 'switch_tenant',
         titleKey: 'help.topics.access.switch_tenant.title',
+        multiTenantOnly: true,
         descKey: 'help.topics.access.switch_tenant.desc',
         steps: [
           'help.topics.access.switch_tenant.step1',
@@ -118,6 +126,7 @@ export const HELP_CONTENT: HelpSection[] = [
     titleKey: 'help.sections.shortcuts',
     icon: 'fa-solid fa-keyboard',
     roles: ['common'],
+    onlyFor: 'nutritionist',
     order: 3,
     topics: [
       {

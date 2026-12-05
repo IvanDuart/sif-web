@@ -301,7 +301,26 @@ Los problemas importantes no son estéticos: son de **robustez del arranque**, *
 | Gráficos con eje temporal, sin relleno dominante y con un indicador por defecto | P2-5, P2-6 | M | `$impeccable quieter` |
 | Agendado rápido en el próximo día laborable | P2-8 | S | `$impeccable harden` |
 
-### Fase 5 — Experiencia del paciente · M
+### Fase 5 — Experiencia del paciente · M · ✅ hecha (2026-12-05, rama `fase-0-arranque-robusto`)
+
+> **Implementado:**
+> - **Panel del paciente** (P1-8): tiene un H1 con saludo y fecha, igual que el del staff. La próxima cita va primero: arriba a la derecha en escritorio y la primera en móvil (cita, luego comidas, luego agua). En escritorio, las comidas van a la izquierda; la cita y el agua, a la derecha. La comida siguiente ya no se repite en «El resto del día». Los títulos de las tarjetas son H2, y sus subtítulos, H3.
+> - **Ayuda** (P2-10): se abre en la pestaña del rol («Para pacientes» o «Para nutricionistas»). Al paciente no se le muestran los atajos de teclado y las migas de pan (`onlyFor`). «Cambiar entre clínicas» solo aparece a quien pertenece a más de un centro (`multiTenantOnly`).
+> - **Mi Dieta** (P2-11): al asignar una plantilla a un paciente, el nombre propuesto ya no lleva «- Copia». Los nombres que ya lo tienen se muestran sin el sufijo (`shared/utils/menu-name.ts`). La pastilla «En directo» pasa a «Al día», con una explicación al pasar el ratón.
+> - **Estado clínico** (§6): `TenantContextService` expone `clinicalStatus` e `isReadOnlyPatient`. Un aviso en el shell (`clinical-status-banner`) explica al paciente su situación: alta en curso, pausa, alta o abandono. En solo lectura se deshabilitan el diario (un `fieldset` deshabilitado que lo cubre entero), «Generar lista», los checks de la lista de la compra y el registro de agua.
+>
+> **Verificado (Playwright, escritorio 1440 px y móvil 390 px, paciente P1):**
+> - Un solo H1 y jerarquía H1 → H2 → H3.
+> - Orden en móvil: cita, comidas, agua.
+> - La Ayuda abre en «Para pacientes», sin temas de staff.
+> - «Dieta Ensalada de langostinos» aparece sin «- Copia».
+> - Con `PAUSED` simulado (respuesta de `/users/me` interceptada): aviso visible y diario deshabilitado.
+> - 913/913 tests y lint limpio.
+>
+> **Pendiente:**
+> - Un nombre público del menú separado del interno: necesita un campo en el backend. Mientras tanto se limpia el sufijo.
+> - Repetir la prueba con P4/P5 en estados reales cuando los datos de prueba los tengan.
+
 | Tarea | Hallazgo | Tamaño | Comando |
 |---|---|---|---|
 | Panel del paciente: H1, próxima cita arriba, sin duplicados, rejilla equilibrada | P1-8 | M | `$impeccable layout` |

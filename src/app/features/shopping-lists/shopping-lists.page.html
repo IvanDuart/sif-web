@@ -57,6 +57,7 @@
                         type="checkbox"
                         class="shrink-0"
                         [ngModel]="item.checked"
+                        [disabled]="readOnly()"
                         (ngModelChange)="toggleItem(item, $event)"
                         [attr.aria-label]="item.name"
                       />

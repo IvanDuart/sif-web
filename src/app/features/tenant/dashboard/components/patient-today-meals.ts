@@ -54,6 +54,15 @@ export class PatientTodayMeals implements OnInit {
     return index < 0 ? null : this.todayMeals()[index];
   });
 
+  /**
+   * El resto del día sin la comida destacada: antes aparecía dos veces,
+   * arriba como «Siguiente» y otra vez en la lista.
+   */
+  readonly restOfDay = computed<Meal[]>(() => {
+    const next = this.nextMeal();
+    return next ? this.todayMeals().filter((meal) => meal !== next) : this.todayMeals();
+  });
+
   /** Comida ya pasada (hora orientativa anterior a la actual). */
   isPastMeal(meal: Meal): boolean {
     return this.mealHour(meal.mealType) < new Date().getHours();

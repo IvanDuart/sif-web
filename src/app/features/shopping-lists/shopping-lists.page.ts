@@ -111,6 +111,9 @@ export default class ShoppingListsPage implements OnInit {
   private readonly notify = inject(NotificationService);
   private readonly transloco = inject(TranslocoService);
 
+  /** En pausa o de alta la lista se consulta, pero no se marca. */
+  protected readonly readOnly = this.tenantCtx.isReadOnlyPatient;
+
   loading = signal(false);
   shoppingList = signal<ShoppingListDto | null>(null);
   items = signal<ShoppingListItemDto[]>([]);

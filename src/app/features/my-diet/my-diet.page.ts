@@ -25,6 +25,7 @@ import { emptyPage } from '../../core/api/models/page.model';
 import { UserTenantProfileFixedMealsDto } from '../../core/api/models/user.model';
 import { EmptyState } from '../../shared/ui/empty-state';
 import { LiveIndicator } from '../../shared/ui/live-indicator';
+import { patientMenuName } from '../../shared/utils/menu-name';
 
 /** Semana de lunes a domingo, como la app nativa. */
 const DAY_KEYS = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO'] as const;
@@ -200,6 +201,9 @@ export default class MyDietPage implements OnInit, OnDestroy {
 
   /** Canal SSE conectado: se muestra la pastilla "en directo". */
   readonly live = signal(false);
+  protected readonly menuName = patientMenuName;
+  /** En pausa o de alta: el plan se consulta, pero no se registra nada. */
+  protected readonly readOnly = this.tenantCtx.isReadOnlyPatient;
   private streamSub?: Subscription;
   private streamedMenuId: string | null = null;
   private reloadTimer?: ReturnType<typeof setTimeout>;

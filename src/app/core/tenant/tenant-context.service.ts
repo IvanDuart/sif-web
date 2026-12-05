@@ -2,6 +2,7 @@ import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { AuthService } from '../auth/auth.service';
 import { TenantService } from '../api/services/tenant.api';
 import { Tenant } from '../api/models/tenant.model';
+import { CLINICAL_STATUS_READ_ONLY, ClinicalStatus } from '../api/models/user.model';
 
 @Injectable({ providedIn: 'root' })
 export class TenantContextService {
@@ -40,6 +41,21 @@ export class TenantContextService {
     // membresía sintética que fabrica `AuthService` al entrar.
     if (user.superAdmin) return this.authService.selectedTenant();
     return user.memberships.find(m => m.tenantId === id) || null;
+  });
+
+  /** Estado clínico del usuario en el centro activo, si es paciente. */
+  clinicalStatus = computed<ClinicalStatus | null>(() => {
+    const membership = this.currentMembership();
+    return membership?.userType === 'PATIENT' ? (membership.clinicalStatus ?? null) : null;
+  });
+
+  /**
+   * Paciente en pausa, de alta o en abandono: el backend rechaza sus
+   * escrituras con 403, así que la interfaz no debe ofrecerlas.
+   */
+  isReadOnlyPatient = computed(() => {
+    const status = this.clinicalStatus();
+    return status !== null && CLINICAL_STATUS_READ_ONLY.includes(status);
   });
 
   permissions = computed(() => {

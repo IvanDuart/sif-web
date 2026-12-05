@@ -53,8 +53,9 @@ export class WaterIntakeWidget implements OnInit {
 
   customAmount: number | null = null;
 
+  /** Solo el propio paciente registra su agua, y no en pausa ni de alta. */
   canManage = computed(() => {
-    return this.authService.user()?.id === this.patientId;
+    return this.authService.user()?.id === this.patientId && !this.tenantCtx.isReadOnlyPatient();
   });
 
   get strokeDashoffset(): number {

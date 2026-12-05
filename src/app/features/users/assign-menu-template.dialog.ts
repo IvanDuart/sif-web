@@ -62,7 +62,9 @@ export class AssignMenuTemplateDialog implements OnInit {
       this.selectedName.set(value || null);
       const template = this.templates().find(t => t.name === value);
       if (template) {
-        this.form.patchValue({ name: template.name + ' - Copia' });
+        // El paciente ve este nombre en «Mi Dieta»: sin el sufijo «- Copia»,
+        // que solo tiene sentido en la biblioteca de menús.
+        this.form.patchValue({ name: template.name });
       }
     });
   }

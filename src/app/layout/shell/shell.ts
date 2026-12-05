@@ -27,6 +27,7 @@ import { NotificationApiService } from '../../core/api/services/notification.api
 import { NotificationDto } from '../../core/api/models/notification.model';
 import { NotificationService } from '../../core/ui';
 import { BillingBanner } from './billing-banner';
+import { ClinicalStatusBanner } from './clinical-status-banner';
 import { globalLoadingSignal } from '../../core/http/loading.interceptor';
 import { OverlayLayerService } from '../overlay-layer.service';
 
@@ -87,6 +88,7 @@ const SUPERADMIN_TENANT_PAGE = 50;
   selector: 'app-shell',
   standalone: true,
   imports: [
+    ClinicalStatusBanner,
     RouterOutlet,
     RouterModule,
     TranslocoModule,

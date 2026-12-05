@@ -777,7 +777,8 @@
     "empty": "You don't have an active diet yet. Your professional will assign one soon.",
     "empty_day_title": "Free day",
     "empty_day": "There are no meals defined for this day.",
-    "live": "Live"
+    "live": "Up to date",
+    "live_hint": "Changes from your nutritionist appear here right away"
   },
   "template_detail": {
     "title": "Weekly Meals",
@@ -2984,5 +2985,11 @@
     "retry": "Try again",
     "retrying": "Trying again…",
     "logout": "Sign out"
+  },
+  "clinical_status_notice": {
+    "onboarding": "Your onboarding is in progress: your nutritionist is preparing your plan. Some sections may still be empty.",
+    "paused": "Your treatment is paused. You can view your plan and history, but not log new data.",
+    "discharged": "You have been discharged. You can view your plan and history, but no longer log new data.",
+    "dropped_out": "Your treatment is closed. You can view your plan and history, but not log new data."
   }
 }

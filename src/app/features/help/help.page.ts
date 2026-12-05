@@ -7,6 +7,7 @@ import { TuiButton } from '@taiga-ui/core';
 import { TuiTabs } from '@taiga-ui/kit';
 
 import { TenantContextService } from '../../core/tenant/tenant-context.service';
+import { AuthService } from '../../core/auth/auth.service';
 import { HELP_CONTENT, HelpSection } from './content/help-content';
 import { HelpSearchComponent } from './components/help-search.component';
 import { HelpAccordionComponent } from './components/help-accordion.component';
@@ -31,13 +32,20 @@ import { HelpAccordionComponent } from './components/help-accordion.component';
 export default class HelpPage {
   private readonly tenantCtx = inject(TenantContextService);
   private readonly transloco = inject(TranslocoService);
+  private readonly authService = inject(AuthService);
 
   // ========== Signals ==========
 
   /**
-   * Current active tab ID
+   * Pestaña elegida por el usuario; hasta que elige, se abre la de su rol
+   * (antes el paciente aterrizaba en «General», con temas de staff).
    */
-  readonly activeTab = signal<string>('common');
+  private readonly chosenTab = signal<string | null>(null);
+
+  readonly activeTab = computed(() => this.chosenTab() ?? (this.userRole() === 'patient' ? 'patient' : 'nutritionist'));
+
+  /** Pertenece a más de un centro: solo entonces se explica cómo cambiar. */
+  private readonly multiTenant = computed(() => (this.authService.user()?.memberships?.length ?? 0) > 1);
 
   /**
    * Search query input
@@ -96,8 +104,16 @@ export default class HelpPage {
           ? section.roles.includes('common')
           : section.roles.some(r => r === activeTab || (r !== 'common' && activeTab !== 'common'));
 
-      return canSeeSection && isInActiveTab;
-    }).sort((a, b) => a.order - b.order);
+      const forThisRole = !section.onlyFor || section.onlyFor === role;
+
+      return canSeeSection && isInActiveTab && forThisRole;
+    })
+      .map(section => ({
+        ...section,
+        topics: section.topics.filter(topic => !topic.multiTenantOnly || this.multiTenant()),
+      }))
+      .filter(section => section.topics.length > 0)
+      .sort((a, b) => a.order - b.order);
 
     // Apply search filter if query exists
     if (!searchQ) {
@@ -144,7 +160,7 @@ export default class HelpPage {
    * Handle tab change
    */
   onTabChange(tabId: string): void {
-    this.activeTab.set(tabId);
+    this.chosenTab.set(tabId);
     // Reset search when changing tab for cleaner UX
     this.searchQuery.set('');
   }

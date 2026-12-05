@@ -777,7 +777,8 @@
     "empty": "Todavía no tienes una dieta activa. Tu profesional la asignará en breve.",
     "empty_day_title": "Día libre",
     "empty_day": "No hay comidas definidas para este día.",
-    "live": "En directo"
+    "live": "Al día",
+    "live_hint": "Los cambios de tu profesional aparecen aquí al momento"
   },
   "template_detail": {
     "title": "Platos de la Semana",
@@ -3087,5 +3088,11 @@
     "retry": "Reintentar",
     "retrying": "Reintentando…",
     "logout": "Cerrar sesión"
+  },
+  "clinical_status_notice": {
+    "onboarding": "Tu alta está en curso: tu profesional está preparando tu plan. Algunas secciones pueden estar aún vacías.",
+    "paused": "Tu tratamiento está en pausa. Puedes consultar tu plan y tu historial, pero no registrar datos nuevos.",
+    "discharged": "Has recibido el alta. Puedes consultar tu plan y tu historial, pero ya no registrar datos nuevos.",
+    "dropped_out": "Tu tratamiento está cerrado. Puedes consultar tu plan y tu historial, pero no registrar datos nuevos."
   }
 }
