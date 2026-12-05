@@ -116,7 +116,7 @@
               appearance="flat"
               size="xs"
               type="button"
-              class="ml-auto"
+              class="icon-action ml-auto"
               [attr.aria-label]="t('tenant_dashboard.remove_patient')"
               (click)="clearPatient()"
             >
@@ -131,7 +131,7 @@
               type="search"
               [ngModel]="patientQuery()"
               (ngModelChange)="onPatientQuery($event)"
-              [placeholder]="t('tenant_dashboard.patient_search_placeholder')"
+              [placeholder]="t('tenant_dashboard.patient_search_placeholder')" [attr.aria-label]="t('tenant_dashboard.patient_search_placeholder')"
             />
           </tui-textfield>
 

@@ -39,7 +39,7 @@
   <!-- ═══════════ Filtros ═══════════ -->
   <div class="flex flex-wrap items-center gap-3">
     <tui-textfield class="w-full sm:w-80" iconStart="@tui.search">
-      <input tuiInput type="search" [formControl]="searchControl" [placeholder]="t('staff.search_placeholder')" />
+      <input tuiInput type="search" [formControl]="searchControl" [placeholder]="t('staff.search_placeholder')" [attr.aria-label]="t('staff.search_placeholder')" />
     </tui-textfield>
 
     <tui-segmented
@@ -189,6 +189,7 @@
                       size="s"
                       type="button"
                       [attr.aria-label]="t('common.actions') + ': ' + user.firstName + ' ' + user.lastName"
+                      class="icon-action"
                     >
                       <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
                     </button>
@@ -265,12 +266,13 @@
                   tuiButton appearance="flat" size="s" type="button"
                   (click)="$event.stopPropagation(); editUser(user)"
                   [attr.title]="t('users.edit')" [attr.aria-label]="t('users.edit')"
+                  class="icon-action"
                 >
                   <i class="fa-solid fa-pen" aria-hidden="true"></i>
                 </button>
                 <button
                   tuiButton appearance="flat" size="s" type="button"
-                  class="text-err-text"
+                  class="icon-action text-err-text"
                   (click)="$event.stopPropagation(); revokeAccess(user)"
                   [attr.title]="t('users.revoke')" [attr.aria-label]="t('users.revoke')"
                 >

@@ -52,7 +52,7 @@
   <!-- ═══════════ Filtros ═══════════ -->
   <div class="flex flex-wrap items-center gap-3">
     <tui-textfield class="w-full sm:w-80" iconStart="@tui.search">
-      <input tuiInput type="search" [formControl]="searchControl" [placeholder]="t('diets.search_placeholder')" />
+      <input tuiInput type="search" [formControl]="searchControl" [placeholder]="t('diets.search_placeholder')" [attr.aria-label]="t('diets.search_placeholder')" />
     </tui-textfield>
 
     <tui-segmented
@@ -154,6 +154,7 @@
                       size="s"
                       type="button"
                       [attr.aria-label]="t('diets.menu_actions') + ': ' + menu.name"
+                      class="icon-action"
                     >
                       <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
                     </button>
@@ -259,6 +260,7 @@
                 tuiButton appearance="flat" size="s" type="button"
                 (click)="$event.stopPropagation(); viewMenu(menu)"
                 [attr.title]="t('diets.view')" [attr.aria-label]="t('diets.view')"
+                class="icon-action"
               >
                 <i class="fa-solid fa-eye" aria-hidden="true"></i>
               </button>
@@ -270,6 +272,7 @@
                   (click)="$event.stopPropagation(); toggleActiveMenu(menu)"
                   [attr.title]="menu.isActive ? t('menu_history.deactivate') : t('menu_history.activate')"
                   [attr.aria-label]="menu.isActive ? t('menu_history.deactivate') : t('menu_history.activate')"
+                  class="icon-action"
                 >
                   <i class="fa-solid" [class.fa-toggle-on]="menu.isActive" [class.fa-toggle-off]="!menu.isActive" aria-hidden="true"></i>
                 </button>
@@ -279,12 +282,13 @@
                   tuiButton appearance="flat" size="s" type="button"
                   (click)="$event.stopPropagation(); renameMenu(menu)"
                   [attr.title]="t('common.edit')" [attr.aria-label]="t('common.edit')"
+                  class="icon-action"
                 >
                   <i class="fa-solid fa-pen" aria-hidden="true"></i>
                 </button>
                 <button
                   tuiButton appearance="flat" size="s" type="button"
-                  class="text-err-text"
+                  class="icon-action text-err-text"
                   (click)="$event.stopPropagation(); deleteMenu(menu)"
                   [attr.title]="t('common.delete')" [attr.aria-label]="t('common.delete')"
                 >

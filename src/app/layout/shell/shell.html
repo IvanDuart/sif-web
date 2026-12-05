@@ -29,7 +29,7 @@
             class="brand-tenant"
             [tuiDropdown]="tenantDropdown"
             [(tuiDropdownOpen)]="tenantMenuOpen"
-            [attr.aria-label]="authTranslations()['select_tenant']"
+            [attr.aria-label]="(activeTenant()?.tenantName ? activeTenant()?.tenantName + ' · ' : '') + authTranslations()['select_tenant']"
           >
             <span class="brand-tenant-name">{{ activeTenant()?.tenantName || authTranslations()['select_tenant'] }}</span>
             <i class="fa-solid fa-chevron-down chevron" aria-hidden="true"></i>

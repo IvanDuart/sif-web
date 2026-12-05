@@ -26,7 +26,7 @@
             <p class="mt-0.5 text-xs leading-relaxed text-surface-400">{{ question.help }}</p>
           }
         </div>
-        <span class="shrink-0 text-[11px] uppercase tracking-wide text-surface-300 dark:text-surface-600">
+        <span class="shrink-0 text-[11.5px] uppercase tracking-wide text-surface-300 dark:text-surface-600">
           {{ t('forms.type_' + question.type.toLowerCase()) }}
         </span>
       </div>
@@ -96,7 +96,7 @@
             <div>
               <div class="flex gap-1">
                 @for (value of scaleValues(question); track value) {
-                  <span class="flex h-7 flex-1 items-center justify-center rounded-sm bg-surface-100 text-[11px] tabular-nums text-surface-400 dark:bg-surface-800">
+                  <span class="flex h-7 flex-1 items-center justify-center rounded-sm bg-surface-100 text-[11.5px] tabular-nums text-surface-400 dark:bg-surface-800">
                     {{ value }}
                   </span>
                 }

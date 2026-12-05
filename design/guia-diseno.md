@@ -92,6 +92,14 @@ Los cuatro colores semánticos (`ok`, `warn`, `err`, `info`) solo aparecen en es
 como decoración. Cada color de profesional se define aparte, en los datos, con su pareja
 `color` / `soft`.
 
+**Color del centro y contraste.** Cada centro elige su color (`--brand-primary`). Para que el
+texto blanco de los controles rellenos (botones, chips y segmentados primarios) alcance siempre
+4,5:1, `ThemeService` calcula `--accent-fill`: el color del centro, oscurecido solo lo
+necesario (`#fa6400` → `#c85000`). Ese relleno se usa solo en modo claro; la marca sigue igual
+en el resto de la interfaz. Un control deshabilitado no es el acento desvaído: fondo `--sunken`
+y texto `--ink-3`. Los botones de solo icono (⋮, editar, cerrar) van en tinta neutra
+(`.icon-action`), no en el acento.
+
 Sombra: **solo** `--shadow-float`, y solo en elementos flotantes (diálogo, menú, toast,
 control de prototipo). Las tarjetas se separan con borde de 1 px, no con sombra.
 

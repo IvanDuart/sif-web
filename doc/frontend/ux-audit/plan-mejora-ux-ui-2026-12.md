@@ -327,7 +327,25 @@ Los problemas importantes no son estéticos: son de **robustez del arranque**, *
 | Estados `ONBOARDING`/`PAUSED`/`DISCHARGED` visibles y en solo lectura (con datos de prueba reales) | §6 | M | `$impeccable harden` |
 | Ayuda filtrada por rol; nombre público del menú; badge "Vigente" | P2-10, P2-11 | S | `$impeccable clarify` |
 
-### Fase 6 — Accesibilidad y theming · M
+### Fase 6 — Accesibilidad y theming · M · ✅ hecha (2026-12-05, rama `fase-0-arranque-robusto`)
+
+> **Implementado:**
+> - **Contraste del acento** (P1-6): se aplica la opción preferida, documentada en `design/guia-diseno.md` §3. `ThemeService.accentFill()` oscurece el relleno de los controles primarios hasta 4,5:1 con blanco (`--accent-fill`; con Carajillolabs, `#fa6400` → `#c85000`). En el resto de la interfaz la marca no cambia. Un control primario deshabilitado pasa a fondo neutro (`--sunken`) con texto `--ink-3`.
+> - **Tokens de Taiga** (P2-1): `--tui-text-action`, `accent-2`, `border-focus` y `status-info/positive/negative/warning` se mapean a la Guía. Los botones de solo icono (⋮, editar, activar, flechas…; 52 botones marcados con `.icon-action`) van en tinta neutra.
+> - **Etiquetas y objetivos** (P1-10):
+>   - 10 buscadores y campos que solo tenían placeholder reciben `aria-label`.
+>   - Las cabeceras ordenables pasan a 32 px sin cambiar el alto de la fila.
+>   - El selector de clínica pasa a 32 px, y su nombre accesible incluye el texto visible.
+>   - «Adjuntar foto» pasa a 32 px.
+>   - En táctil, los botones de solo icono xs/s miden 44 px.
+> - **Deriva tipográfica** (P3-6):
+>   - Ningún texto queda por debajo de 11,5 px: chat (hora, contador, separador de día, iniciales), Formularios, etiquetas del shell y móvil, armario de la mascota, y las insignias y chips pequeños de Taiga.
+>   - Los iconos de 10 px y los adornos de la mascota se dejan como están.
+>
+> **Verificado (Playwright, 1440 px, claro y oscuro):** en Panel, Pacientes, Agenda, Equipo y Menús los botones primarios dan 4,56:1 en claro y 5,86:1 en oscuro. «Agendar» deshabilitado se ve neutro (4,88:1). No queda texto azul ni texto por debajo de 11,5 px. Los ⋮ de las filas se ven en tinta neutra. 916/916 tests, lint limpio.
+>
+> **Pendiente:** P3-3 (tema de Keycloak y «¿Olvidaste tu contraseña?») no está en este repositorio: es el tema del servidor Keycloak y la opción de recuperar contraseña del realm. Queda también la deriva de tamaños dentro de la escala (115 tamaños distintos que no bajan del suelo); conviene una pasada de `typeset` aparte.
+
 | Tarea | Hallazgo | Tamaño | Comando |
 |---|---|---|---|
 | Decidir y aplicar la política de contraste del acento (tono de relleno auto-oscurecido) y estado deshabilitado neutro | P1-6 | M | `$impeccable colorize` |

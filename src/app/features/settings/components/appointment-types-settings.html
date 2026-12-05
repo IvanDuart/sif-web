@@ -63,6 +63,7 @@
                     size="s"
                     type="button"
                     [attr.aria-label]="t('common.actions') + ': ' + type.name"
+                    class="icon-action"
                   >
                     <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
                   </button>
@@ -139,7 +140,9 @@
               type="button"
               [attr.title]="t('common.edit')"
               [attr.aria-label]="t('common.edit')"
-              (click)="showFormDialog(type)">
+              (click)="showFormDialog(type)"
+              class="icon-action"
+            >
               <i class="fa-solid fa-pen" aria-hidden="true"></i>
             </button>
             <button
@@ -147,7 +150,7 @@
               appearance="flat"
               size="s"
               type="button"
-              class="text-err-text"
+              class="icon-action text-err-text"
               [attr.title]="t('common.delete')"
               [attr.aria-label]="t('common.delete')"
               (click)="confirmDelete(type)">

@@ -55,7 +55,7 @@
           (ngModelChange)="onFoodQuery($event)"
           (keydown)="onFoodQueryKeydown($event)"
           data-mascot-field="recipe.foodQuery"
-          [placeholder]="t('recipes.food_search_placeholder')"
+          [placeholder]="t('recipes.food_search_placeholder')" [attr.aria-label]="t('recipes.food_search_placeholder')"
         />
         <button
           type="button"

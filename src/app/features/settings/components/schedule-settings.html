@@ -68,6 +68,7 @@
                         size="s"
                         type="button"
                         [attr.aria-label]="t('common.actions') + ': ' + s.name"
+                        class="icon-action"
                       >
                         <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
                       </button>
@@ -122,7 +123,9 @@
                   type="button"
                   [attr.title]="t('common.edit')"
                   [attr.aria-label]="t('common.edit')"
-                  (click)="showScheduleForm(s)">
+                  (click)="showScheduleForm(s)"
+                  class="icon-action"
+                >
                   <i class="fa-solid fa-pen" aria-hidden="true"></i>
                 </button>
                 <button
@@ -130,7 +133,7 @@
                   appearance="flat"
                   size="s"
                   type="button"
-                  class="text-err-text"
+                  class="icon-action text-err-text"
                   [attr.title]="t('common.delete')"
                   [attr.aria-label]="t('common.delete')"
                   (click)="confirmDeleteSchedule(s)">
@@ -208,6 +211,7 @@
                         size="s"
                         type="button"
                         [attr.aria-label]="t('common.actions') + ': ' + a.schedule.name"
+                        class="icon-action"
                       >
                         <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
                       </button>
@@ -269,7 +273,9 @@
                   type="button"
                   [attr.title]="t('common.edit')"
                   [attr.aria-label]="t('common.edit')"
-                  (click)="showAssignmentForm(a)">
+                  (click)="showAssignmentForm(a)"
+                  class="icon-action"
+                >
                   <i class="fa-solid fa-pen" aria-hidden="true"></i>
                 </button>
                 <button
@@ -277,7 +283,7 @@
                   appearance="flat"
                   size="s"
                   type="button"
-                  class="text-err-text"
+                  class="icon-action text-err-text"
                   [attr.title]="t('common.delete')"
                   [attr.aria-label]="t('common.delete')"
                   (click)="confirmDeleteAssignment(a)">
@@ -364,6 +370,7 @@
                         size="s"
                         type="button"
                         [attr.aria-label]="t('common.actions') + ': ' + h.description"
+                        class="icon-action"
                       >
                         <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
                       </button>
@@ -411,7 +418,7 @@
                   appearance="flat"
                   size="s"
                   type="button"
-                  class="text-err-text"
+                  class="icon-action text-err-text"
                   [attr.title]="t('common.delete')"
                   [attr.aria-label]="t('common.delete')"
                   (click)="confirmDeleteHoliday(h)">

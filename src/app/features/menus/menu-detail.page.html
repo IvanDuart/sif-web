@@ -15,7 +15,9 @@
               tuiButton appearance="flat" size="s" type="button"
               data-mascot-point="menu-rename"
               (click)="renameMenu()"
-              [attr.title]="t('common.edit')" [attr.aria-label]="t('common.edit')">
+              [attr.title]="t('common.edit')" [attr.aria-label]="t('common.edit')"
+              class="icon-action"
+            >
               <i class="fa-solid fa-pen" aria-hidden="true"></i>
             </button>
           </div>
@@ -36,7 +38,9 @@
                 data-mascot-point="menu-toggle-active"
                 (click)="toggleActiveMenu()"
                 [attr.title]="menu()?.isActive ? t('menu_history.deactivate') : t('menu_history.activate')"
-                [attr.aria-label]="menu()?.isActive ? t('menu_history.deactivate') : t('menu_history.activate')">
+                [attr.aria-label]="menu()?.isActive ? t('menu_history.deactivate') : t('menu_history.activate')"
+                class="icon-action"
+              >
                 <i class="fa-solid" [class.fa-toggle-on]="menu()?.isActive" [class.fa-toggle-off]="!menu()?.isActive" aria-hidden="true"></i>
               </button>
             }

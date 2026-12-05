@@ -191,6 +191,71 @@
 :root:not(.dark),
 :root:not(.dark) [tuiTheme] {
   --tui-text-primary-on-accent-1: #ffffff;
+  /* …y para que el blanco alcance AA, el relleno es `--accent-fill`: la marca
+     oscurecida lo justo por ThemeService (igual a la marca si ya llega). */
+  --tui-background-accent-1: var(--accent-fill, var(--brand-primary));
+  --tui-background-accent-1-hover: color-mix(in srgb, var(--accent-fill, var(--brand-primary)) 88%, black);
+  --tui-background-accent-1-pressed: color-mix(in srgb, var(--accent-fill, var(--brand-primary)) 78%, black);
+}
+
+/* Taiga trae su propia paleta azul y violeta para acciones, foco y avisos
+   informativos; se mapea a la Guía: un único acento y los cuatro semánticos. */
+:root,
+[tuiTheme] {
+  --tui-text-action: var(--accent-text);
+  --tui-text-action-hover: color-mix(in srgb, var(--accent-text) 78%, var(--ink));
+  --tui-background-accent-1-pressed: color-mix(in srgb, var(--brand-primary) 78%, black);
+  --tui-background-accent-2: var(--brand-primary);
+  --tui-background-accent-2-hover: var(--primary-hover);
+  --tui-background-accent-2-pressed: color-mix(in srgb, var(--brand-primary) 78%, black);
+  --tui-border-focus: color-mix(in srgb, var(--accent-text) 60%, transparent);
+  --tui-status-info: var(--info);
+  --tui-status-info-pale: color-mix(in srgb, var(--info) 12%, transparent);
+  --tui-status-info-pale-hover: color-mix(in srgb, var(--info) 20%, transparent);
+  --tui-status-positive: var(--ok);
+  --tui-status-negative: var(--err);
+  --tui-status-warning: var(--warn);
+}
+
+/* Los iconos sueltos (⋮, editar, llave) son acciones secundarias: tinta
+   neutra, no el acento. El acento queda para la acción principal y enlaces. */
+[tuiIconButton][data-appearance='flat'],
+[tuiIconButton][data-appearance='action'],
+[tuiButton].icon-action[data-appearance='flat'] {
+  color: var(--ink-2);
+
+  &:hover:not(:disabled) {
+    color: var(--ink);
+  }
+}
+
+/* En táctil, los botones de solo icono pequeños (⋮, editar, cerrar) crecen
+   hasta 44 px de zona de toque. El icono no cambia de tamaño. */
+@media (pointer: coarse) {
+  [tuiIconButton][data-size='xs'],
+  [tuiIconButton][data-size='s'] {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+}
+
+/* Suelo tipográfico de la Guía (11,5 px): Taiga pinta las insignias y chips
+   pequeños a 11 px o menos ("Activo" en las tarjetas móviles). */
+[tuiBadge][data-size='s'],
+[tuiBadge][data-size='xs'],
+[tuiChip][data-size='xxs'],
+[tuiChip][data-size='xs'] {
+  font-size: 11.5px;
+}
+
+/* Deshabilitado neutro: el acento desvaído con texto blanco apenas se leía.
+   Solo `:disabled` real; un botón cargando (`aria-disabled`) conserva su
+   relleno. */
+[tuiAppearance][data-appearance='primary']:disabled:not([data-state]),
+[tuiAppearance][data-appearance='primary'][data-state='disabled'] {
+  --t-bg: var(--sunken);
+  color: var(--ink-3);
+  opacity: 1;
 }
 
 .dark {
@@ -525,6 +590,10 @@ table[tuiTable] {
   text-align: left;
   cursor: pointer;
   user-select: none;
+  /* Objetivo de 32 px (WCAG 2.5.8 pide ≥ 24) sin cambiar el alto de la fila:
+     el margen negativo devuelve lo que añade el mínimo. */
+  min-block-size: 32px;
+  margin-block: -7px;
 
   &:focus-visible {
     outline: 2px solid var(--tui-primary);

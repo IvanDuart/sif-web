@@ -45,7 +45,7 @@
   <!-- ═══════════ Filtros ═══════════ -->
   <div class="flex flex-wrap items-center gap-3">
     <tui-textfield class="w-full sm:w-80" iconStart="@tui.search">
-      <input tuiInput type="search" [formControl]="searchControl" [placeholder]="t('templates.search_placeholder')" />
+      <input tuiInput type="search" [formControl]="searchControl" [placeholder]="t('templates.search_placeholder')" [attr.aria-label]="t('templates.search_placeholder')" />
     </tui-textfield>
   </div>
 
@@ -129,6 +129,7 @@
                         type="button"
                         tuiButton appearance="flat" size="s"
                         [attr.aria-label]="t('templates.template_actions') + ': ' + template.name"
+                        class="icon-action"
                       >
                         <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
                       </button>
@@ -198,6 +199,7 @@
                   type="button" tuiButton appearance="flat" size="s"
                   (click)="$event.stopPropagation(); viewTemplate(template)"
                   [attr.title]="t('templates.view_detail')" [attr.aria-label]="t('templates.view_detail')"
+                  class="icon-action"
                 >
                   <i class="fa-solid fa-eye" aria-hidden="true"></i>
                 </button>
@@ -206,6 +208,7 @@
                   type="button" tuiButton appearance="flat" size="s"
                   (click)="$event.stopPropagation(); instantiateTemplate(template)"
                   [attr.title]="t('templates.assign')" [attr.aria-label]="t('templates.assign')"
+                  class="icon-action"
                 >
                   <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
                 </button>
@@ -214,13 +217,14 @@
                   type="button" tuiButton appearance="flat" size="s"
                   (click)="$event.stopPropagation(); duplicateTemplate(template)"
                   [attr.title]="t('templates.duplicate')" [attr.aria-label]="t('templates.duplicate')"
+                  class="icon-action"
                 >
                   <i class="fa-solid fa-clone" aria-hidden="true"></i>
                 </button>
                 <button
                   *appIfPermission="'MANAGE_TEMPLATE'"
                   type="button" tuiButton appearance="flat" size="s"
-                  class="text-err-text"
+                  class="icon-action text-err-text"
                   (click)="$event.stopPropagation(); deleteTemplate(template)"
                   [attr.title]="t('common.delete')" [attr.aria-label]="t('common.delete')"
                 >

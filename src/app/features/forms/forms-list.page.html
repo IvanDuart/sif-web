@@ -108,7 +108,9 @@
                       size="s"
                       (click)="edit(template)"
                       [attr.title]="t('forms.edit')"
-                      [attr.aria-label]="t('forms.edit') + ': ' + template.name">
+                      [attr.aria-label]="t('forms.edit') + ': ' + template.name"
+                      class="icon-action"
+                    >
                       <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
                     </button>
                     <button
@@ -118,7 +120,9 @@
                       size="s"
                       (click)="duplicate(template)"
                       [attr.title]="t('forms.duplicate')"
-                      [attr.aria-label]="t('forms.duplicate') + ': ' + template.name">
+                      [attr.aria-label]="t('forms.duplicate') + ': ' + template.name"
+                      class="icon-action"
+                    >
                       <i class="fa-solid fa-copy" aria-hidden="true"></i>
                     </button>
                   </div>
@@ -159,7 +163,9 @@
                 </span>
               </label>
               <div class="flex items-center gap-1">
-                <button type="button" tuiButton appearance="flat" size="s" (click)="duplicate(template)" [attr.aria-label]="t('forms.duplicate')">
+                <button type="button" tuiButton appearance="flat" size="s" (click)="duplicate(template)" [attr.aria-label]="t('forms.duplicate')"
+                class="icon-action"
+              >
                   <i class="fa-solid fa-copy" aria-hidden="true"></i>
                 </button>
                 <button type="button" tuiButton appearance="secondary" size="s" (click)="edit(template)">

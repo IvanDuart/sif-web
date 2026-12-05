@@ -131,7 +131,9 @@
             [attr.aria-label]="t('users.reset_password')"
             data-mascot-point="patient-reset-password"
             data-mascot-danger
-            (click)="resetPassword()">
+            (click)="resetPassword()"
+            class="icon-action"
+          >
             <i class="fa-solid fa-key" aria-hidden="true"></i>
           </button>
         </div>
@@ -543,6 +545,7 @@
                                   size="s"
                                   type="button"
                                   [attr.aria-label]="t('common.actions') + ': ' + formatInstantWithTime(m.measuredAt)"
+                                  class="icon-action"
                                 >
                                   <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
                                 </button>
@@ -1420,6 +1423,7 @@
                                 size="s"
                                 type="button"
                                 [attr.aria-label]="t('diets.menu_actions') + ': ' + menu.name"
+                                class="icon-action"
                               >
                                 <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
                               </button>
@@ -1507,6 +1511,7 @@
                             (click)="$event.stopPropagation(); toggleActiveMenu(menu)"
                             [attr.title]="(menu.isActive || menu.active) ? t('menu_history.deactivate') : t('menu_history.activate')"
                             [attr.aria-label]="(menu.isActive || menu.active) ? t('menu_history.deactivate') : t('menu_history.activate')"
+                            class="icon-action"
                           >
                             <i class="fa-solid" [class.fa-toggle-on]="menu.isActive || menu.active" [class.fa-toggle-off]="!(menu.isActive || menu.active)" aria-hidden="true"></i>
                           </button>
@@ -1514,7 +1519,7 @@
                         @if (canManageMenu() && !(menu.isActive || menu.active)) {
                           <button
                             tuiButton appearance="flat" size="s" type="button"
-                            class="text-err-text"
+                            class="icon-action text-err-text"
                             (click)="$event.stopPropagation(); deleteMenu(menu)"
                             [attr.title]="t('common.delete')" [attr.aria-label]="t('common.delete')"
                           >

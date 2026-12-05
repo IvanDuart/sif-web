@@ -67,7 +67,7 @@
                 <input
                   tuiInput
                   type="number"
-                  [placeholder]="t('water_intake.custom_placeholder')"
+                  [placeholder]="t('water_intake.custom_placeholder')" [attr.aria-label]="t('water_intake.custom_placeholder')"
                   [(ngModel)]="customAmount"
                   min="0"
                 />
@@ -107,7 +107,7 @@
                     appearance="flat"
                     size="xs"
                     type="button"
-                    class="text-err-text"
+                    class="icon-action text-err-text"
                     (click)="deleteRecord(item)"
                     [title]="t('common.delete')"
                     [attr.aria-label]="t('common.delete')">

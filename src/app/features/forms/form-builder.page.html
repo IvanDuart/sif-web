@@ -130,7 +130,7 @@
                 <div class="min-w-0">
                   <p class="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-widest text-surface-400">
                     <span class="tabular-nums">{{ t('forms.question_number', { number: index + 1 }) }}</span>
-                    <code class="rounded-sm bg-surface-100 px-1.5 py-0.5 text-[11px] normal-case tracking-normal text-surface-500 dark:bg-surface-800 dark:text-surface-400">
+                    <code class="rounded-sm bg-surface-100 px-1.5 py-0.5 text-[11.5px] normal-case tracking-normal text-surface-500 dark:bg-surface-800 dark:text-surface-400">
                       {{ question.id }}
                     </code>
                   </p>
@@ -140,24 +140,30 @@
                     type="button" tuiButton appearance="flat" size="s"
                     [disabled]="index === 0"
                     (click)="moveQuestion(index, -1)"
-                    [attr.title]="t('forms.move_up')" [attr.aria-label]="t('forms.move_up')">
+                    [attr.title]="t('forms.move_up')" [attr.aria-label]="t('forms.move_up')"
+                    class="icon-action"
+                  >
                     <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
                   </button>
                   <button
                     type="button" tuiButton appearance="flat" size="s"
                     [disabled]="index === questions().length - 1"
                     (click)="moveQuestion(index, 1)"
-                    [attr.title]="t('forms.move_down')" [attr.aria-label]="t('forms.move_down')">
+                    [attr.title]="t('forms.move_down')" [attr.aria-label]="t('forms.move_down')"
+                    class="icon-action"
+                  >
                     <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
                   </button>
                   <button
                     type="button" tuiButton appearance="flat" size="s"
                     (click)="duplicateQuestion(index)"
-                    [attr.title]="t('forms.duplicate_question')" [attr.aria-label]="t('forms.duplicate_question')">
+                    [attr.title]="t('forms.duplicate_question')" [attr.aria-label]="t('forms.duplicate_question')"
+                    class="icon-action"
+                  >
                     <i class="fa-solid fa-copy" aria-hidden="true"></i>
                   </button>
                   <button
-                    type="button" tuiButton appearance="flat" size="s" class="text-err-text"
+                    type="button" tuiButton appearance="flat" size="s" class="icon-action text-err-text"
                     (click)="removeQuestion(index)"
                     [attr.title]="t('forms.remove_question')" [attr.aria-label]="t('forms.remove_question')">
                     <i class="fa-solid fa-trash" aria-hidden="true"></i>
@@ -258,7 +264,7 @@
                           [placeholder]="t('forms.option_placeholder', { number: $index + 1 })" />
                       </tui-textfield>
                       <button
-                        type="button" tuiButton appearance="flat" size="s" class="text-err-text"
+                        type="button" tuiButton appearance="flat" size="s" class="icon-action text-err-text"
                         [disabled]="(question.options ?? []).length <= 2"
                         (click)="removeOption(index, $index)"
                         [attr.title]="t('forms.remove_option')" [attr.aria-label]="t('forms.remove_option')">

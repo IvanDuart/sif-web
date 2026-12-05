@@ -29,6 +29,11 @@ export class ThemeService {
     const root = document.documentElement.style;
     root.setProperty('--brand-primary', hex);
     root.setProperty('--p-primary-contrast-color', this.contrastColor(hex));
+    // Relleno de los controles con texto blanco (botones, chips y segmentados
+    // primarios, en claro). Con un color de centro claro, como el naranja
+    // #fa6400, el blanco quedaba en ~3:1. Se oscurece solo el relleno hasta
+    // 4.5:1; la marca sigue intacta en el resto de la interfaz.
+    root.setProperty('--accent-fill', this.accentFill(hex));
     // El acento como TEXTO se recalcula por tema: un mix fijo no garantiza
     // 4.5:1 sobre el tint suave cuando el color del centro es claro (amarillo,
     // lima…). Se oscurece/aclara la marca hasta alcanzar AA.
@@ -40,6 +45,16 @@ export class ThemeService {
       '--accent-text-dark',
       this.ensureContrast(hex, this.mix('#232120', hex, 0.22), '#ffffff'),
     );
+  }
+
+  /** La marca, o la marca oscurecida lo justo para que el blanco dé 4.5:1. */
+  accentFill(hex: string): string {
+    if (this.contrastRatio(hex, '#ffffff') >= 4.5) return hex;
+    for (let t = 0.05; t <= 0.95; t += 0.05) {
+      const candidate = this.mix(hex, '#000000', t);
+      if (this.contrastRatio(candidate, '#ffffff') >= 4.5) return candidate;
+    }
+    return '#000000';
   }
 
   /** WCAG-style: pick white or near-black (surface-950) for text on the primary. */
