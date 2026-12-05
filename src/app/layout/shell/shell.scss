@@ -576,7 +576,8 @@
      Centrarlo (como se hacía con 1360px) dejaba el contenido "encapsulado".
      En móvil se anula más abajo. */
   max-width: 1500px;
-  padding: 28px 40px 64px;
+  /* Abajo, lo que ocupe la mascota si está (ver `html.mascot-on`). */
+  padding: 28px 40px max(64px, var(--mascot-clearance, 0px));
 }
 
 /* ── Cabecera móvil ───────────────────────────────────────────────── */
@@ -947,7 +948,7 @@
   .content-viewport {
     max-width: none;
     margin-inline: 0;
-    padding: 20px 16px calc(var(--bottom-nav-h) + 24px + env(safe-area-inset-bottom, 0px));
+    padding: 20px 16px calc(var(--bottom-nav-h) + max(24px, var(--mascot-clearance, 0px)) + env(safe-area-inset-bottom, 0px));
   }
 }
 

@@ -16,7 +16,7 @@ import { TuiButton } from '@taiga-ui/core';
 
 import { MascotLifeService } from '../mascot/mascot-life.service';
 import { MascotFillService } from '../mascot/fill/mascot-fill.service';
-import { ORB, gazeToward, lookSide, orbBeside, travelFrom, type Box, type Spot } from '../mascot/placement';
+import { ORB, gazeToward, lookSide, orbBeside, restingLift, travelFrom, type Box, type Spot } from '../mascot/placement';
 import { MascotLookService } from '../mascot/mascot-look.service';
 import { MascotMoodService } from '../mascot/mascot-mood.service';
 import { HERO_REST, HeroSecret, heroEnabled, heroSteps, heroTransform, type HeroPose } from '../mascot/mascot-hero';
@@ -66,6 +66,38 @@ export function beside(target: HTMLElement): { x: number; y: number } {
   return measureBeside(target).travel;
 }
 
+/** Diálogos abiertos de la página: los suyos (armario, barra) no cuentan. */
+const DIALOG = '[role="dialog"], tui-dialog';
+/** Lo que se puede pulsar o rellenar dentro de un diálogo. */
+const CONTROL = 'button, a[href], input, select, textarea, [role="combobox"], [tabindex]:not([tabindex="-1"])';
+
+/**
+ * Dónde se queda en reposo mientras hay un diálogo abierto.
+ *
+ * Su esquina es justo donde los diálogos ponen el botón principal (en móvil,
+ * «Invitar usuario» quedaba debajo de ella). Si pisa un control, sube; si no
+ * hay hueco, se aparta hasta que el diálogo se cierre. La caja se mide con
+ * `offset*`, que no cuenta el `transform`: así no importa si ya está subida
+ * ni si está a mitad de la transición.
+ */
+export function measureRest(fab: HTMLElement): { lift: number; tucked: boolean } {
+  const dialogs = Array.from(document.querySelectorAll<HTMLElement>(DIALOG)).filter(
+    (dialog) => !dialog.closest('app-mascot-launcher'),
+  );
+  if (dialogs.length === 0) return { lift: 0, tucked: false };
+
+  const orb: Box = { left: fab.offsetLeft, top: fab.offsetTop, width: fab.offsetWidth, height: fab.offsetHeight };
+  const obstacles = dialogs
+    .flatMap((dialog) => Array.from(dialog.querySelectorAll<HTMLElement>(CONTROL)))
+    // Un campo de Taiga se ve más grande que su `<input>`: cuenta la caja entera.
+    .map((control) => (control.closest('tui-textfield') ?? control).getBoundingClientRect())
+    .filter((box) => box.width > 0 && box.height > 0)
+    .map((box) => ({ left: box.left, top: box.top, width: box.width, height: box.height }));
+
+  const lift = restingLift(orb, obstacles);
+  return lift === null ? { lift: 0, tucked: true } : { lift, tucked: false };
+}
+
 /**
  * Punto de montaje global de la mascota, dentro del `Shell`. Sólo se pinta si
  * el tenant tiene el asistente habilitado (`/assistant/config.enabled`).
@@ -88,7 +120,7 @@ export function beside(target: HTMLElement): { x: number; y: number } {
         <app-mascot-wardrobe (closed)="state.closeWardrobe()" />
       }
 
-      @if (!state.open() && !fill.target() && state.note(); as note) {
+      @if (!state.open() && !fill.target() && !tucked() && state.note(); as note) {
         <div
           class="mascot-note"
           [attr.data-tone]="note.tone ?? 'neutral'"
@@ -156,6 +188,7 @@ export function beside(target: HTMLElement): { x: number; y: number } {
         [class.mascot-fab--settling]="settling()"
         [class.mascot-fab--catching]="catching()"
         [class.mascot-fab--file-near]="fileNear()"
+        [class.mascot-fab--tucked]="tucked()"
         #fab
         (mouseenter)="hover.set(true)"
         (mouseleave)="hover.set(false)"
@@ -294,6 +327,16 @@ export function beside(target: HTMLElement): { x: number; y: number } {
         outline: 2px solid var(--primary);
         outline-offset: 3px;
       }
+    }
+
+    /* Un diálogo no le deja hueco: se aparta hasta que se cierre. */
+    .mascot-fab.mascot-fab--tucked {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition:
+        opacity var(--motion-duration-fast, 150ms) var(--motion-ease-out, ease-out),
+        visibility 0s linear var(--motion-duration-fast, 150ms);
     }
 
     /* Un clic no deja el anillo del teclado pegado a la mascota. */
@@ -648,8 +691,18 @@ export class MascotLauncher implements OnInit {
   protected readonly fabTransform = computed(() => {
     const flight = this.hero();
     if (flight !== HERO_REST) return heroTransform(flight);
-    return poseTransform(this.follow.pose(), this.travel());
+    const lift = this.restLift();
+    return poseTransform(this.follow.pose(), this.travel() ?? (lift ? { x: 0, y: lift } : null));
   });
+
+  /** En reposo y sin nada abierto: sólo entonces esquiva los diálogos. */
+  private readonly resting = computed(
+    () => this.travel() === null && !this.state.open() && !this.state.barOpen() && !this.flying(),
+  );
+  /** Cuánto sube desde su esquina para no tapar un diálogo (px, ≤ 0). */
+  protected readonly restLift = signal(0);
+  /** Apartada: el diálogo no le deja hueco. */
+  protected readonly tucked = signal(false);
 
   /** Cómo llega a la pose: lo dice la propia coreografía, y el vuelo manda sobre ella. */
   protected readonly fabEase = computed(() =>
@@ -725,6 +778,47 @@ export class MascotLauncher implements OnInit {
 
     // El botón no existe hasta que se pinta, y puede volver a crearse.
     afterRenderEffect((onCleanup) => this.watchHero(onCleanup));
+
+    // Mientras está en pantalla, el final del contenido le deja sitio
+    // (`--mascot-clearance` en `styles.less`).
+    effect((onCleanup) => {
+      const root = document.documentElement;
+      root.classList.toggle('mascot-on', this.state.visible());
+      onCleanup(() => root.classList.remove('mascot-on'));
+    });
+
+    // En reposo no tapa los controles de un diálogo: sube o se aparta. Los
+    // diálogos se montan y desmontan fuera de su vista, así que se vigila el
+    // documento; la medida se agrupa en un frame.
+    effect((onCleanup) => {
+      const fab = this.fab()?.nativeElement;
+      if (!fab || !this.resting()) {
+        this.restLift.set(0);
+        this.tucked.set(false);
+        return;
+      }
+      let frame = 0;
+      const measure = () => {
+        frame = 0;
+        const rest = measureRest(fab);
+        this.restLift.set(rest.lift);
+        this.tucked.set(rest.tucked);
+      };
+      const schedule = () => {
+        if (frame === 0) frame = requestAnimationFrame(measure);
+      };
+      const observer = new MutationObserver(schedule);
+      observer.observe(document.body, { childList: true, subtree: true });
+      window.addEventListener('resize', schedule);
+      document.addEventListener('scroll', schedule, true);
+      schedule();
+      onCleanup(() => {
+        observer.disconnect();
+        window.removeEventListener('resize', schedule);
+        document.removeEventListener('scroll', schedule, true);
+        cancelAnimationFrame(frame);
+      });
+    });
 
     // El campo se mueve mientras llega (el scroll suave, la entrada del
     // diálogo), así que se le sigue cada frame en vez de medirlo una vez.

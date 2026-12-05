@@ -5,7 +5,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { SkeletonComponent } from 'boneyard-js/angular';
 import { TuiTable } from '@taiga-ui/addon-table';
 import { TuiButton, TuiCheckbox, TuiDataList, TuiDropdown, TuiInput } from '@taiga-ui/core';
-import { TuiBadge, TuiSegmented } from '@taiga-ui/kit';
+import { TuiBadge, TuiSegmented, TuiSkeleton } from '@taiga-ui/kit';
 import { debounceTime, distinctUntilChanged, forkJoin } from 'rxjs';
 
 import { UserTenantRoleService, UserSearchParams } from '../../core/api/services/user-tenant-role.api';
@@ -83,7 +83,7 @@ function relativeStamp(iso: string | null | undefined): RelativeStamp | null {
 @Component({
   selector: 'app-patients-list',
   standalone: true,
-  imports: [
+  imports: [TuiSkeleton, 
     RouterModule,
     FormsModule,
     ReactiveFormsModule,

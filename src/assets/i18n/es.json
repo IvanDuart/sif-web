@@ -962,6 +962,7 @@
     "logo_pdf_hint": "Logo específico para la cabecera de PDFs. Si no se sube, se usará el logo web como alternativa.",
     "drop_here": "Suelta el archivo aquí",
     "branding_subtitle": "Personaliza la apariencia visual de tu centro",
+    "branding_load_error": "No se pudo cargar la personalización del centro. Reintenta antes de cambiar nada: así no se guardan valores por defecto encima de los tuyos.",
     "general_settings": "Ajustes Generales",
     "iso_code_hint": "Código ISO, ej. \"es\", \"en\"",
     "ai_section": "Inteligencia Artificial",
@@ -1410,6 +1411,7 @@
     "flag_cancelled": "Cancelada",
     "flag_proposed": "Propuesta",
     "all_caught_up": "¡Todo al día!",
+    "open_agenda": "Ver agenda",
     "attended": "Asistió",
     "missed": "Faltó",
     "quick_links": "Accesos rápidos",
@@ -3063,5 +3065,15 @@
     "section_pending": "Pendientes",
     "section_completed": "Completados",
     "section_cancelled": "Cancelados"
+  },
+  "boot": {
+    "error_title": "No hemos podido cargar tu cuenta",
+    "error_desc": "El servidor no ha respondido. Suele ser un fallo momentáneo: vuelve a intentarlo en unos segundos.",
+    "error_hint": "Si sigue sin cargar, avisa al administrador de tu centro.",
+    "no_tenant_title": "Tu cuenta no tiene acceso a ningún centro",
+    "no_tenant_desc": "Pide a tu centro que te invite de nuevo o entra con otra cuenta.",
+    "retry": "Reintentar",
+    "retrying": "Reintentando…",
+    "logout": "Cerrar sesión"
   }
 }

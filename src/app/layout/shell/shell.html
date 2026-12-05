@@ -68,6 +68,8 @@
           class="icon-btn"
           (click)="toggleTheme()"
           [tuiHint]="themeService.colorScheme() === 'dark' ? ('shell.theme_light' | transloco) : ('shell.theme_dark' | transloco)"
+          tuiHintDirection="top-start"
+          [tuiHintCentered]="false"
           [attr.aria-label]="'shell.change_theme' | transloco"
         >
           <span class="theme-icon-swap">

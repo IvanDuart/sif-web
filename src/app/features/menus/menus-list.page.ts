@@ -5,7 +5,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { SkeletonComponent } from 'boneyard-js/angular';
 import { TuiButton, TuiDataList, TuiDropdown, TuiInput } from '@taiga-ui/core';
-import { TuiBadge, TuiSegmented } from '@taiga-ui/kit';
+import { TuiBadge, TuiSegmented, TuiSkeleton } from '@taiga-ui/kit';
 import { TuiTable } from '@taiga-ui/addon-table';
 import { debounceTime, distinctUntilChanged, forkJoin } from 'rxjs';
 
@@ -39,7 +39,7 @@ export type MenuStatusFilter = 'all' | 'active' | 'inactive';
 @Component({
   selector: 'app-menus-list',
   standalone: true,
-  imports: [RouterModule, DatePipe, ReactiveFormsModule, IfPermissionDirective, TranslocoDirective, EmptyState, PaginationFooter, SkeletonComponent, TuiButton, TuiBadge, TuiTable, TuiInput, TuiSegmented, TuiDropdown, TuiDataList],
+  imports: [TuiSkeleton, RouterModule, DatePipe, ReactiveFormsModule, IfPermissionDirective, TranslocoDirective, EmptyState, PaginationFooter, SkeletonComponent, TuiButton, TuiBadge, TuiTable, TuiInput, TuiSegmented, TuiDropdown, TuiDataList],
   templateUrl: './menus-list.page.html'
 })
 export default class MenusListPage implements OnInit {

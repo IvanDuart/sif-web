@@ -853,6 +853,31 @@ body.mobile-menu-open {
 
 
 
+/* Tooltips neutros. Por defecto Taiga los pinta con `--tui-background-accent-1`,
+   que aquí es el color del centro: un bloque naranja sólido que competía con
+   las acciones reales. El acento es para lo accionable; el tooltip sólo
+   informa. `--ink`/`--surface` se invierten en oscuro. Los que piden otra
+   apariencia (`error`…) la conservan. */
+tui-hint:not([data-appearance]),
+tui-hint[data-appearance=''] {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+/* Lo que ocupa la mascota en reposo, para que el final del contenido nunca
+   quede debajo: su altura (62px) más su separación del borde y un respiro.
+   Sólo existe mientras la mascota está en pantalla (clase que pone ella). */
+html.mascot-on {
+  --mascot-clearance: 104px;
+  scroll-padding-bottom: var(--mascot-clearance);
+}
+
+@media (max-width: 640px) {
+  html.mascot-on {
+    --mascot-clearance: 92px;
+  }
+}
+
 /* — Lo que escribe la mascota (`features/assistant/mascot/fill`) —
    Se marca mientras es suyo y se desmarca en cuanto la persona lo toca, para
    que se vea de un vistazo qué ha puesto ella y qué queda por revisar. */

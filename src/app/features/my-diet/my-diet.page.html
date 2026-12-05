@@ -1,18 +1,52 @@
-<div class="space-y-6 pb-24 lg:pb-4" *transloco="let t">
+<div class="space-y-6" *transloco="let t">
   <!-- ═══════════ Cabecera ═══════════ -->
-  <header class="min-w-0">
-    <h1
-      class="font-display text-[26px] font-bold leading-tight tracking-tight text-surface-900 text-balance dark:text-surface-0 lg:text-[32px]"
-    >
-      {{ t('my_diet.title') }}
-    </h1>
-    @if (menu(); as activeMenu) {
-      <p class="mt-1.5 flex items-center gap-2 text-[13px] text-surface-400">
-        <span>{{ activeMenu.name }}</span>
-        @if (live()) {
-          <app-live-indicator [label]="t('my_diet.live')" />
-        }
-      </p>
+  <header class="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+    <div class="min-w-0">
+      <h1
+        class="font-display text-[26px] font-bold leading-tight tracking-tight text-surface-900 text-balance dark:text-surface-0 lg:text-[32px]"
+      >
+        {{ t('my_diet.title') }}
+      </h1>
+      @if (menu(); as activeMenu) {
+        <p class="mt-1.5 flex items-center gap-2 text-[13px] text-surface-400">
+          <span>{{ activeMenu.name }}</span>
+          @if (live()) {
+            <app-live-indicator [label]="t('my_diet.live')" />
+          }
+        </p>
+      }
+    </div>
+
+    <!-- Generar la lista de la compra con IA (solo si la clínica la tiene
+         activa). Va en la cabecera, en línea: flotando tapaba «Guardar
+         registro» de la última comida y la mascota. -->
+    @if (isAiEnabled()) {
+      <button
+        type="button"
+        tuiButton
+        appearance="secondary"
+        size="m"
+        class="shrink-0"
+        [loading]="generatingList()"
+        [tuiDropdown]="supermarketDropdown"
+        tuiDropdownAlign="end"
+        tuiDropdownLimitWidth="min"
+        [tuiDropdownOpen]="supermarketMenuOpen()"
+        (tuiDropdownOpenChange)="supermarketMenuOpen.set($event)"
+      >
+        <i class="fa-solid fa-wand-magic-sparkles mr-2" aria-hidden="true"></i>
+        {{ t('my_diet.generate_list') }}
+      </button>
+
+      <ng-template #supermarketDropdown>
+        <tui-data-list>
+          @for (sup of supermarkets; track sup.value) {
+            <button tuiOption type="button" (click)="generateShoppingList(sup.value)">
+              {{ sup.label }}
+            </button>
+          }
+        </tui-data-list>
+      </ng-template>
     }
   </header>
 
@@ -209,37 +243,4 @@
       </div>
     }
   </boneyard-skeleton>
-
-  <!-- Generar la lista de la compra con IA (solo si la clínica la tiene activa). -->
-  @if (isAiEnabled()) {
-    <button
-      type="button"
-      class="shopping-fab"
-      [tuiDropdown]="supermarketDropdown"
-      tuiDropdownAlign="end"
-      tuiDropdownLimitWidth="min"
-      [tuiDropdownOpen]="supermarketMenuOpen()"
-      (tuiDropdownOpenChange)="supermarketMenuOpen.set($event)"
-      [disabled]="generatingList()"
-      [attr.aria-label]="t('my_diet.generate_list')"
-    >
-      @if (generatingList()) {
-        <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
-      } @else {
-        <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
-      }
-      <span>{{ t('my_diet.generate_list') }}</span>
-    </button>
-
-    <ng-template #supermarketDropdown>
-      <tui-data-list>
-        @for (sup of supermarkets; track sup.value) {
-          <button tuiOption type="button" (click)="generateShoppingList(sup.value)">
-            {{ sup.label }}
-          </button>
-        }
-      </tui-data-list>
-    </ng-template>
-  }
-
 </div>

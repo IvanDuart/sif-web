@@ -962,6 +962,7 @@
     "logo_pdf_hint": "Specific logo for PDF headers. Falls back to the web logo if not set.",
     "drop_here": "Drop the file here",
     "branding_subtitle": "Customize the visual appearance of your center",
+    "branding_load_error": "We couldn't load your center's customization. Retry before changing anything, so default values don't overwrite yours.",
     "general_settings": "General Settings",
     "iso_code_hint": "ISO code, e.g. \"es\", \"en\"",
     "ai_section": "Artificial Intelligence",
@@ -1350,6 +1351,7 @@
     "flag_cancelled": "Cancelled",
     "flag_proposed": "Proposed",
     "all_caught_up": "All caught up!",
+    "open_agenda": "Open calendar",
     "attended": "Attended",
     "missed": "Missed",
     "quick_links": "Quick links",
@@ -2960,5 +2962,15 @@
     "section_pending": "Pending",
     "section_completed": "Completed",
     "section_cancelled": "Cancelled"
+  },
+  "boot": {
+    "error_title": "We couldn't load your account",
+    "error_desc": "The server didn't respond. This is usually temporary: try again in a few seconds.",
+    "error_hint": "If it still won't load, contact your clinic's administrator.",
+    "no_tenant_title": "Your account doesn't have access to any clinic",
+    "no_tenant_desc": "Ask your clinic to invite you again, or sign in with another account.",
+    "retry": "Try again",
+    "retrying": "Trying again…",
+    "logout": "Sign out"
   }
 }

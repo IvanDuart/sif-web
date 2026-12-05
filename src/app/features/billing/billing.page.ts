@@ -22,6 +22,7 @@ import { problemDetailCode } from '../../core/http/error.interceptor';
 import { billingErrorMessage } from '../../core/billing/billing-error';
 import { EmptyState } from '../../shared/ui/empty-state';
 import { PaginationFooter } from '../../shared/ui/pagination-footer';
+import { ListSkeleton } from '../../shared/ui/list-skeleton';
 
 const INVOICES_PAGE_SIZE = 10;
 
@@ -39,7 +40,7 @@ type BadgeAppearance = 'positive' | 'negative' | 'warning' | 'info' | 'neutral';
 @Component({
   selector: 'app-billing-page',
   standalone: true,
-  imports: [
+  imports: [ListSkeleton, 
     DatePipe,
     TranslocoDirective,
     TuiTable,

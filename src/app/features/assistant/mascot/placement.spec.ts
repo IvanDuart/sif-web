@@ -1,4 +1,14 @@
-import { ORB, gazeToward, lookSide, orbBeside, overlapsBar, restingSpot, travelFrom, type Box } from './placement';
+import {
+  ORB,
+  gazeToward,
+  lookSide,
+  orbBeside,
+  overlapsBar,
+  restingLift,
+  restingSpot,
+  travelFrom,
+  type Box,
+} from './placement';
 
 describe('colocación de la mascota', () => {
   const viewport = { width: 1200, height: 800 };
@@ -93,5 +103,34 @@ describe('colocación de la mascota', () => {
 
   it('sin campo no mira a ningún lado', () => {
     expect(gazeToward({ left: 0, top: 0 }, null)).toEqual({ dx: 0, dy: 0 });
+  });
+  describe('en reposo, junto a un diálogo', () => {
+    // Esquina de reposo en móvil: abajo a la derecha.
+    const orb: Box = { left: 300, top: 700, width: ORB, height: ORB };
+
+    it('sin nada debajo no se mueve', () => {
+      expect(restingLift(orb, [])).toBe(0);
+      expect(restingLift(orb, [{ left: 0, top: 0, width: 100, height: 40 }])).toBe(0);
+    });
+
+    it('si pisa un botón, sube por encima con margen', () => {
+      const boton: Box = { left: 200, top: 720, width: 180, height: 44 };
+      const lift = restingLift(orb, [boton])!;
+      expect(lift).toBeLessThan(0);
+      expect(orb.top + lift + ORB).toBeLessThanOrEqual(boton.top - 14);
+    });
+
+    it('si al subir cae sobre otro control, sigue subiendo', () => {
+      const boton: Box = { left: 200, top: 720, width: 180, height: 44 };
+      const campo: Box = { left: 0, top: 600, width: 400, height: 56 };
+      const top = orb.top + restingLift(orb, [boton, campo])!;
+      expect(top + ORB).toBeLessThanOrEqual(campo.top);
+    });
+
+    it('si no queda hueco dentro de la ventana, lo dice en vez de salirse', () => {
+      // Un formulario a pantalla completa: campos a todo lo ancho hasta arriba.
+      const campos: Box[] = Array.from({ length: 10 }, (_, i) => ({ left: 28, top: 20 + i * 72, width: 334, height: 56 }));
+      expect(restingLift(orb, campos)).toBeNull();
+    });
   });
 });

@@ -11,6 +11,8 @@ import { ThemeService } from '../../../core/branding/theme.service';
 import { NotificationService } from '../../../core/ui';
 import { BrandingStore } from '../../../core/branding/branding.store';
 import { IfPermissionDirective } from '../../../core/permissions/if-permission.directive';
+import { DEFAULT_LANG, normalizeLang } from '../../../core/i18n/lang';
+import { ListSkeleton } from '../../../shared/ui/list-skeleton';
 
 const LANGUAGE_OPTIONS = [
   { label: 'Español', value: 'es' },
@@ -51,6 +53,7 @@ const DEFAULT_PREFERENCES: TenantPreferences = {
   selector: 'app-branding-settings',
   standalone: true,
   imports: [
+    ListSkeleton,
     FormsModule, TranslocoDirective, IfPermissionDirective,
     TuiButton, TuiInput, TuiTextfield, TuiDropdown, TuiFilterByInputPipe,
     TuiSwitch, TuiComboBox, TuiDataListWrapper, TuiChevron, TuiBadge, TuiInputColor, ...TuiFiles,
@@ -77,6 +80,9 @@ export class BrandingSettings implements OnInit, OnDestroy {
 
   preferences = signal<TenantPreferences>({ ...DEFAULT_PREFERENCES });
   private loadedPreferences = signal<TenantPreferences | null>(null);
+  /** Ya se tiene la marca del centro: sólo entonces se puede editar y guardar. */
+  protected readonly loaded = computed(() => this.loadedPreferences() !== null);
+  protected readonly loadError = signal(false);
   /** Clave nueva que el usuario escribe para guardar/rotar (nunca se lee de la API). */
   readonly geminiApiKeyInput = signal('');
   readonly hasApiKey = computed(() => this.brandingStore.branding()?.hasApiKey === true);
@@ -221,6 +227,7 @@ export class BrandingSettings implements OnInit, OnDestroy {
     const tenantId = this.tenantCtx.currentTenantId();
     if (!tenantId) return;
     this.loading.set(true);
+    this.loadError.set(false);
     this.tenantService.getProfile(tenantId).subscribe({
       next: (tenant) => {
         // El spread rellena las claves que el tenant todavía no tenga guardadas.
@@ -242,13 +249,19 @@ export class BrandingSettings implements OnInit, OnDestroy {
         }
         this.preferences.set(prefs);
         this.loadedPreferences.set({ ...prefs });
-        const found = LANGUAGE_OPTIONS.find(l => l.value === prefs.default_language);
-        this.languageDisplay.set(found?.label ?? prefs.default_language);
+        // Un valor guardado fuera de la lista (`esES`, `es-ES`…) se muestra como
+        // su idioma: al guardar se corrige en el backend.
+        const lang = normalizeLang(prefs.default_language) ?? DEFAULT_LANG;
+        const found = LANGUAGE_OPTIONS.find(l => l.value === lang);
+        this.languageDisplay.set(found?.label ?? '');
         const nutrientMode = this.nutrientDisplayModeOptions.find(o => o.value === prefs.nutrient_display_mode);
         this.nutrientDisplayModeDisplay.set(nutrientMode?.label ?? this.nutrientDisplayModeOptions[0].label);
         this.loading.set(false);
       },
-      error: () => this.loading.set(false)
+      error: () => {
+        this.loading.set(false);
+        this.loadError.set(true);
+      }
     });
     this.tenantBrandingService.getLogo(tenantId).subscribe({
       next: (blob) => {
@@ -270,11 +283,13 @@ export class BrandingSettings implements OnInit, OnDestroy {
 
   save() {
     const tenantId = this.tenantCtx.currentTenantId();
-    if (!tenantId) return;
+    // Sin la marca cargada, lo que hay en el formulario son valores por defecto.
+    if (!tenantId || !this.loaded()) return;
 
     const prefs = { ...this.preferences() };
     const found = LANGUAGE_OPTIONS.find(l => l.label === this.languageDisplay());
-    prefs.default_language = found?.value ?? this.languageDisplay();
+    // Nunca se envía un idioma fuera de la lista: dejaba la web sin traducciones.
+    prefs.default_language = found?.value ?? normalizeLang(this.languageDisplay()) ?? DEFAULT_LANG;
     this.preferences.set(prefs);
 
     const loaded = this.loadedPreferences();

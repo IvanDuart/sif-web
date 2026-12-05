@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, booleanAttribute, input, output } from '@angular/core';
 import { TuiButton } from '@taiga-ui/core';
 
 @Component({
@@ -13,5 +13,11 @@ export class EmptyState {
   description = input.required<string>();
   actionLabel = input<string>();
   actionIcon = input('fa-solid fa-plus');
+  /**
+   * Versión en línea, para un hueco dentro de una página con más cosas (p. ej.
+   * «Tu día» del panel): una franja baja en vez de un bloque de media pantalla.
+   * Su título no es un `<h2>`, porque ya va bajo el título de la sección.
+   */
+  compact = input(false, { transform: booleanAttribute });
   action = output<void>();
 }

@@ -1,6 +1,22 @@
 <div *transloco="let t" class="space-y-6">
   <p class="text-[13.5px] text-surface-500 dark:text-surface-400">{{ t('settings.branding_subtitle') }}</p>
 
+  <!-- Hasta tener la marca guardada no se enseña el formulario: con los
+       valores por defecto a la vista (verde #059669) se podía guardar encima
+       de la marca real. -->
+  @if (loadError()) {
+    <div class="data-card flex flex-col items-start gap-3" role="alert">
+      <p class="text-sm text-surface-600 dark:text-surface-300">{{ t('settings.branding_load_error') }}</p>
+      <button type="button" tuiButton appearance="secondary" size="m" (click)="loadBranding()">
+        <i class="fa-solid fa-rotate-right mr-1" aria-hidden="true"></i>
+        {{ t('common.retry') }}
+      </button>
+    </div>
+  } @else if (!loaded()) {
+    <div role="status" [attr.aria-label]="t('common.loading')">
+      <app-list-skeleton variant="form" [count]="3" />
+    </div>
+  } @else {
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
     <div class="lg:col-span-2 space-y-6">
@@ -368,4 +384,5 @@
 
   </div>
 
+  }
 </div>

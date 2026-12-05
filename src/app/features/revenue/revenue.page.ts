@@ -17,6 +17,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { TenantContextService } from '../../core/tenant/tenant-context.service';
 import { ThemeService } from '../../core/branding/theme.service';
 import { buildBarChartConfig, buildChartConfig, themePrimary } from '../../shared/utils/chart-config';
+import { ListSkeleton } from '../../shared/ui/list-skeleton';
 import type { AppUserDto } from '../../core/api/models/user.model';
 import type {
   AppointmentMetricsDto,
@@ -35,7 +36,7 @@ const TARGET_COLOR = '#B5892C';
 @Component({
   selector: 'app-revenue-page',
   standalone: true,
-  imports: [
+  imports: [ListSkeleton, 
     FormsModule,
     TranslocoDirective,
     TuiTable,

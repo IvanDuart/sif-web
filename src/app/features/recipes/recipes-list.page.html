@@ -4,7 +4,13 @@
       <h1 class="font-display text-[26px] font-bold leading-tight tracking-tight text-surface-900 text-balance dark:text-surface-0 lg:text-[32px]">
         {{ t('recipes.title') }}
       </h1>
-      <p class="mt-1.5 text-[13px] tabular-nums text-surface-400">
+      <!-- Mientras llega la primera respuesta el contador no dice «0»: se
+         ve un esqueleto y el lector de pantalla no lo anuncia. -->
+      <p
+        class="mt-1.5 text-[13px] tabular-nums text-surface-400"
+        [tuiSkeleton]="loading() && totalRecords() === 0"
+        [attr.aria-hidden]="loading() && totalRecords() === 0 ? true : null"
+      >
         {{ t('recipes.count', { total: totalRecords() }) }}
       </p>
     </div>
@@ -59,6 +65,9 @@
   </div>
 
   <boneyard-skeleton name="recipes-list" [loading]="loading()">
+    <!-- Aún sin esqueleto capturado: respaldo con la forma de la rejilla. -->
+    <app-list-skeleton fallback variant="cards" />
+
     @if (!loading() && recipes().length === 0) {
       <div class="data-card">
         @if (searchControl.value || scopeFilter() !== 'ALL') {

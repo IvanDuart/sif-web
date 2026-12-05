@@ -47,6 +47,7 @@ import { billingErrorMessage } from '../../../core/billing/billing-error';
 import { ConfirmService, NotificationService } from '../../../core/ui';
 import { EmptyState } from '../../../shared/ui/empty-state';
 import { PaginationFooter } from '../../../shared/ui/pagination-footer';
+import { ListSkeleton } from '../../../shared/ui/list-skeleton';
 
 const HISTORY_PAGE_SIZE = 10;
 
@@ -110,7 +111,7 @@ export function reasonRequiredWhenExempt(group: AbstractControl): ValidationErro
 @Component({
   selector: 'app-admin-billing-detail-page',
   standalone: true,
-  imports: [
+  imports: [ListSkeleton, 
     DatePipe,
     FormsModule,
     ReactiveFormsModule,
@@ -158,6 +159,8 @@ export default class AdminBillingDetailPage implements OnInit {
   readonly eventsTotal = signal(0);
 
   readonly invoices = signal<BillingInvoice[]>([]);
+  /** Empieza cargando: sin esto se veía «Todavía no hay facturas» antes de saberlo. */
+  readonly invoicesLoading = signal(true);
   readonly invoicesPage = signal(0);
   readonly invoicesTotal = signal(0);
 
@@ -564,7 +567,8 @@ export default class AdminBillingDetailPage implements OnInit {
   }
 
   loadInvoices(page: number): void {
-    this.api.invoices(this.tenantId(), page, HISTORY_PAGE_SIZE).subscribe({
+    this.invoicesLoading.set(true);
+    this.api.invoices(this.tenantId(), page, HISTORY_PAGE_SIZE).pipe(finalize(() => this.invoicesLoading.set(false))).subscribe({
       next: (result) => {
         this.invoices.set(result.content);
         this.invoicesPage.set(result.page.number);

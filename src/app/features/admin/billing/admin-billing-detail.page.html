@@ -402,7 +402,11 @@
         {{ t('billing.invoices.title') }}
       </h2>
 
-      @if (invoices().length === 0) {
+      @if (invoices().length === 0 && invoicesLoading()) {
+        <div role="status" [attr.aria-label]="t('common.loading')">
+          <app-list-skeleton [count]="3" />
+        </div>
+      } @else if (invoices().length === 0) {
         <div class="table-wrapper">
           <app-empty-state
             icon="fa-solid fa-file-invoice"

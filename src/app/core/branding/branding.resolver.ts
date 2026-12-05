@@ -5,7 +5,7 @@ import { ThemeService } from './theme.service';
 import { BrandingStore } from './branding.store';
 import { AppLangService } from '../i18n/app-lang.service';
 import { TenantBrandingDto } from '../api/models/branding.model';
-import { tap, EMPTY } from 'rxjs';
+import { tap, EMPTY, catchError, of } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
 
 export const brandingResolver: ResolveFn<TenantBrandingDto | null> = () => {
@@ -29,6 +29,14 @@ export const brandingResolver: ResolveFn<TenantBrandingDto | null> = () => {
       }
       const finalLang = appLangService.resolveInitialLang(branding.defaultLanguage);
       appLangService.setLang(finalLang);
+    }),
+    // Sin branding la app sigue siendo usable con la marca por defecto. Un
+    // error aquí cancelaba la navegación y dejaba la pantalla en blanco; el
+    // interceptor de errores ya avisa con un toast.
+    catchError((error) => {
+      console.error('Failed to load tenant branding:', error);
+      appLangService.setLang(appLangService.resolveInitialLang());
+      return of(null);
     })
   );
 };

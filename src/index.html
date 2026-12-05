@@ -22,8 +22,93 @@
       KEYCLOAK_CLIENT_ID: '___KEYCLOAK_CLIENT_ID___'
     };
   </script>
+  <!--
+    Pantalla de arranque: cubre la validación de sesión (Keycloak) y la carga
+    del perfil, que antes eran un lienzo en blanco. Es HTML/CSS estático porque
+    Angular aún no ha arrancado; la retira `hideBootSplash()` al pintar la
+    primera pantalla o la de error. Colores = tokens de la Guía (styles.less).
+  -->
+  <style>
+    .app-boot {
+      position: fixed; inset: 0; z-index: 2147483000;
+      display: grid; place-items: center;
+      background: #fbfaf8; color: #6b665e;
+      font: 400 14px/1.43 Inter, system-ui, sans-serif;
+      transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    html.dark .app-boot { background: #1a1917; color: #b4aea4; }
+    .app-boot.is-done { opacity: 0; pointer-events: none; }
+    .app-boot__inner { display: grid; justify-items: center; gap: 24px; padding: 16px; text-align: center; }
+    .app-boot__logo { width: 44px; height: auto; }
+    .app-boot__bar { position: relative; width: 120px; height: 2px; border-radius: 999px; overflow: hidden; background: #eae7e1; }
+    html.dark .app-boot__bar { background: #38352f; }
+    .app-boot__bar::after {
+      content: ''; position: absolute; inset: 0 auto 0 0; width: 40%;
+      border-radius: inherit; background: #6e6960;
+      animation: app-boot-slide 1.1s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    }
+    html.dark .app-boot__bar::after { background: #969188; }
+    @keyframes app-boot-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+    .app-boot__slow { display: grid; justify-items: center; gap: 12px; max-width: 34ch; }
+    .app-boot__slow[hidden] { display: none; }
+    .app-boot__slow p { margin: 0; }
+    /* Botón nativo a propósito: Taiga aún no está cargado. Imita el secundario. */
+    .app-boot__reload {
+      min-height: 44px; padding: 6px 16px; border: 0; border-radius: 12px;
+      background: #f4f2ee; color: #1f1d1a; font: 700 16px/1 Inter, system-ui, sans-serif; cursor: pointer;
+    }
+    html.dark .app-boot__reload { background: #2b2927; color: #f4f2ee; }
+    .app-boot__reload:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    .app-boot__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    @media (prefers-reduced-motion: reduce) {
+      .app-boot { transition: none; }
+      .app-boot__bar::after { animation: none; left: 30%; }
+    }
+  </style>
+  <script>
+    // Tema e idioma antes del primer pintado, con la misma lógica que
+    // ThemeService.init() y lang.ts, para que la pantalla de arranque no
+    // destelle en claro ni hable en el idioma equivocado.
+    (function () {
+      var stored = null;
+      try { stored = localStorage.getItem('colorScheme') || localStorage.getItem('tuiDark'); } catch (e) {}
+      var dark = stored === 'dark' || stored === 'true' ||
+        (stored === null && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+      if (dark) document.documentElement.classList.add('dark');
+      var lang = null;
+      try { lang = localStorage.getItem('preferredLanguage'); } catch (e) {}
+      if (lang && /^en/i.test(lang)) document.documentElement.lang = 'en';
+    })();
+  </script>
 </head>
 <body>
+  <div id="app-boot" class="app-boot">
+    <div class="app-boot__inner">
+      <img class="app-boot__logo" src="logo-sif.svg" alt="" width="44" height="60">
+      <div class="app-boot__bar" aria-hidden="true"></div>
+      <p class="app-boot__sr" role="status" data-es="Cargando…" data-en="Loading…">Cargando…</p>
+      <div class="app-boot__slow" hidden>
+        <p data-es="Está tardando más de lo normal." data-en="This is taking longer than usual.">Está tardando más de lo normal.</p>
+        <button type="button" class="app-boot__reload" onclick="location.reload()"
+          data-es="Recargar" data-en="Reload">Recargar</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var lang = document.documentElement.lang === 'en' ? 'en' : 'es';
+      if (lang === 'en') {
+        document.querySelectorAll('#app-boot [data-en]').forEach(function (el) { el.textContent = el.getAttribute('data-en'); });
+      }
+      // Si en 15 s no ha arrancado (Keycloak o el API caídos), se ofrece recargar.
+      window.__appBootSlowTimer = setTimeout(function () {
+        var slow = document.querySelector('#app-boot .app-boot__slow');
+        var bar = document.querySelector('#app-boot .app-boot__bar');
+        if (slow) slow.hidden = false;
+        if (bar) bar.hidden = true;
+      }, 15000);
+    })();
+  </script>
   <app-root></app-root>
 </body>
 </html>

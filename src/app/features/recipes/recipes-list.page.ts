@@ -3,7 +3,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { TuiButton, TuiInput, TuiTextfield } from '@taiga-ui/core';
-import { TuiBadge, TuiSegmented } from '@taiga-ui/kit';
+import { TuiBadge, TuiSegmented, TuiSkeleton } from '@taiga-ui/kit';
 import { SkeletonComponent } from 'boneyard-js/angular';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 
@@ -13,6 +13,7 @@ import { TenantContextService } from '../../core/tenant/tenant-context.service';
 import { PermissionsService } from '../../core/permissions/permissions.service';
 import { NotificationService, ModalService } from '../../core/ui';
 import { EmptyState } from '../../shared/ui/empty-state';
+import { ListSkeleton } from '../../shared/ui/list-skeleton';
 import { PaginationFooter } from '../../shared/ui/pagination-footer';
 import { RecipeFormDialog, RecipeFormDialogInput } from './recipe-form.dialog';
 import { MascotFillService } from '../assistant/mascot/fill/mascot-fill.service';
@@ -23,7 +24,7 @@ const PAGE_SIZE = 24;
 @Component({
   selector: 'app-recipes-list',
   standalone: true,
-  imports: [
+  imports: [TuiSkeleton, ListSkeleton, 
     RouterModule,
     ReactiveFormsModule,
     TranslocoDirective,

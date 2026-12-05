@@ -7,7 +7,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { SkeletonComponent } from 'boneyard-js/angular';
 
@@ -81,12 +81,18 @@ export class TenantDashboardComponent implements OnInit, OnDestroy {
   private readonly modal = inject(ModalService);
   private readonly notify = inject(NotificationService);
   private readonly transloco = inject(TranslocoService);
+  private readonly router = inject(Router);
 
   tenantName = computed(() => this.tenantCtx.currentMembership()?.tenantName || 'la clínica');
   isStaff = computed(() => this.tenantCtx.currentMembership()?.userType === 'STAFF');
 
   canViewAppointments = computed(() => this.tenantCtx.hasPermission('VIEW_APPOINTMENTS'));
   canViewPatients = computed(() => this.permissionsService.has('VIEW_USER'));
+
+  /** Desde «Tu día» vacío: lo siguiente que suele buscarse es la agenda. */
+  openAgenda(): void {
+    void this.router.navigateByUrl('/appointments');
+  }
   currentUserId = computed(() => this.authService.user()?.id || '');
 
   todayAppointments = signal<AppointmentDto[]>([]);

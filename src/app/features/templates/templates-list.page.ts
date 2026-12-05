@@ -4,6 +4,7 @@ import { Router, RouterModule } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TuiButton, TuiDataList, TuiDropdown, TuiInput } from '@taiga-ui/core';
 import { TuiTable } from '@taiga-ui/addon-table';
+import { TuiSkeleton } from '@taiga-ui/kit';
 import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { SkeletonComponent } from 'boneyard-js/angular';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
@@ -25,7 +26,7 @@ import { InstantiateTemplateDialog, InstantiateTemplateDialogInput } from './ins
 @Component({
   selector: 'app-templates-list',
   standalone: true,
-  imports: [RouterModule, ReactiveFormsModule, IfPermissionDirective, TranslocoDirective, EmptyState, PaginationFooter, SkeletonComponent, TuiButton, TuiTable, DatePipe, TuiInput, TuiDropdown, TuiDataList],
+  imports: [TuiSkeleton, RouterModule, ReactiveFormsModule, IfPermissionDirective, TranslocoDirective, EmptyState, PaginationFooter, SkeletonComponent, TuiButton, TuiTable, DatePipe, TuiInput, TuiDropdown, TuiDataList],
   templateUrl: './templates-list.page.html'
 })
 export default class TemplatesListPage implements OnInit {

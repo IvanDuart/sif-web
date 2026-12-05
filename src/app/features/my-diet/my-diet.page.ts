@@ -4,7 +4,7 @@ import { Router, RouterModule } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { SkeletonComponent } from 'boneyard-js/angular';
 import { TuiButton, TuiDataList, TuiDropdown } from '@taiga-ui/core';
-import { TuiBadge } from '@taiga-ui/kit';
+import { TuiBadge, TuiButtonLoading } from '@taiga-ui/kit';
 import { Subscription, catchError, forkJoin, of } from 'rxjs';
 
 import { MenuService } from '../../core/api/services/menu.api';
@@ -113,7 +113,7 @@ interface DiaryRowVm {
 @Component({
   selector: 'app-my-diet',
   standalone: true,
-  imports: [RouterModule, FormsModule, TranslocoDirective, SkeletonComponent, EmptyState, LiveIndicator, TuiDropdown, TuiDataList, TuiButton, TuiBadge],
+  imports: [RouterModule, FormsModule, TranslocoDirective, SkeletonComponent, EmptyState, LiveIndicator, TuiDropdown, TuiDataList, TuiButton, TuiButtonLoading, TuiBadge],
   templateUrl: './my-diet.page.html',
   styles: [`
     /* ── Selector de día ─────────────────────────────────────────────── */
@@ -164,42 +164,8 @@ interface DiaryRowVm {
     }
     .recipe-chip:hover { background: color-mix(in srgb, var(--brand-primary) 18%, transparent); }
 
-    /* ── Botón flotante "Generar lista" ──────────────────────────────── */
-    .shopping-fab {
-      position: fixed;
-      right: 24px;
-      bottom: 24px;
-      z-index: 20;
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 12px 20px;
-      border-radius: var(--r-pill);
-      background: var(--primary-soft);
-      color: var(--accent-text);
-      font-size: 14px;
-      font-weight: 600;
-      box-shadow: var(--shadow-float);
-      transition: background-color var(--motion-duration-base) var(--motion-ease-out),
-        box-shadow var(--motion-duration-base) var(--motion-ease-out),
-        transform var(--motion-duration-fast) var(--motion-ease-out);
-    }
-    .shopping-fab:hover {
-      /* La tint se mantiene: sobre un tint más intenso el acento de texto
-         cae por debajo de 4.5:1. El hover se marca con un anillo interior. */
-      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand-primary) 45%, transparent), var(--shadow-float);
-    }
-    .shopping-fab:active { transform: scale(0.97); }
-    @media (max-width: 767px) {
-      .shopping-fab {
-        right: 16px;
-        bottom: calc(var(--bottom-nav-h, 60px) + 16px + env(safe-area-inset-bottom, 0px));
-      }
-    }
     @media (prefers-reduced-motion: reduce) {
-      .day-tab,
-      .shopping-fab { transition: none; }
-      .shopping-fab:active { transform: none; }
+      .day-tab { transition: none; }
     }
   `],
 })

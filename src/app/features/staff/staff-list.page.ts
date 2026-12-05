@@ -6,7 +6,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { SkeletonComponent } from 'boneyard-js/angular';
 import { TuiTable } from '@taiga-ui/addon-table';
 import { TuiButton, TuiDataList, TuiDropdown, TuiInput } from '@taiga-ui/core';
-import { TuiBadge, TuiSegmented } from '@taiga-ui/kit';
+import { TuiBadge, TuiSegmented, TuiSkeleton } from '@taiga-ui/kit';
 
 import { UserTenantRoleService } from '../../core/api/services/user-tenant-role.api';
 import { TenantContextService } from '../../core/tenant/tenant-context.service';
@@ -31,7 +31,7 @@ export type StaffStatusFilter = 'all' | 'active' | 'inactive';
 @Component({
   selector: 'app-staff-list',
   standalone: true,
-  imports: [
+  imports: [TuiSkeleton, 
     RouterModule,
     ReactiveFormsModule,
     IfPermissionDirective,

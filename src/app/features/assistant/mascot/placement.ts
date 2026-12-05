@@ -88,6 +88,28 @@ export function orbBeside(field: Box, viewport: Viewport, avoid: readonly Box[] 
 }
 
 /**
+ * Cuánto tiene que subir desde su esquina para no tapar ningún control.
+ *
+ * En reposo la mascota vive abajo a la derecha, que es justo donde un diálogo
+ * pone su botón principal. Si su caja pisa alguno de `obstacles`, sube por
+ * encima del más alto de los que pisa; y repite, por si al subir cae sobre
+ * otro. Devuelve el desplazamiento vertical (≤ 0), o `null` si no hay hueco
+ * sin salirse por arriba de la ventana: un formulario largo a pantalla
+ * completa no deja ninguno, y entonces lo honrado es apartarse.
+ */
+export function restingLift(orb: Box, obstacles: readonly Box[]): number | null {
+  let top = orb.top;
+  for (let pass = 0; pass < 8; pass++) {
+    const at = { ...orb, top };
+    const hits = obstacles.filter((box) => overlaps(at, box));
+    if (hits.length === 0) return top - orb.top;
+    top = Math.min(...hits.map((box) => box.top)) - GAP - orb.height;
+    if (top < MARGIN) return null;
+  }
+  return null;
+}
+
+/**
  * Hacia dónde mira mientras atiende ese campo: `1` a la derecha, `-1` a la
  * izquierda. Es lo que hace que no se quede mirando al frente mientras escribe
  * en un control que tiene al lado.

@@ -3,13 +3,15 @@ import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { TuiButton } from '@taiga-ui/core';
-import { TuiBadge, TuiSwitch } from '@taiga-ui/kit';
+import { TuiBadge, TuiSwitch, TuiSkeleton } from '@taiga-ui/kit';
 import { TuiTable } from '@taiga-ui/addon-table';
+import { SkeletonComponent } from 'boneyard-js/angular';
 
 import { FormService } from '../../core/api/services/form.api';
 import { FormTemplateSummary } from '../../core/api/models/form.model';
 import { TenantContextService } from '../../core/tenant/tenant-context.service';
 import { EmptyState } from '../../shared/ui/empty-state';
+import { ListSkeleton } from '../../shared/ui/list-skeleton';
 import { NotificationService } from '../../core/ui';
 import { problemDetailMessage } from '../../core/http/error.interceptor';
 import { formatInstant } from '../../shared/utils/date';
@@ -23,7 +25,7 @@ import { formatInstant } from '../../shared/utils/date';
 @Component({
   selector: 'app-forms-list',
   standalone: true,
-  imports: [RouterModule, FormsModule, TranslocoDirective, TuiButton, TuiBadge, TuiSwitch, TuiTable, EmptyState],
+  imports: [TuiSkeleton, SkeletonComponent, ListSkeleton, RouterModule, FormsModule, TranslocoDirective, TuiButton, TuiBadge, TuiSwitch, TuiTable, EmptyState],
   templateUrl: './forms-list.page.html',
 })
 export default class FormsListPage implements OnInit {

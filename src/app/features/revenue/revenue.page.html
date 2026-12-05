@@ -71,8 +71,8 @@
   }
 
   @if (loading()) {
-    <div class="flex items-center justify-center py-16" role="status" [attr.aria-label]="t('common.loading')">
-      <div class="loading-spinner"></div>
+    <div role="status" [attr.aria-label]="t('common.loading')">
+      <app-list-skeleton variant="dashboard" [count]="4" />
     </div>
   } @else if (!metrics()) {
     <div class="text-center py-16 text-surface-400">{{ t('revenue.no_data') }}</div>

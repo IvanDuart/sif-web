@@ -84,10 +84,15 @@
 
         <boneyard-skeleton name="dashboard-today-list" [loading]="loadingToday()">
           @if (todayAppointments().length === 0 && !loadingToday()) {
+            <!-- Compacto: un día sin citas no merece media pantalla. -->
             <app-empty-state
+              compact
               icon="fa-solid fa-calendar-check"
               [title]="t('tenant_dashboard.all_caught_up')"
               [description]="t('appointments.today_empty')"
+              [actionLabel]="canViewAppointments() ? t('tenant_dashboard.open_agenda') : undefined"
+              actionIcon="fa-solid fa-calendar-days"
+              (action)="openAgenda()"
             />
           } @else {
             <div class="border-t border-line">

@@ -7,7 +7,13 @@
       >
         {{ t('templates.title') }}
       </h1>
-      <p class="mt-1.5 text-[13px] tabular-nums text-surface-400">
+      <!-- Mientras llega la primera respuesta el contador no dice «0»: se
+         ve un esqueleto y el lector de pantalla no lo anuncia. -->
+      <p
+        class="mt-1.5 text-[13px] tabular-nums text-surface-400"
+        [tuiSkeleton]="loading() && totalRecords() === 0"
+        [attr.aria-hidden]="loading() && totalRecords() === 0 ? true : null"
+      >
         {{ t('templates.count', { total: totalRecords() }) }}
       </p>
     </div>

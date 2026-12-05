@@ -1,0 +1,49 @@
+<main class="grid min-h-dvh place-items-center bg-canvas px-4 py-10" *transloco="let t">
+  <div class="w-full max-w-md text-center">
+    <span
+      class="mx-auto mb-5 grid size-16 place-items-center rounded-md bg-sunken text-ink-2"
+      aria-hidden="true"
+    >
+      <i class="fa-solid text-2xl" [class.fa-plug-circle-xmark]="!noTenant()" [class.fa-building-circle-xmark]="noTenant()"></i>
+    </span>
+
+    <h1
+      #heading
+      tabindex="-1"
+      class="font-display text-[22px] font-bold tracking-tight text-ink text-balance outline-none"
+    >
+      {{ noTenant() ? t('boot.no_tenant_title') : t('boot.error_title') }}
+    </h1>
+
+    <p class="mx-auto mt-3 max-w-[45ch] text-[14px] leading-relaxed text-ink-2 text-pretty">
+      {{ noTenant() ? t('boot.no_tenant_desc') : t('boot.error_desc') }}
+    </p>
+
+    <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+      @if (noTenant()) {
+        <button tuiButton type="button" size="m" (click)="logout()">
+          {{ t('boot.logout') }}
+        </button>
+      } @else {
+        <button tuiButton type="button" appearance="secondary" size="m" (click)="logout()">
+          {{ t('boot.logout') }}
+        </button>
+        <button tuiButton type="button" size="m" [loading]="boot.retrying()" (click)="retry()">
+          {{ t('boot.retry') }}
+        </button>
+      }
+    </div>
+
+    <p class="sr-only" aria-live="polite">
+      @if (boot.retrying()) {
+        {{ t('boot.retrying') }}
+      }
+    </p>
+
+    @if (!noTenant()) {
+      <p class="mx-auto mt-6 max-w-[45ch] text-[13px] leading-relaxed text-ink-3 text-pretty">
+        {{ t('boot.error_hint') }}
+      </p>
+    }
+  </div>
+</main>

@@ -23,6 +23,7 @@ import { mascotWritesInterceptor } from './features/assistant/mascot/mascot-writ
 import { getKeycloakProvider } from './core/auth/keycloak.config';
 import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import { TranslocoHttpLoader } from './core/i18n/transloco-loader';
+import { AVAILABLE_LANGS, DEFAULT_LANG, initialLang } from './core/i18n/lang';
 
 import { ThemeService } from './core/branding/theme.service';
 import {InitService} from './core/auth/init.service';
@@ -109,8 +110,13 @@ export const appConfig: ApplicationConfig = {
     },
     provideTransloco({
       config: {
-        availableLangs: ['es', 'en'],
-        defaultLang: localStorage.getItem('preferredLanguage') ?? 'es',
+        availableLangs: [...AVAILABLE_LANGS],
+        // Saneado: un valor guardado inválido dejaba la app sin traducciones.
+        defaultLang: initialLang(),
+        // Si un idioma no carga, o le falta una clave, se usa el español en
+        // lugar de pintar la clave en crudo o la pantalla vacía.
+        fallbackLang: DEFAULT_LANG,
+        missingHandler: { useFallbackTranslation: true },
         reRenderOnLangChange: true,
         prodMode: environment.production
       },
@@ -118,7 +124,7 @@ export const appConfig: ApplicationConfig = {
     }),
     {
       provide: LOCALE_ID,
-      useFactory: () => localStorage.getItem('preferredLanguage') ?? 'es'
+      useFactory: () => initialLang()
     },
     {
       provide: TUI_LANGUAGE,
