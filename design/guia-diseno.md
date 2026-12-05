@@ -244,6 +244,11 @@ reversible. Si hay deshacer, el registro se vuelve a insertar en su índice orig
 líneas suavizadas con Catmull-Rom. El `viewBox` se calcula con el `clientWidth` real en el
 momento de pintar; nunca `preserveAspectRatio="none"` (deforma el texto y el grosor).
 
+En la aplicación (Chart.js), las series categóricas usan `--chart-1…9`, en orden fijo y con
+pasos propios para modo oscuro, validados para daltonismo y ≥ 3:1 sobre `--surface`. Una medida
+conserva su color aunque se oculten otras. La serie principal (peso) sigue el color del centro.
+Los colores de estado (`--ok`, `--warn`, `--err`, `--info`) nunca se usan como serie.
+
 ---
 
 ## 7. Diálogos: el único patrón de superposición

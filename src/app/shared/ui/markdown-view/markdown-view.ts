@@ -135,7 +135,7 @@ export class MarkdownInlineText {
       blockquote {
         margin: 0.75em 0;
         padding-left: 0.85rem;
-        border-left: 3px solid var(--primary, #059669);
+        border-left: 3px solid var(--primary, #2f5d4f);
         opacity: 0.85;
       }
 
@@ -159,7 +159,7 @@ export class MarkdownInlineText {
       }
 
       a {
-        color: var(--primary, #059669);
+        color: var(--primary, #2f5d4f);
         text-decoration: underline;
       }
 

@@ -24,7 +24,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { ThemeService } from '../../core/branding/theme.service';
 import { EmptyState } from '../../shared/ui/empty-state';
 import { MeasurementPoint, measurementOrigin, isPendingReview, actorName } from '../../core/api/models/body-measurement.model';
-import { buildChartConfig, METRIC_SERIES } from '../../shared/utils/chart-config';
+import { buildChartConfig, METRIC_SERIES, pendingReviewColor } from '../../shared/utils/chart-config';
 import type { ChartConfiguration } from 'chart.js/auto';
 import { Chart, registerables } from 'chart.js';
 
@@ -336,7 +336,7 @@ export default class EvolutionPage implements OnInit, OnDestroy {
         unit: unitFor(series.field),
         pointStyles: points.map((point) => (measurementOrigin(point) === 'PATIENT' ? 'rectRot' : 'circle')),
         pointBackgroundColors: points.map((point) =>
-          isPendingReview(point) ? '#F59E0B' : series.color
+          isPendingReview(point) ? pendingReviewColor() : series.color
         ),
       }));
 
@@ -379,5 +379,5 @@ export default class EvolutionPage implements OnInit, OnDestroy {
 
 /** Color de la serie de la gráfica para un campo dado (para los puntos del historial). */
 function seriesColor(field: string): string {
-  return METRIC_SERIES.find((series) => series.field === field)?.color ?? '#64748b';
+  return METRIC_SERIES.find((series) => series.field === field)?.color ?? '#6b665e';
 }

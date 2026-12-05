@@ -382,9 +382,16 @@ Los problemas importantes no son estéticos: son de **robustez del arranque**, *
 > **El detector usa una referencia obsoleta:** `impeccable detect` mide contra `DESIGN.md`, que está sustituido por `design/guia-diseno.md`. Por eso da como fuera de escala valores que la Guía sí recoge, como 11,5 px (123 avisos de tamaño y 140 de color). Antes de usar sus números como criterio, hay que actualizar `DESIGN.md` a partir de la Guía (`$impeccable document`).
 >
 > **Para llegar a ≥ 17:**
-> 1. Pasar las paletas de la mascota y de los gráficos a tokens de la Guía (Theming 4/4).
+> 1. ✅ Pasar las paletas de los gráficos y de los estados a tokens de la Guía (Theming 4/4). Ver «Paso 1 hecho» abajo.
 > 2. Tema de Keycloak alineado con la Guía y con «¿Olvidaste tu contraseña?», en el servidor de Keycloak (Accesibilidad).
 > 3. Pasada de `typeset` para reducir la escala de tamaños (Integridad).
+
+> **Paso 1 hecho — paletas a tokens (2026-12-05):**
+> - **Gráficos:** las series corporales leen `--chart-1…9` (`src/styles.less`) en el momento de pintar, con un juego propio para modo oscuro. Ambas paletas pasan el validador de color de datos (ΔE ≥ 8 entre series contiguas con daltonismo, ≥ 15 con visión normal, ≥ 3:1 sobre `--surface`). El peso sigue el color del centro. «Pendiente de revisar» usa `--warn` (es un estado, no una serie).
+> - **Estados de cita:** `--status-*` sale de los semánticos de la Guía (`--info`, `--ok`, `--ink-3`, `--warn`, `--accent`, `--err`) en lugar del azul/verde/ámbar de Tailwind.
+> - **Sueltos:** aviso de menú incompleto con `--warn-soft`/`--warn-text`; respaldos de `markdown-view` y de los gráficos con los valores de la Guía; texto de eventos del paciente con `--ink`.
+> - **Mascota, excepción deliberada:** los ~120 colores de `mascot-orb` y de los trajes son ilustración (piel, ropa, accesorios), no interfaz, y no se tokenizan. Su interfaz (bandeja, chips, botones) ya usaba tokens.
+> - Verificado con Playwright en claro y oscuro (`/evolution`, `/appointments`). Tests de `METRIC_SERIES` en `chart-config.spec.ts`.
 
 ---
 

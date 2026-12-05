@@ -28,14 +28,10 @@
   margin: 0 0 1rem;
   padding: 0.5rem 0.75rem;
   border-radius: 0.5rem;
-  background: #fef3c7;
-  color: #92400e;
+  // Aviso: tokens semánticos de la guía (ya tienen su versión oscura).
+  background: var(--warn-soft);
+  color: var(--warn-text);
   font-size: 0.75rem;
-}
-
-:host-context(.dark) .menu-table__incomplete {
-  background: rgba(245, 158, 11, 0.12);
-  color: #fcd34d;
 }
 
 // Arrastrar comidas: la vista previa se eleva y la celda destino se resalta.

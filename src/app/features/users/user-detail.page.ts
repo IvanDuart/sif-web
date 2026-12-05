@@ -56,7 +56,7 @@ import { ClinicalStatusChangeDto } from '../../core/api/models/user.model';
 import { MenuUploadDialog } from '../menus/menu-upload.dialog';
 import { MenuFormDialog } from '../menus/menu-form.dialog';
 import { formatInstant, formatInstantShort, formatInstantWithTime } from '../../shared/utils/date';
-import { METRIC_SERIES, buildChartConfig, hexToRgba, themePrimary } from '../../shared/utils/chart-config';
+import { METRIC_SERIES, buildChartConfig, cssColor, hexToRgba, pendingReviewColor, themePrimary } from '../../shared/utils/chart-config';
 import type { ChartConfiguration } from 'chart.js/auto';
 
 import { Chart, registerables } from 'chart.js';
@@ -1097,7 +1097,7 @@ export default class UserDetailPage implements OnInit, OnDestroy {
       allDay: true,
       backgroundColor: hexToRgba(themePrimary(), 0.12),
       borderColor: themePrimary(),
-      textColor: '#334155',
+      textColor: cssColor('--ink', '#1f1d1a'),
       extendedProps: {
         description: e.description,
         startTime: e.startTime
@@ -1543,7 +1543,7 @@ export default class UserDetailPage implements OnInit, OnDestroy {
         hidden: series.field !== primaryField,
         unit: unitFor(series.field),
         pointStyles,
-        pointBackgroundColors: sorted.map(p => (isPendingReview(p) ? '#F59E0B' : series.color)),
+        pointBackgroundColors: sorted.map(p => (isPendingReview(p) ? pendingReviewColor() : series.color)),
       }));
 
     const axisTitles = this.chartType() === 'composition'

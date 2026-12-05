@@ -1,4 +1,11 @@
-import { buildBarChartConfig, buildChartConfig, hexToRgba, timeTickLabel, timeTickStep } from './chart-config';
+import {
+  METRIC_SERIES,
+  buildBarChartConfig,
+  buildChartConfig,
+  hexToRgba,
+  timeTickLabel,
+  timeTickStep,
+} from './chart-config';
 
 /**
  * La gráfica de asistencia superpone una línea de objetivo sobre la serie.
@@ -85,6 +92,31 @@ describe('chart-config', () => {
       const now = new Date(2026, 11, 5);
       expect(timeTickLabel(new Date(2026, 10, 25).getTime(), now)).not.toMatch(/26$/);
       expect(timeTickLabel(new Date(2025, 10, 25).getTime(), now)).toMatch(/25/);
+    });
+  });
+  describe('METRIC_SERIES', () => {
+    const root = document.documentElement;
+    afterEach(() => {
+      root.style.removeProperty('--chart-7');
+      root.style.removeProperty('--brand-primary');
+    });
+
+    it('lee el color de cada serie del token en el momento de usarlo', () => {
+      const bmi = METRIC_SERIES.find((s) => s.field === 'bmi')!;
+      root.style.setProperty('--chart-7', '#123456');
+      expect(bmi.color).toBe('#123456');
+      root.style.setProperty('--chart-7', '#abcdef');
+      expect(bmi.color).toBe('#abcdef');
+    });
+
+    it('el peso sigue el color del centro', () => {
+      root.style.setProperty('--brand-primary', '#FA6400');
+      expect(METRIC_SERIES[0].color).toBe('#fa6400');
+    });
+
+    it('no repite color entre series', () => {
+      const colors = METRIC_SERIES.slice(1).map((s) => s.color);
+      expect(new Set(colors).size).toBe(colors.length);
     });
   });
 });

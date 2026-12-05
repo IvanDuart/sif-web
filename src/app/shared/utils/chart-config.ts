@@ -8,28 +8,66 @@ export interface ChartMetricSeries {
   yAxisID?: string;
 }
 
+/**
+ * Paleta categórica de las series corporales. Vive en `--chart-1…9`
+ * (`src/styles.less`), con un juego propio para el modo oscuro, validado con
+ * el comprobador de daltonismo (ΔE ≥ 8 entre series contiguas, ≥ 3:1 sobre la
+ * superficie). El orden es fijo: cada medida conserva su color aunque se
+ * oculten otras. Los valores de respaldo son los del modo claro.
+ */
+const SERIES_FALLBACK: Record<string, string> = {
+  '--chart-1': '#2f6fb8',
+  '--chart-2': '#d0622a',
+  '--chart-3': '#12957a',
+  '--chart-4': '#b07d08',
+  '--chart-5': '#c7537f',
+  '--chart-6': '#3f8a2c',
+  '--chart-7': '#6b54c4',
+  '--chart-8': '#c43d3d',
+  '--chart-9': '#2a8fb0',
+};
+
+/** Lee un token de color hexadecimal del documento, con respaldo. */
+export function cssColor(token: string, fallback: string): string {
+  if (typeof document === 'undefined') return fallback;
+  const v = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+  return /^#([0-9a-fA-F]{6})$/.test(v) ? v.toLowerCase() : fallback;
+}
+
+function series(label: string, field: ChartMetricSeries['field'], token: string): ChartMetricSeries {
+  return {
+    label,
+    field,
+    // Se lee al usarse: así sigue el modo claro/oscuro sin recargar.
+    get color() {
+      return cssColor(token, SERIES_FALLBACK[token]);
+    },
+  };
+}
+
 export const METRIC_SERIES: ChartMetricSeries[] = [
-  { label: 'measurements.series.weight', field: 'weightKg', color: '#059669' },
-  { label: 'measurements.series.bmi', field: 'bmi', color: '#8B5CF6' },
-  { label: 'measurements.series.body_fat', field: 'bodyFatPct', color: '#EF4444' },
-  { label: 'measurements.series.muscle', field: 'muscleMassPct', color: '#10B981' },
-  { label: 'measurements.series.waist', field: 'waistCm', color: '#F59E0B' },
-  { label: 'measurements.series.chest', field: 'chestCm', color: '#06B6D4' },
-  { label: 'measurements.series.hips', field: 'hipsCm', color: '#EC4899' },
-  { label: 'measurements.series.contour', field: 'contourCm', color: '#6366F1' },
-  { label: 'measurements.series.arm', field: 'armCm', color: '#F97316' },
-  { label: 'measurements.series.body_water', field: 'bodyWaterPct', color: '#0EA5E9' },
+  // El peso es la serie principal: sigue el color del centro.
+  { label: 'measurements.series.weight', field: 'weightKg', get color() { return themePrimary(); } },
+  series('measurements.series.bmi', 'bmi', '--chart-7'),
+  series('measurements.series.body_fat', 'bodyFatPct', '--chart-8'),
+  series('measurements.series.muscle', 'muscleMassPct', '--chart-3'),
+  series('measurements.series.waist', 'waistCm', '--chart-4'),
+  series('measurements.series.chest', 'chestCm', '--chart-1'),
+  series('measurements.series.hips', 'hipsCm', '--chart-5'),
+  series('measurements.series.contour', 'contourCm', '--chart-6'),
+  series('measurements.series.arm', 'armCm', '--chart-2'),
+  series('measurements.series.body_water', 'bodyWaterPct', '--chart-9'),
 ];
 
-// Weight is the primary series — it follows the tenant accent (lazily, so it
-// stays fresh after a branding change) while the rest keep a fixed categorical
-// rainbow for multi-series distinguishability.
-Object.defineProperty(METRIC_SERIES[0], 'color', { get: () => themePrimary() });
+/** Color de «pendiente de revisar» en los puntos de la gráfica (estado, no serie). */
+export function pendingReviewColor(): string {
+  return cssColor('--warn', '#b5892c');
+}
 
 /** Resolves the current brand accent as a concrete hex (from --brand-primary). */
 export function themePrimary(): string {
   const v = getComputedStyle(document.documentElement).getPropertyValue('--brand-primary').trim();
-  return /^#([0-9a-fA-F]{6})$/.test(v) ? v.toLowerCase() : '#059669';
+  return /^#([0-9a-fA-F]{6})$/.test(v) ? v.toLowerCase() : '#2f5d4f';
 }
 
 /** Converts #rrggbb to rgba() with the given alpha (for canvas fills). */
@@ -138,8 +176,8 @@ export function buildChartConfig(
   const timestamps = build.timestamps;
   // Get CSS variables from root (Taiga UI theme colors)
   const cssVariables = getComputedStyle(document.documentElement);
-  const textSecondary = cssVariables.getPropertyValue('--tui-text-secondary').trim() || '#64748b';
-  const borderColor = cssVariables.getPropertyValue('--tui-border').trim() || '#e2e8f0';
+  const textSecondary = cssVariables.getPropertyValue('--tui-text-secondary').trim() || '#6b665e';
+  const borderColor = cssVariables.getPropertyValue('--tui-border').trim() || '#eae7e1';
   const bgElevation3 = cssVariables.getPropertyValue('--tui-background-elevation-3').trim() || '#ffffff';
 
   const chartOptions: ChartOptions<'line'> = {
@@ -282,8 +320,8 @@ export interface ChartTheme {
 export function chartTheme(): ChartTheme {
   const cssVariables = getComputedStyle(document.documentElement);
   return {
-    textSecondary: cssVariables.getPropertyValue('--tui-text-secondary').trim() || '#64748b',
-    borderColor: cssVariables.getPropertyValue('--tui-border').trim() || '#e2e8f0',
+    textSecondary: cssVariables.getPropertyValue('--tui-text-secondary').trim() || '#6b665e',
+    borderColor: cssVariables.getPropertyValue('--tui-border').trim() || '#eae7e1',
     surface: cssVariables.getPropertyValue('--tui-background-elevation-3').trim() || '#ffffff',
   };
 }

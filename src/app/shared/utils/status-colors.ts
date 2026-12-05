@@ -1,7 +1,7 @@
 /**
  * Semantic status palette — single source is the `--status-*` CSS variables in
- * `src/styles.less`. These are FIXED colors (blue / green / gray / amber /
- * orange) that must NOT follow the tenant accent; the accent only drives the
+ * `src/styles.less`. These are FIXED colors (the guide's info / ok / ink-3 / warn /
+ * accent) that must NOT follow the tenant accent; the accent only drives the
  * brand, never statuses.
  */
 
@@ -16,11 +16,11 @@ const VAR_MAP: Record<string, string> = {
 };
 
 const FALLBACKS: Record<string, string> = {
-  SCHEDULED: '#3b82f6',
-  COMPLETED: '#10b981',
-  CANCELLED: '#6b7280',
-  NO_SHOW: '#f59e0b',
-  PROPOSED: '#f97316',
+  SCHEDULED: '#3c6e96',
+  COMPLETED: '#2d7a5f',
+  CANCELLED: '#6e6960',
+  NO_SHOW: '#b5892c',
+  PROPOSED: '#b04a06',
 };
 
 function readStatusVar(name: string, fallback: string): string {
@@ -41,6 +41,6 @@ export function statusColor(status: string): string {
 }
 
 /** Calendar day-state colors (legend dots & day backgrounds). */
-export const HOLIDAY_COLOR = readStatusVar('--status-holiday', '#dc2626');
-export const CLOSED_COLOR = readStatusVar('--status-closed', '#94a3b8');
-export const ACTIVE_HOURS_COLOR = readStatusVar('--status-active-hours', '#10b981');
+export const HOLIDAY_COLOR = readStatusVar('--status-holiday', '#b04a3e');
+export const CLOSED_COLOR = readStatusVar('--status-closed', '#6e6960');
+export const ACTIVE_HOURS_COLOR = readStatusVar('--status-active-hours', '#2d7a5f');

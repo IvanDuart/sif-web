@@ -173,15 +173,28 @@
   --tui-radius-xl: 20px;
   --tui-shadow-popup: var(--shadow-float);
 
-  /* Semantic status palette — fixed, NOT tenant-driven */
-  --status-scheduled: #3b82f6;
-  --status-completed: #10b981;
-  --status-cancelled: #6b7280;
-  --status-no-show: #f59e0b;
-  --status-proposed: #f97316;
-  --status-holiday: #dc2626;
-  --status-closed: #94a3b8;
-  --status-active-hours: #10b981;
+  /* Estados de cita: fijos (no siguen el color del centro) y sacados de los
+     cuatro semánticos de la guía; «propuesta» usa el acento de aviso suave. */
+  --status-scheduled: var(--info);
+  --status-completed: var(--ok);
+  --status-cancelled: var(--ink-3);
+  --status-no-show: var(--warn);
+  --status-proposed: var(--accent);
+  --status-holiday: var(--err);
+  --status-closed: var(--ink-3);
+  --status-active-hours: var(--ok);
+
+  /* Paleta categórica de gráficos (medidas corporales). Orden fijo; validada
+     para daltonismo y ≥ 3:1 sobre --surface. No se usa para estados. */
+  --chart-1: #2f6fb8;
+  --chart-2: #d0622a;
+  --chart-3: #12957a;
+  --chart-4: #b07d08;
+  --chart-5: #c7537f;
+  --chart-6: #3f8a2c;
+  --chart-7: #6b54c4;
+  --chart-8: #c43d3d;
+  --chart-9: #2a8fb0;
 }
 
 /* Marca: en modo claro, todo control con relleno de acento escribe en blanco
@@ -260,6 +273,17 @@
 
 .dark {
   color-scheme: dark;
+
+  /* Gráficos en oscuro: pasos propios, validados sobre --surface oscuro. */
+  --chart-1: #5c9ae0;
+  --chart-2: #e0814e;
+  --chart-3: #2dae8c;
+  --chart-4: #c2942a;
+  --chart-5: #d8709a;
+  --chart-6: #5ea646;
+  --chart-7: #9887ef;
+  --chart-8: #e66a6a;
+  --chart-9: #45a3c4;
 
   /* — Neutros cálidos en oscuro (derivados de la Guía §3) — */
   --canvas: #1a1917;
