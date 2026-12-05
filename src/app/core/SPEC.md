@@ -13,7 +13,9 @@ parent: architecture
 `core` owns everything that every feature needs and nobody should re-implement:
 
 - **Identity and tenant context.** Keycloak wiring, `InitService`, `AuthService` (user and selected
-  tenant signals), `TenantContextService`, and the guards (`authGuard`, `adminGuard`, `chatGuard`).
+  tenant signals), `TenantContextService`, and the guards (`authGuard`, `adminGuard`, `chatGuard`, `patientGuard`).
+  `TenantContextService.isPatient()` / `canWriteOwnData()` are the single source of truth for the
+  patient area and for patient self-access writes.
   `authGuard` waits for the tenant to load before it lets navigation through. **Angular does not
   chain a route's `canActivate` array** — it subscribes to every guard at once and combines the
   results (`prioritizedGuardValue` is a `combineLatest`). A guard listed after `authGuard` therefore

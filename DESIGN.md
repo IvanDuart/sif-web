@@ -38,6 +38,25 @@ colors:
   accent-text-dark: "#8BA49C"
   accent-dark: "#E08A5C"
   err-text-dark: "#E59A8E"
+  accent-fill-example: "#C85000"
+  chart-1: "#2F6FB8"
+  chart-2: "#D0622A"
+  chart-3: "#12957A"
+  chart-4: "#B07D08"
+  chart-5: "#C7537F"
+  chart-6: "#3F8A2C"
+  chart-7: "#6B54C4"
+  chart-8: "#C43D3D"
+  chart-9: "#2A8FB0"
+  chart-1-dark: "#5C9AE0"
+  chart-2-dark: "#E0814E"
+  chart-3-dark: "#2DAE8C"
+  chart-4-dark: "#C2942A"
+  chart-5-dark: "#D8709A"
+  chart-6-dark: "#5EA646"
+  chart-7-dark: "#9887EF"
+  chart-8-dark: "#E66A6A"
+  chart-9-dark: "#45A3C4"
 typography:
   display:
     fontFamily: "Satoshi, system-ui, sans-serif"
@@ -45,6 +64,33 @@ typography:
     fontWeight: 700
     lineHeight: 1.25
     letterSpacing: "-0.02em"
+  display-mobile:
+    fontFamily: "Satoshi, system-ui, sans-serif"
+    fontSize: "1.625rem"
+    fontWeight: 700
+    lineHeight: 1.25
+    letterSpacing: "-0.02em"
+  figure-hero:
+    fontFamily: "Satoshi, system-ui, sans-serif"
+    fontSize: "2.25rem"
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: "-0.02em"
+    fontFeature: "tnum"
+  figure-lg:
+    fontFamily: "Satoshi, system-ui, sans-serif"
+    fontSize: "1.875rem"
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: "-0.02em"
+    fontFeature: "tnum"
+  figure:
+    fontFamily: "Satoshi, system-ui, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: "-0.02em"
+    fontFeature: "tnum"
   headline:
     fontFamily: "Satoshi, system-ui, sans-serif"
     fontSize: "1.1875rem"
@@ -57,6 +103,22 @@ typography:
     fontWeight: 700
     lineHeight: 1.2
     letterSpacing: "-0.02em"
+  control:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 500
+    lineHeight: 1.5
+  subhead:
+    fontFamily: "Satoshi, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 700
+    lineHeight: 1.3
+    letterSpacing: "-0.02em"
+  nav:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: "0.90625rem"
+    fontWeight: 500
+    lineHeight: 1.4
   body:
     fontFamily: "Inter, system-ui, sans-serif"
     fontSize: "0.875rem"
@@ -69,13 +131,20 @@ typography:
     lineHeight: 1.43
   label:
     fontFamily: "Inter, system-ui, sans-serif"
-    fontSize: "0.78125rem"
+    fontSize: "0.75rem"
     fontWeight: 500
     lineHeight: 1.4
+  caption:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: "0.71875rem"
+    fontWeight: 500
+    lineHeight: 1.35
 rounded:
+  xs: "4px"
   sm: "8px"
   md: "12px"
   field: "16px"
+  xl: "20px"
   pill: "999px"
 spacing:
   "2xs": "4px"
@@ -187,7 +256,13 @@ A warm neutral spine carries the work; a single tenant accent and a small semant
 
 **The One Accent Rule.** The tenant accent is earned: action, selection, current state and focus. It never decorates illustrations, borders or backgrounds "for brand".
 
-**The Contrast Pair Rule.** Light-mode accent controls use white by brand decision — including light tenant accents, where contrast is accepted below AA. Everywhere else (dark mode, avatars, skip link, chat, status fills) the computed `on-*` pair governs.
+**The Contrast Pair Rule.** Light-mode accent controls write white by brand decision, and the fill behind that white is `--accent-fill`: the tenant color darkened by `ThemeService` only as far as needed for 4.5:1 (#FA6400 becomes #C85000; an already-dark color stays as is). The brand itself is untouched everywhere else. In dark mode and on non-button surfaces (avatars, skip link, chat, status fills) the computed `on-*` pair governs.
+
+### Data visualization
+- **Categorical series** use `chart-1` … `chart-9` in a fixed order, with separate dark-mode steps (`chart-*-dark`). Both sets are validated for color-vision deficiency (adjacent ΔE ≥ 8) and reach 3:1 on the surface. A measurement keeps its color when others are hidden. The main series (weight) follows the tenant accent.
+- **Appointment statuses** derive from the semantic set: scheduled = info, completed = ok, cancelled and closed = tertiary ink, no-show = warn, proposed = ember accent, holiday = err.
+
+**The Status-Is-Not-A-Series Rule.** `ok`, `warn`, `err` and `info` are never a chart series; a series color never signals a state. "Pending review" points are a state, so they use `warn`.
 
 **The Warm Ink Rule.** Text is warm near-black, never #000; surfaces are warm paper, never cold slate. The two exceptions are pure white cards and the accent itself.
 
@@ -200,12 +275,21 @@ A warm neutral spine carries the work; a single tenant accent and a small semant
 **Character:** Inter keeps the clinical work neutral and legible; Satoshi gives titles a slightly editorial, human edge without introducing a second UI voice. The pairing is calm, not decorative: no serif, no all-caps display, no letter-spaced marketing type.
 
 ### Hierarchy
-- **Display** (700, 2rem/1.25, -0.02em; 1.625rem on phones): page titles only. Balanced wrapping.
+- **Display** (700, 2rem/1.25, -0.02em): page titles only, balanced wrapping. **Display-mobile** (1.625rem) is the same role below `lg` and the size of standalone screens (boot error, not authorized).
+- **Figure** (700, tabular): KPI and stat numbers in the display face, never monospace. 1.5rem in tiles, growing to 1.875rem (**Figure-lg**) at `lg` on revenue; 2.25rem (**Figure-hero**) only for the dashboard's two headline numbers.
 - **Headline** (700, 1.1875rem/1.2): card and dialog titles.
 - **Title** (700, 1.125rem/1.2): subsections and named blocks.
+- **Control** (500, 1rem): Taiga buttons, chips and text fields at size m. Set by Taiga; do not restyle.
+- **Subhead** (700, 1rem, display face): small headings inside a card (a meal, a billing block, a list group).
+- **Nav** (500, 0.90625rem / 14.5px): sidebar and "Más" sheet items, the tenant name and primary names in dense lists.
 - **Body** (400, 0.875rem/1.43): tables, forms, lists and prose. Dense by design; prose is capped around 45–75ch.
 - **Meta** (400, 0.8125rem/1.43): timestamps, counts, helper text and secondary values.
-- **Label** (500, 0.78125rem/1.4, optional uppercase): table headers, badges, section labels and navigation captions. Bottom-nav labels are 11.5px.
+- **Label** (500, 0.75rem/1.4, optional uppercase with wide tracking): table headers, badges, section labels and navigation captions.
+- **Caption** (500, 0.71875rem / 11.5px): the floor. Bottom-nav labels, badge and chip text at sizes s/xs, macro breakdowns, keyboard hints.
+
+**The Closed-Scale Rule.** Text uses only these sizes: 36, 30 and 24 (figures), 32 and 26 (page titles), 19, 18, 16, 14.5, 14, 13, 12 and 11.5px. Half-pixel variants of a role (12.5, 13.5) are not separate steps. A new size is a design-system change, not a local fix. Icon glyph sizes are not text and are exempt.
+
+**The No-Mono Rule.** Numbers and dates align with `tabular-nums` in Inter or Satoshi. Monospace is only for machine strings: IDs, hashes, version numbers.
 
 **The 11.5px Floor.** No readable text goes below 11.5px. The only smaller marks are icons and SVG diagram units that scale up in the viewBox.
 
@@ -215,7 +299,7 @@ A warm neutral spine carries the work; a single tenant accent and a small semant
 
 ## Layout
 
-The shell is a fixed side rail plus a single scrolling content column. Desktop uses a 244px sidebar; 768–1080px collapses it to a 72px icon rail (labels hidden, native `title` for mouse); ≤767px switches to a 60px bottom navigation plus a "Más" sheet for the rest. Content is capped at 1500px and left-aligned beside the rail; padding is 28px × 40px on desktop and 20px × 16px on phones.
+The shell is a fixed side rail plus a single scrolling content column. Desktop uses a 244px sidebar; 768–1080px collapses it to a 72px icon rail (labels visually hidden but still the accessible name, `tuiHint` on hover); ≤767px switches to a 60px bottom navigation plus a "Más" sheet for the rest. Content is capped at 1500px and left-aligned beside the rail; padding is 28px × 40px on desktop and 20px × 16px on phones.
 
 Settings use a master–detail split (236px tab column + content at ≥1024px) that becomes wrapping pills below that. Data tables keep their own horizontal scroll inside their frame; the document itself never scrolls sideways. Forms collapse to one column; dialogs become full-screen sheets below 768px. Breakpoints follow the content: 640, 768, 1024 and 1080.
 
@@ -231,7 +315,7 @@ Motion is short and state-led: 120ms fast, 180ms base, 280ms slow, on `cubic-bez
 
 ## Shapes
 
-A compact, softly-curved form language: 8px for navigation items and icon surfaces; 12px for buttons, chips, cards, dialogs and dropdowns; 16px for text fields; 999px for badges, avatars and count pills. Borders are always 1px hairlines. There are no nested cards, no thick side-accent borders, and no arbitrary radii outside this scale.
+A compact, softly-curved form language: 4px for inline code, key caps and tiny tags; 8px for navigation items and icon surfaces; 12px for buttons, chips, cards, dialogs and dropdowns; 16px for text fields; 20px for the assistant's floating cards and sheets; 999px for badges, avatars and count pills. Borders are always 1px hairlines. There are no nested cards, no thick side-accent borders, and no arbitrary radii outside this scale.
 
 **The No-Nested-Card Rule.** A card never contains another card. Use spacing, a tonal fill, or a divider inside the existing surface instead.
 
@@ -241,7 +325,8 @@ A compact, softly-curved form language: 8px for navigation items and icon surfac
 - **Shape:** 12px radius, 44px height, 6px × 16px padding, 16px/700.
 - **Primary:** tenant accent fill; light mode writes white (brand decision). Dark mode uses the computed `on-primary` pair (near-black on a light accent). Hover darkens to `primary-hover`.
 - **Secondary:** warm sunken fill with accent text; no visible border at rest. Used for "Exportar", "Cancelar" and secondary actions.
-- **Flat / icon:** reserved for row actions and dense toolbars; hover is an 8% tenant tint. Icon buttons get a 44px square target on coarse pointers.
+- **Flat / icon:** reserved for row actions and dense toolbars. Icon-only buttons (⋮, edit, close) use neutral ink (`ink-2`, `ink` on hover), not the accent; the one exception is the chat send button. Icon buttons get a 44px square target on coarse pointers. Rarely used or destructive row actions go in a "Más acciones" ⋮ menu with written labels, not as loose icons.
+- **Disabled:** a disabled primary is not a faded accent: `sunken` fill with `ink-3` text, full opacity.
 - **Focus:** 2px visible ring in the tenant accent; never removed.
 
 ### Chips
@@ -262,12 +347,12 @@ A compact, softly-curved form language: 8px for navigation items and icon surfac
 
 ### Navigation
 - **Desktop:** 244px sidebar, 14.5px labels, 8px radius active pill with `primary-soft` + `accent-text`, 39–44px rows.
-- **Tablet:** 72px icon rail, 44px targets, native `title` tooltips.
-- **Mobile:** 60px bottom nav with five destinations and 11.5px labels; the rest live in the "Más" sheet (modal: inert background, scroll lock, focus in/out).
+- **Tablet:** 72px icon rail, 44px targets; labels stay in the accessibility tree and show as a `tuiHint` to the right on hover.
+- **Mobile:** 60px bottom nav with five destinations and short single-line 11.5px labels ("Inicio", "Compra", "Dietas"); the header shows the full tenant name; the rest live in the "Más" sheet (modal: inert background, scroll lock, focus in/out).
 - **State:** active destinations carry `aria-current="page"`; the active label uses the contrast-safe accent text, not the raw fill color.
 
 ### Tables
-- Taiga `tuiTable` / `tuiTh` / `tuiTr` / `tuiTd` only. Headers 12.5px/500, cells 14px/400 with 13px × 16px padding; row height ≈ 63px. All numbers tabular; the age column never wraps. The table frame scrolls horizontally on narrow screens; the page does not.
+- Taiga `tuiTable` / `tuiTh` / `tuiTr` / `tuiTd` only. Headers 12px/500, cells 14px/400 with 13px × 16px padding; row height ≈ 63px. All numbers tabular; the age column never wraps. The table frame scrolls horizontally on narrow screens; the page does not.
 
 ### Dialogs
 - 12px radius, surface fill, `shadow-float`, size m = 560px, full-screen below 768px, Cancel on the left (secondary) and the primary action on the right. While open, the page content is `inert` and focus returns to the trigger on close. Primary text uses the computed on-accent pair.
@@ -288,7 +373,7 @@ A compact, softly-curved form language: 8px for navigation items and icon surfac
 - **Do** derive every accent shade from `--brand-primary` and let the theme service compute on-accent text for each tenant.
 - **Do** keep the accent for action, selection, current state and focus; let warm neutrals carry the rest. In light mode, accent controls write white; in dark mode they use the computed pair.
 - **Do** separate surfaces with a 1px hairline and reserve `shadow-float` for dialogs, menus, toasts and the assistant.
-- **Do** keep body text at 14px, labels at 12.5px and nothing readable below 11.5px; use tabular numerals for data.
+- **Do** keep body text at 14px, labels at 12px and nothing readable below 11.5px; use tabular numerals for data.
 - **Do** keep the content within 1500px and let tables scroll inside their frame rather than the page.
 
 ### Don't:

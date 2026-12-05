@@ -49,7 +49,7 @@ export class AppointmentTypeFormDialog {
     durationMinutes: [null as number | null, [Validators.required, Validators.min(1), Validators.max(480)]],
     price: [null as number | null, [Validators.min(0)]],
     isDefault: [false],
-    color: ['#3B82F6', Validators.required],
+    color: ['#2F6FB8', Validators.required],
   });
 
   constructor() {
@@ -66,7 +66,7 @@ export class AppointmentTypeFormDialog {
         durationMinutes: at.durationMinutes,
         price: at.price,
         isDefault: at.isDefault,
-        color: at.color || '#3B82F6',
+        color: at.color || '#2F6FB8',
       });
     }
   }
@@ -86,7 +86,7 @@ export class AppointmentTypeFormDialog {
       durationMinutes: raw.durationMinutes as number,
       price: raw.price ?? 0,
       isDefault: raw.isDefault ?? false,
-      color: raw.color || '#3B82F6',
+      color: raw.color || '#2F6FB8',
     };
 
     const isEditing = this.editing() && !!this.typeId;

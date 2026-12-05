@@ -28,6 +28,7 @@ import { NotificationDto } from '../../core/api/models/notification.model';
 import { NotificationService } from '../../core/ui';
 import { BillingBanner } from './billing-banner';
 import { ClinicalStatusBanner } from './clinical-status-banner';
+import { notificationDestination } from './notification-destination';
 import { globalLoadingSignal } from '../../core/http/loading.interceptor';
 import { OverlayLayerService } from '../overlay-layer.service';
 
@@ -36,6 +37,12 @@ interface NavItem {
   icon: string;
   route: string;
   permission?: string;
+  /**
+   * Destino del área del paciente: se muestra sólo a quien es paciente en el
+   * centro activo. Sus pantallas no dependen de un permiso (el rol del
+   * paciente apenas trae alguno), sino de ser paciente.
+   */
+  audience?: 'patient';
   /**
    * Marca el destino como activo solo en su ruta exacta. Lo necesitan los
    * destinos que son prefijo de otro: sin esto se encenderían los dos a la vez.
@@ -61,9 +68,9 @@ const NAV_ITEMS: NavItem[] = [
   // TODO(V45): "Mis Pacientes" oculto temporalmente para todos los roles (reactivar cuando se implemente del todo).
   // { labelKey: 'my_patients', icon: 'fa-solid fa-user-group', route: '/my-patients', permission: 'MY_PATIENTS' },
   // Paciente
-  { labelKey: 'my_diet', icon: 'fa-solid fa-utensils', route: '/my-diet', permission: 'VIEW_MENU' },
-  { labelKey: 'shopping_list', icon: 'fa-solid fa-cart-shopping', route: '/shopping-lists', permission: 'VIEW_MENU' },
-  { labelKey: 'evolution', icon: 'fa-solid fa-chart-line', route: '/evolution', permission: 'VIEW_EVOLUTION' },
+  { labelKey: 'my_diet', icon: 'fa-solid fa-utensils', route: '/my-diet', audience: 'patient' },
+  { labelKey: 'shopping_list', icon: 'fa-solid fa-cart-shopping', route: '/shopping-lists', audience: 'patient' },
+  { labelKey: 'evolution', icon: 'fa-solid fa-chart-line', route: '/evolution', audience: 'patient' },
   // Consulta: el día a día con los pacientes.
   { labelKey: 'patients', icon: 'fa-solid fa-hospital-user', route: '/patients', permission: 'VIEW_USER', group: 'clinic' },
   { labelKey: 'appointments', icon: 'fa-solid fa-calendar-days', route: '/appointments', permission: 'VIEW_APPOINTMENTS', group: 'clinic' },
@@ -372,55 +379,22 @@ export class Shell implements OnInit, OnDestroy, AfterViewInit {
     this.markNotificationRead(notification);
     this.closeNotificationsMenu();
 
-    const type = notification.data?.['type'] ?? '';
-    if (type === 'CHAT_MESSAGE') {
-      this.router.navigate(['/chat/threads']);
-      return;
+    const destination = notificationDestination(notification.data, this.activeTenant()?.userType);
+    if (destination) {
+      this.router.navigate(destination.commands, { queryParams: destination.queryParams });
     }
-    if (type === 'MEASUREMENT_SUBMITTED') {
-      // El paciente subió una medición: se abre su ficha en la pestaña de mediciones.
-      const patientId = notification.data?.['patientId'];
-      if (patientId) {
-        this.router.navigate(['/users', patientId], { queryParams: { tab: 'measurements' } });
-      }
-      return;
-    }
-    if (type === 'CONSENT_REVOKED') {
-      // El paciente revocó el consentimiento: se abre su ficha en la pestaña
-      // de consentimiento para revisar el estado y el historial.
-      const patientId = notification.data?.['patientId'];
-      if (patientId) {
-        this.router.navigate(['/users', patientId], { queryParams: { tab: 'consent' } });
-      }
-      return;
-    }
-    if (type === 'FORM_COMPLETED') {
-      // El paciente completó un formulario: se abre su ficha en la pestaña
-      // Formularios con esa asignación ya abierta.
-      const patientId = notification.data?.['patientId'];
-      const assignmentId = notification.data?.['entityId'];
-      if (patientId) {
-        this.router.navigate(['/users', patientId], {
-          queryParams: assignmentId
-            ? { tab: 'forms', assignment: assignmentId }
-            : { tab: 'forms' },
-        });
-      }
-      return;
-    }
-    if (type.startsWith('APPOINTMENT_') || type === 'CALENDAR_NOTE_REMINDER') {
-      this.router.navigate(['/appointments']);
-      return;
-    }
-    // Cualquier tipo desconocido (aviso nuevo del backend) se ignora: el buzón
-    // ya lo lista y no debe romper la navegación.
   }
 
+  /**
+   * Propuestas de reagenda pendientes en la agenda del profesional. Es una
+   * bandeja del staff: el paciente también trae `VIEW_APPOINTMENTS` (para ver
+   * sus citas), pero no tiene agenda propia que consultar.
+   */
   loadProposals() {
     const tenantId = this.activeTenant()?.tenantId;
     const userId = this.user()?.id;
     const hasPermission = this.permissionsService.has('VIEW_APPOINTMENTS') || this.permissionsService.has('MANAGE_APPOINTMENTS');
-    if (!tenantId || !userId || !hasPermission) return;
+    if (!tenantId || !userId || !hasPermission || this.tenantCtx.isPatient()) return;
 
     this.appointmentService.getByNutritionist(tenantId, userId, undefined, undefined, 'PROPOSED').subscribe({
       next: (res) => {
@@ -468,6 +442,7 @@ export class Shell implements OnInit, OnDestroy, AfterViewInit {
     if (!tenantId) return [];
 
     return NAV_ITEMS.filter(item => {
+      if (item.audience === 'patient') return this.tenantCtx.isPatient();
       if (!item.permission) return true;
       // VIEW_USER covers both patients and staff
       if (item.permission === 'VIEW_USER') {
@@ -484,9 +459,6 @@ export class Shell implements OnInit, OnDestroy, AfterViewInit {
       //     (roleCode === 'NUTRITIONIST' || roleCode === 'ADMIN') &&
       //     (this.permissionsService.has('VIEW_APPOINTMENTS') || this.permissionsService.has('MANAGE_APPOINTMENTS'));
       // }
-      if (item.permission === 'VIEW_MENU') {
-        return this.activeTenant()?.userType === 'PATIENT';
-      }
       // El chat es una herramienta del nutricionista; los pacientes usan la app.
       if (item.permission === 'MANAGE_CHAT') {
         return this.activeTenant()?.userType === 'STAFF' && this.permissionsService.has('MANAGE_CHAT');
@@ -502,10 +474,6 @@ export class Shell implements OnInit, OnDestroy, AfterViewInit {
           this.activeTenant()?.userType === 'STAFF' &&
           (this.permissionsService.has('MANAGE_RECIPES') || this.permissionsService.has('MANAGE_MENU'))
         );
-      }
-      // La evolución de medidas es una pantalla del propio paciente.
-      if (item.permission === 'VIEW_EVOLUTION') {
-        return this.activeTenant()?.userType === 'PATIENT';
       }
       if (item.permission === 'MANAGE_TENANT') {
         // El panel de plataforma vive en el centro administrador; el
@@ -559,7 +527,10 @@ export class Shell implements OnInit, OnDestroy, AfterViewInit {
    * "Citas" o "Ingresos", que son los destinos realmente frecuentes.
    */
   private static readonly MOBILE_PRIORITY = [
-    '/dashboard', '/my-diet', '/shopping-lists', '/evolution', '/appointments',
+    // Paciente: lo del día a día (dieta, citas, mensajes) va en la barra; la
+    // compra, la evolución y el resto quedan en «Más».
+    '/dashboard', '/my-diet', '/my-appointments', '/my-chat', '/shopping-lists', '/evolution',
+    '/appointments',
     '/chat/threads', '/patients', '/menus', '/revenue', '/staff', '/templates', '/recipes', '/forms', '/settings', '/billing',
     '/admin',
   ];

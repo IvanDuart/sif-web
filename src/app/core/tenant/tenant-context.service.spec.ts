@@ -58,4 +58,25 @@ describe('TenantContextService · estado clínico', () => {
     expect(ctx.clinicalStatus()).toBeNull();
     expect(ctx.isReadOnlyPatient()).toBeFalse();
   });
+
+  it('solo el paciente activo o en alta en curso escribe sus propios datos', () => {
+    const expected: [ClinicalStatus | null, boolean][] = [
+      ['ACTIVE', true],
+      ['ONBOARDING', true],
+      ['PAUSED', false],
+      ['DISCHARGED', false],
+      ['DROPPED_OUT', false],
+    ];
+    for (const [status, canWrite] of expected) {
+      signIn('PATIENT', status);
+      expect(ctx.isPatient()).toBeTrue();
+      expect(ctx.canWriteOwnData()).withContext(String(status)).toBe(canWrite);
+    }
+  });
+
+  it('el staff no escribe «datos propios» de paciente', () => {
+    signIn('STAFF', null);
+    expect(ctx.isPatient()).toBeFalse();
+    expect(ctx.canWriteOwnData()).toBeFalse();
+  });
 });

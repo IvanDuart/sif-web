@@ -641,7 +641,7 @@
                           <dl class="mt-2 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
                             @for (detail of details; track detail.label) {
                               <div class="flex items-baseline justify-between gap-2">
-                                <dt class="min-w-0 text-[12.5px] leading-snug text-surface-400">{{ t(detail.label) }}</dt>
+                                <dt class="min-w-0 text-xs leading-snug text-surface-400">{{ t(detail.label) }}</dt>
                                 <dd class="shrink-0 tabular-nums">{{ detail.value }}</dd>
                               </div>
                             }
@@ -819,7 +819,7 @@
                       <div class="text-xs text-surface-400">{{ t(cell.labelKey) }}</div>
                       <div class="mt-0.5 flex flex-wrap items-baseline gap-2">
                         <span class="font-display text-xl font-bold leading-none tracking-tight tabular-nums text-surface-900 dark:text-surface-0">
-                          {{ cell.value ?? '—' }}<span class="ml-0.5 font-sans text-[12.5px] font-normal text-surface-400">{{ cell.unit }}</span>
+                          {{ cell.value ?? '—' }}<span class="ml-0.5 font-sans text-xs font-normal text-surface-400">{{ cell.unit }}</span>
                         </span>
                         <span tuiBadge size="s" [appearance]="cell.badgeAppearance">
                           {{ cell.classification || t('measurements.range_status_' + cell.status) }}
@@ -962,7 +962,7 @@
                     <div class="divide-y divide-line overflow-hidden rounded-md border border-line">
                       @for (seg of segmentalRows(); track seg.id) {
                         <div class="grid grid-cols-[110px_1fr_auto] items-center gap-3.5 bg-surface-0 dark:bg-surface-800 px-3.5 py-3">
-                          <span class="truncate text-[13.5px] text-surface-800 dark:text-surface-200">
+                          <span class="truncate text-[13px] text-surface-800 dark:text-surface-200">
                             {{ seg.label }}
                             @if (seg.estimatedMass) {
                               <em
@@ -977,7 +977,7 @@
                           } @else {
                             <span></span>
                           }
-                          <span class="whitespace-nowrap text-right text-[13.5px] tabular-nums text-surface-800 dark:text-surface-200">
+                          <span class="whitespace-nowrap text-right text-[13px] tabular-nums text-surface-800 dark:text-surface-200">
                             {{ seg.primaryText }}
                             @if (seg.secondaryText) {
                               <em class="ml-1.5 text-xs not-italic text-surface-400">{{ seg.secondaryText }}</em>
@@ -1198,7 +1198,7 @@
                               [ngModel]="getChecklistValue(field.id)"
                               (ngModelChange)="onCheckboxToggle(field.id, $event)" />
                             <i [class]="field.icon" aria-hidden="true"></i>
-                            <span class="text-[13.5px] font-medium text-surface-900 dark:text-surface-0">
+                            <span class="text-[13px] font-medium text-surface-900 dark:text-surface-0">
                               {{ t('patient_profile.' + camelToSnake(field.id)) }}
                             </span>
                           </label>

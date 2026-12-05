@@ -38,7 +38,7 @@
   border: 1px solid color-mix(in srgb, var(--p-primary-500) 35%, transparent);
   background: color-mix(in srgb, var(--p-primary-500) 10%, transparent);
   color: var(--p-primary-700);
-  font-size: 0.6875rem;
+  font-size: 0.71875rem; // 11,5 px, el mínimo de la guía
   font-weight: 600;
   line-height: 1.4;
   cursor: pointer;
@@ -99,7 +99,7 @@ button.menu-table__meal-text {
 .menu-table__meal-macros {
   display: block;
   margin-top: 0.25rem;
-  font-size: 0.6875rem;
+  font-size: 0.71875rem; // 11,5 px, el mínimo de la guía
   font-variant-numeric: tabular-nums;
   color: var(--p-surface-400);
 }

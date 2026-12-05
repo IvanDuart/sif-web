@@ -15,7 +15,7 @@
       <div class="flex items-start gap-4 flex-1 min-w-0">
         <div class="p-3 bg-primary-500 text-primary-contrast-color rounded-lg flex flex-col items-center justify-center min-w-[64px]">
           <span class="text-xs uppercase font-bold">{{ formatMonth(appt.startTime) }}</span>
-          <span class="text-2xl font-black leading-none font-mono">{{ formatDay(appt.startTime) }}</span>
+          <span class="font-display text-2xl font-bold leading-none tabular-nums">{{ formatDay(appt.startTime) }}</span>
         </div>
         <div class="flex-1 min-w-0">
           <p class="text-sm font-semibold text-surface-900 dark:text-surface-0 truncate">
@@ -38,10 +38,12 @@
           }
         </div>
       </div>
-      <button tuiButton appearance="secondary" size="s" (click)="reschedule(appt)" class="self-center flex items-center gap-1.5 whitespace-nowrap">
-        <i class="fa-solid fa-calendar-check text-xs"></i>
-        {{ t('appointments.reschedule') }}
-      </button>
+      @if (canReschedule()) {
+        <button tuiButton appearance="secondary" size="s" (click)="reschedule(appt)" class="self-center flex items-center gap-1.5 whitespace-nowrap">
+          <i class="fa-solid fa-calendar-check text-xs"></i>
+          {{ t('appointments.reschedule') }}
+        </button>
+      }
     </div>
   } @else {
     <div class="text-center py-6 text-surface-400 flex flex-col items-center justify-center">

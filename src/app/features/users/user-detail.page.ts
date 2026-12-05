@@ -475,9 +475,10 @@ export default class UserDetailPage implements OnInit, OnDestroy {
    */
   assignedNutritionist = signal<{ id: string | null; name: string | null }>({ id: null, name: null });
 
+  /** El paciente activa sus propios menús, salvo en pausa, de alta o en abandono. */
   canActivateMenus = computed(() =>
     this.canManageMenu() ||
-    (this.user()?.userType === 'PATIENT' && this.authService.user()?.id === this.userId)
+    (this.tenantCtx.canWriteOwnData() && this.authService.user()?.id === this.userId)
   );
 
   canDownloadCompositionPdf = computed(() =>

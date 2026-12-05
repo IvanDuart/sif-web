@@ -60,7 +60,7 @@ import { COVER_MS, REVEAL_MS, RouteVeilService } from './route-veil';
       border-radius: 999px;
       background: var(--surface, #fff);
       box-shadow: var(--shadow-float, 0 8px 24px rgb(31 29 26 / 6%));
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--ink-1);
     }
 

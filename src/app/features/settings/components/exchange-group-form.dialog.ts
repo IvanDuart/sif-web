@@ -37,7 +37,7 @@ export class ExchangeGroupFormDialog {
   readonly form = this.fb.group({
     code: ['', [Validators.required, Validators.maxLength(12)]],
     name: ['', [Validators.required, Validators.maxLength(80)]],
-    colorHex: ['#22c55e'],
+    colorHex: ['#12957A'],
   });
 
   save(): void {

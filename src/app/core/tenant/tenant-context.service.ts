@@ -58,6 +58,20 @@ export class TenantContextService {
     return status !== null && CLINICAL_STATUS_READ_ONLY.includes(status);
   });
 
+  /** El usuario es paciente en el centro activo. */
+  isPatient = computed(() => this.currentMembership()?.userType === 'PATIENT');
+
+  /**
+   * El paciente puede escribir sobre sus propios datos (agua, diario,
+   * mediciones, chat, formularios, consentimiento, citas).
+   *
+   * Esas escrituras no llevan código de permiso: el backend las autoriza por
+   * ser del propio usuario (acceso propio) y las rechaza en los estados de solo
+   * lectura. Es la excepción documentada a «toda mutación lleva un permiso»
+   * (`architecture.md`).
+   */
+  canWriteOwnData = computed(() => this.isPatient() && !this.isReadOnlyPatient());
+
   permissions = computed(() => {
     const membership = this.currentMembership();
     return new Set(membership?.permissions || []);

@@ -43,14 +43,14 @@ import { TuiSkeleton } from '@taiga-ui/kit';
         <div class="space-y-6 lg:col-span-2">
           @for (item of items(); track item) {
             <div class="data-card space-y-5">
-              <p class="text-[17px]" [tuiSkeleton]="'Título de la sección'"></p>
+              <p class="text-[18px]" [tuiSkeleton]="'Título de la sección'"></p>
               <div class="h-14 rounded-md" [tuiSkeleton]="true"></div>
               <div class="h-14 rounded-md" [tuiSkeleton]="true"></div>
             </div>
           }
         </div>
         <div class="data-card space-y-4">
-          <p class="text-[17px]" [tuiSkeleton]="'Logo'"></p>
+          <p class="text-[18px]" [tuiSkeleton]="'Logo'"></p>
           <div class="h-40 rounded-md" [tuiSkeleton]="true"></div>
         </div>
       </div>
@@ -60,7 +60,7 @@ import { TuiSkeleton } from '@taiga-ui/kit';
           <div class="overflow-hidden rounded-lg border border-line bg-surface-0 dark:bg-surface-800">
             <div class="h-40" [tuiSkeleton]="true"></div>
             <div class="space-y-2 p-4">
-              <p class="text-[15px]" [tuiSkeleton]="'Nombre de la receta'"></p>
+              <p class="text-[14.5px]" [tuiSkeleton]="'Nombre de la receta'"></p>
               <p class="text-[13px]" [tuiSkeleton]="'4 personas · 30 min'"></p>
             </div>
           </div>

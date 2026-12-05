@@ -85,7 +85,7 @@ export class MarkdownInlineText {
       }
 
       .markdown-body {
-        font-size: 0.9rem;
+        font-size: 0.875rem;
         line-height: 1.6;
         overflow-wrap: anywhere;
       }
@@ -99,15 +99,15 @@ export class MarkdownInlineText {
       }
 
       h2 {
-        font-size: 1.35rem;
+        font-size: 1.1875rem;
       }
 
       h3 {
-        font-size: 1.15rem;
+        font-size: 1.125rem;
       }
 
       h4 {
-        font-size: 1rem;
+        font-size: 0.90625rem;
       }
 
       p {
@@ -143,7 +143,7 @@ export class MarkdownInlineText {
         margin: 0.75em 0;
         padding: 0.7rem 0.85rem;
         border-radius: 8px;
-        background: var(--primary-soft, rgb(0 0 0 / 6%));
+        background: var(--primary-soft, #edf2f0);
         overflow-x: auto;
       }
 
@@ -155,7 +155,7 @@ export class MarkdownInlineText {
       :not(pre) > code {
         padding: 1px 4px;
         border-radius: 4px;
-        background: var(--primary-soft, rgb(0 0 0 / 6%));
+        background: var(--primary-soft, #edf2f0);
       }
 
       a {
@@ -166,7 +166,7 @@ export class MarkdownInlineText {
       hr {
         margin: 1rem 0;
         border: 0;
-        border-top: 1px solid rgb(0 0 0 / 12%);
+        border-top: 1px solid var(--line, #eae7e1);
       }
 
       .empty {

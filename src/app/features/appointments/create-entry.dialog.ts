@@ -46,7 +46,7 @@ type EntryKind = 'APPOINTMENT' | CalendarNoteType;
   template: `
     <div *transloco="let t" class="flex flex-col gap-5">
       <fieldset class="flex flex-col gap-2">
-        <legend class="mb-2 text-[12.5px] text-surface-500 dark:text-surface-400">
+        <legend class="mb-2 text-xs text-surface-500 dark:text-surface-400">
           {{ t('calendar_notes.entry_type_label') }}
         </legend>
         <div class="flex flex-wrap gap-2" role="group">
@@ -64,7 +64,7 @@ type EntryKind = 'APPOINTMENT' | CalendarNoteType;
             </button>
           }
         </div>
-        <p class="text-[12.5px] leading-snug text-surface-400">
+        <p class="text-xs leading-snug text-surface-400">
           {{ kind() ? t(hintKey()) : t('calendar_notes.entry_type_prompt') }}
         </p>
       </fieldset>

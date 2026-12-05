@@ -63,12 +63,16 @@
           </div>
 
           <div class="flex flex-wrap gap-2 lg:ml-auto">
-            <button type="button" tuiButton appearance="secondary" size="m" data-mascot-open="recipe-instantiate" (click)="instantiate()">
-              <i class="fa-solid fa-utensils mr-1" aria-hidden="true"></i>
-              {{ t('recipes.instantiate') }}
-            </button>
+            <!-- Instanciar y clonar son del profesional: el paciente llega aquí
+                 desde «Ver receta» de su dieta y sólo la consulta. -->
+            @if (canManage()) {
+              <button type="button" tuiButton appearance="secondary" size="m" data-mascot-open="recipe-instantiate" (click)="instantiate()">
+                <i class="fa-solid fa-utensils mr-1" aria-hidden="true"></i>
+                {{ t('recipes.instantiate') }}
+              </button>
+            }
 
-            @if (isPublic()) {
+            @if (isPublic() && canManage()) {
               <button
                 type="button"
                 tuiButton
@@ -110,7 +114,7 @@
       <div class="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div class="space-y-5">
           <section class="data-card">
-            <h2 class="mb-4 text-base font-bold uppercase tracking-widest text-surface-400">
+            <h2 class="mb-4 text-xs font-semibold uppercase tracking-wider text-surface-400">
               {{ t('recipes.ingredients') }}
             </h2>
             @if (recipe.items.length === 0) {
@@ -137,7 +141,7 @@
           </section>
 
           <section class="data-card">
-            <h2 class="mb-4 text-base font-bold uppercase tracking-widest text-surface-400">
+            <h2 class="mb-4 text-xs font-semibold uppercase tracking-wider text-surface-400">
               {{ t('recipes.steps') }}
             </h2>
             @if (recipe.steps.length === 0) {
@@ -160,7 +164,7 @@
 
           @if (recipe.householdMeasures.length > 0) {
             <section class="data-card">
-              <h2 class="mb-4 text-base font-bold uppercase tracking-widest text-surface-400">
+              <h2 class="mb-4 text-xs font-semibold uppercase tracking-wider text-surface-400">
                 {{ t('recipes.household_measures') }}
               </h2>
               <dl class="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -177,7 +181,7 @@
 
         <aside class="space-y-4">
           <section class="data-card">
-            <h2 class="mb-3 text-base font-bold uppercase tracking-widest text-surface-400">
+            <h2 class="mb-3 text-xs font-semibold uppercase tracking-wider text-surface-400">
               {{ t('recipes.photos') }}
             </h2>
 
@@ -231,7 +235,7 @@
 
           @if (recipe.allergens.length > 0) {
             <section class="data-card">
-              <h2 class="mb-3 text-base font-bold uppercase tracking-widest text-surface-400">
+              <h2 class="mb-3 text-xs font-semibold uppercase tracking-wider text-surface-400">
                 {{ t('recipes.allergens') }}
               </h2>
               <div class="flex flex-wrap gap-1.5">

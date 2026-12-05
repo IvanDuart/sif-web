@@ -82,7 +82,7 @@
                 </div>
               </td>
               <td tuiTd class="font-medium text-surface-900 dark:text-surface-0">
-                <span class="inline-block size-3 rounded-full mr-2 align-middle" [style.background]="type.color || '#3B82F6'"></span>{{ type.name }}
+                <span class="inline-block size-3 rounded-full mr-2 align-middle" [style.background]="type.color || '#2F6FB8'"></span>{{ type.name }}
               </td>
               <td tuiTd class="tabular-nums text-surface-500 dark:text-surface-400">{{ type.durationMinutes }} min</td>
               <td tuiTd class="tabular-nums text-surface-500 dark:text-surface-400">{{ formatPrice(type.price) }}</td>
@@ -108,7 +108,7 @@
         <div class="rounded-md border border-line bg-surface-0 p-3 dark:bg-surface-800">
           <div class="flex items-start justify-between gap-2">
             <p class="font-medium text-surface-900 dark:text-surface-0">
-              <span class="inline-block size-3 rounded-full mr-2 align-middle" [style.background]="type.color || '#3B82F6'"></span>{{ type.name }}
+              <span class="inline-block size-3 rounded-full mr-2 align-middle" [style.background]="type.color || '#2F6FB8'"></span>{{ type.name }}
             </p>
             <span tuiBadge [appearance]="type.isActive ? 'positive' : 'neutral'">
               {{ type.isActive ? t('diets.active') : t('diets.inactive') }}

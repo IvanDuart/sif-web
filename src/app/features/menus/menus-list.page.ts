@@ -64,9 +64,8 @@ export default class MenusListPage implements OnInit {
   }
 
   canManageMenu = computed(() => this.permissionsService.has('MANAGE_MENU'));
-  canActivateMenu = computed(() =>
-    this.canManageMenu() || this.tenantCtx.currentMembership()?.userType === 'PATIENT'
-  );
+  /** El paciente activa sus propios menús, salvo en pausa, de alta o en abandono. */
+  canActivateMenu = computed(() => this.canManageMenu() || this.tenantCtx.canWriteOwnData());
 
   /**
    * El paciente solo ve sus menús; el staff ve los de todo el centro, así que

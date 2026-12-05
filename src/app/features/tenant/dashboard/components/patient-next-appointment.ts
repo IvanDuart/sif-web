@@ -32,6 +32,9 @@ export class PatientNextAppointment implements OnInit {
   loading = signal(false);
   nextAppointment = signal<AppointmentDto | null>(null);
 
+  /** En pausa, de alta o en abandono el backend rechaza el reagendado: no se ofrece. */
+  readonly canReschedule = this.tenantCtx.canWriteOwnData;
+
   ngOnInit() {
     this.loadNextAppointment();
     this.listenToAppointmentChanges();

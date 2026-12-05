@@ -19,7 +19,7 @@
               {{ getInitials(u) }}
             </div>
             <div>
-              <h1 class="text-2xl font-display font-bold tracking-tight text-balance mb-1">{{ u.firstName }} {{ u.lastName }}</h1>
+              <h1 class="mb-1 font-display text-[26px] font-bold leading-tight tracking-tight text-balance">{{ u.firstName }} {{ u.lastName }}</h1>
               <p class="text-surface-500 text-sm mb-0">{{ u.email }}</p>
             </div>
           </div>
@@ -141,7 +141,7 @@
                 <i class="fa-solid fa-user-injured"></i>
               </div>
               <div>
-                <p class="text-2xl font-bold font-mono leading-none">{{ portfolioCount() }}</p>
+                <p class="font-display text-2xl font-bold leading-none tabular-nums">{{ portfolioCount() }}</p>
                 <p class="text-xs text-surface-500 mt-1">{{ t('staff.kpi_portfolio') }}</p>
               </div>
             </div>
@@ -150,7 +150,7 @@
                 <i class="fa-solid fa-clipboard-check"></i>
               </div>
               <div>
-                <p class="text-2xl font-bold font-mono leading-none">
+                <p class="font-display text-2xl font-bold leading-none tabular-nums">
                   {{ attendanceSampleSize() > 0 ? attendanceRate() + '%' : '—' }}
                 </p>
                 <p class="text-xs text-surface-500 mt-1">
@@ -166,7 +166,7 @@
                 <i class="fa-solid fa-calendar-check"></i>
               </div>
               <div>
-                <p class="text-2xl font-bold font-mono leading-none">{{ upcomingAppointments().length }}</p>
+                <p class="font-display text-2xl font-bold leading-none tabular-nums">{{ upcomingAppointments().length }}</p>
                 <p class="text-xs text-surface-500 mt-1">{{ t('staff.kpi_upcoming') }}</p>
               </div>
             </div>
@@ -218,7 +218,7 @@
                               </div>
                             </td>
                             <td tuiTd>
-                              <span class="text-sm font-mono" [class.text-surface-400]="!patient.nextAppointment">
+                              <span class="text-sm tabular-nums" [class.text-surface-400]="!patient.nextAppointment">
                                 {{ patient.nextAppointment ? formatInstantWithTime(patient.nextAppointment) : t('patients.my_no_appointments') }}
                               </span>
                             </td>
@@ -253,7 +253,7 @@
                         </div>
                         <div class="mt-2 pt-2 border-t border-surface-100 dark:border-surface-800 flex justify-between gap-2 text-sm">
                           <span class="text-surface-500">{{ t('patients.my_next_appointment') }}</span>
-                          <span class="font-mono" [class.text-surface-400]="!patient.nextAppointment">
+                          <span class="tabular-nums" [class.text-surface-400]="!patient.nextAppointment">
                             {{ patient.nextAppointment ? formatInstantWithTime(patient.nextAppointment) : t('patients.my_no_appointments') }}
                           </span>
                         </div>
@@ -291,7 +291,7 @@
                             {{ appointment.patientName || t('appointments.no_patient') }}
                           </p>
                           <p class="text-xs text-surface-500 mb-0">
-                            <span class="font-mono">{{ formatInstantWithTime(appointment.startTime) }}</span>
+                            <span class="tabular-nums">{{ formatInstantWithTime(appointment.startTime) }}</span>
                             @if (appointment.typeName) {
                               · {{ appointment.typeName }}
                             }

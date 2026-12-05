@@ -379,12 +379,12 @@ Los problemas importantes no son estéticos: son de **robustez del arranque**, *
 > | 5 | Integridad | 3/4 | 3/4 | Carga, vacío y error unificados. Queda la dispersión de tamaños de letra (todos ≥ 11,5 px). |
 > | | **Total** | **13/20** | **16/20** | Por debajo del objetivo de 17. |
 >
-> **El detector usa una referencia obsoleta:** `impeccable detect` mide contra `DESIGN.md`, que está sustituido por `design/guia-diseno.md`. Por eso da como fuera de escala valores que la Guía sí recoge, como 11,5 px (123 avisos de tamaño y 140 de color). Antes de usar sus números como criterio, hay que actualizar `DESIGN.md` a partir de la Guía (`$impeccable document`).
+> **Corrección (2026-12-05):** se dijo que `impeccable detect` medía contra un `DESIGN.md` obsoleto. No era así: `DESIGN.md` ya estaba alineado con la Guía. El problema era que su escala tipográfica solo recogía 6 tamaños y no incluía el mínimo de 11,5 px ni los tamaños de cifras, navegación y controles, así que el detector los marcaba todos.
 >
 > **Para llegar a ≥ 17:**
 > 1. ✅ Pasar las paletas de los gráficos y de los estados a tokens de la Guía (Theming 4/4). Ver «Paso 1 hecho» abajo.
 > 2. Tema de Keycloak alineado con la Guía y con «¿Olvidaste tu contraseña?», en el servidor de Keycloak (Accesibilidad).
-> 3. Pasada de `typeset` para reducir la escala de tamaños (Integridad).
+> 3. ✅ Pasada de `typeset` para reducir la escala de tamaños (Integridad). Ver «Paso 3 hecho» abajo.
 
 > **Paso 1 hecho — paletas a tokens (2026-12-05):**
 > - **Gráficos:** las series corporales leen `--chart-1…9` (`src/styles.less`) en el momento de pintar, con un juego propio para modo oscuro. Ambas paletas pasan el validador de color de datos (ΔE ≥ 8 entre series contiguas con daltonismo, ≥ 15 con visión normal, ≥ 3:1 sobre `--surface`). El peso sigue el color del centro. «Pendiente de revisar» usa `--warn` (es un estado, no una serie).
@@ -392,6 +392,14 @@ Los problemas importantes no son estéticos: son de **robustez del arranque**, *
 > - **Sueltos:** aviso de menú incompleto con `--warn-soft`/`--warn-text`; respaldos de `markdown-view` y de los gráficos con los valores de la Guía; texto de eventos del paciente con `--ink`.
 > - **Mascota, excepción deliberada:** los ~120 colores de `mascot-orb` y de los trajes son ilustración (piel, ropa, accesorios), no interfaz, y no se tokenizan. Su interfaz (bandeja, chips, botones) ya usaba tokens.
 > - Verificado con Playwright en claro y oscuro (`/evolution`, `/appointments`). Tests de `METRIC_SERIES` en `chart-config.spec.ts`.
+
+> **Paso 3 hecho — escala tipográfica cerrada (2026-12-05):**
+> - **`DESIGN.md` actualizado:** escala completa en el frontmatter (cifras 36/30/24, títulos 32/26, 19, 18, 16, 14,5, 14, 13, 12 y 11,5 px), paleta de gráficos, radios 4 y 20 px, y lo decidido en las fases 6 y 7 (relleno `--accent-fill`, botones de icono en tinta neutra, deshabilitado neutro, raíl con `tuiHint`, menú «Más acciones»). Nuevas reglas: *Closed-Scale*, *No-Mono* y *Status-Is-Not-A-Series*. Sidecar `.impeccable/design.json` regenerado.
+> - **Código:** 12,5 → 12 px y 13,5 → 13 px (mismo papel, 25 archivos); 11 px → 11,5 px en el editor de menús; títulos sueltos a su paso (21 → 19, 17 → 18/19, 22 → 26, 30 → 32, 15/15,5 → 14,5, markdown a 19/18/14,5); cifras de KPI y fechas sin `font-mono` (cifras tabulares en Satoshi/Inter); etiquetas de sección del recetario a 12 px en mayúsculas en lugar de 16 px.
+> - **Colores de sugerencia** de tipos de cita, horarios y grupos de intercambio: paleta de gráficos en lugar de Tailwind (los colores ya guardados no cambian).
+> - **Detector:** avisos de tamaño 119 → 17, y los 17 son glifos de icono, el SVG escalado de la composición segmental y un icono de 64 px. Avisos de color 124 → 99 + ilustración: los 99 son `rgb(0, 0, 0)`, el color por defecto que el detector asume sin hojas de estilo (falso positivo); el resto es la ilustración de la mascota (excepción documentada).
+> - **Re-puntuación:** Theming 4 (paletas en tokens) e Integridad 4 (escala cerrada y documentada) → **18/20** (Acceso 3, Rendimiento 3, Theming 4, Responsive 4, Integridad 4). Lo que falta para 4 en Acceso es el tema de Keycloak (servidor).
+> - Pendiente detectado: la ficha de Equipo aún tiene «Restablecer contraseña» como botón suelto; la de paciente ya lo lleva en «Más acciones».
 
 ---
 

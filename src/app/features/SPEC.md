@@ -15,11 +15,14 @@ There is one folder per business area. Each folder owns its pages (lazy-loaded, 
 `*.page.ts`), its dialogs (`*.dialog.ts`) and its local components:
 
 - **Staff side:** `patients`, `users` (patient/user detail), `staff`, `menus`, `templates`,
-  `shopping-lists`, `appointments`, `chat` (staff-only, enforced by `chatGuard`), `revenue`,
+  `shopping-lists`, `appointments`, `chat` (staff inbox, enforced by `chatGuard`), `revenue`,
   `settings` (tenant branding), `billing` (subscription, invoices and the suspension screen, gated
   by `VIEW_BILLING`), `tenant` (dashboard), `admin` (platform admins manage tenant properties and
   platform billing from a unified list at `/admin` and detail at `/admin/:tenantId`), `help`.
-- **Patient side** (read-mostly): `my-diet`, `evolution`, `shopping-lists`.
+- **Patient side:** `my-diet`, `evolution`, `shopping-lists`, and the patient branch of the
+  `tenant` dashboard. The patient is getting the same self-service as in the mobile app (see
+  `product`); new patient pages are `/my-…` routes behind `patientGuard`, and their writes are gated
+  by `canWriteOwnData()` (see `architecture`, *Patient self-access*).
 - **Infrastructure:** `error` (not-authorized / not-found) and `sandbox` (an unauthenticated
   playground that boneyard uses to capture skeletons; production builds swap its routes for an empty
   file).

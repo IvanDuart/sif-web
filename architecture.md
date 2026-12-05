@@ -67,6 +67,16 @@ flowchart TD
   `sandbox` route, which production replaces with an empty route file). `src/bones/registry.ts` is
   generated and never edited by hand.
 
+- **Patient self-access.** The patient role carries almost no permission codes (in QA:
+  `VIEW_MENU`, `VIEW_RECIPES`, `VIEW_APPOINTMENTS`, `REQUEST_APPOINTMENT`, `VIEW_SCHEDULE`,
+  `VIEW_HOLIDAY`, `LOG_PATIENT_DIARY`, `VIEW_PATIENT_DIARY`, `VIEW_TENANT_BRANDING`). The backend
+  authorizes water, measurements, chat, forms, consent and the rest because the data belongs to
+  the caller, and rejects those writes with `403 error.clinical_status_read_only` when the patient
+  is paused, discharged or dropped out. The UI mirrors that with
+  `TenantContextService.canWriteOwnData()` (`isPatient() && !isReadOnlyPatient()`). Patient pages
+  live under `/my-…` routes behind `patientGuard`, and patient nav items use `audience: 'patient'`
+  rather than a permission code.
+
 ## Invariants
 
 - `core` and `shared` never import from `features/`. The only `layout` → feature reach is the lazy
@@ -74,7 +84,9 @@ flowchart TD
 - Every API call is tenant-scoped through `TenantContextService.currentTenantId()`. Clients never
   take a tenant id from the URL or from user input.
 - Every mutation in the UI is gated by a permission code (`*appIfPermission` /
-  `PermissionsService.has`). Nav items and guarded routes use the same codes.
+  `PermissionsService.has`). Nav items and guarded routes use the same codes. The one exception is
+  a patient writing their **own** data (see *Patient self-access* below): it is gated by
+  `TenantContextService.canWriteOwnData()` instead.
 - Paginated responses use the Spring `PagedModel` shape (`{ content, page: {…} }`).
 
 ## Known limitations

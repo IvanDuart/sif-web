@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-08T16:45:00Z",
+  "generatedAt": "2026-12-05T12:00:00Z",
   "title": "Design System: SIF Web Clinic",
   "extensions": {
     "colorMeta": {
@@ -134,6 +134,38 @@
       "label": {
         "displayName": "Label",
         "purpose": "Table headers, badges, section labels and navigation captions."
+      },
+      "display-mobile": {
+        "displayName": "Display (mobile)",
+        "purpose": "Page titles below lg and standalone screens."
+      },
+      "figure-hero": {
+        "displayName": "Figure hero",
+        "purpose": "The dashboard's two headline numbers."
+      },
+      "figure-lg": {
+        "displayName": "Figure large",
+        "purpose": "Revenue KPI numbers at lg."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "KPI and stat numbers in tiles; tabular, never monospace."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Taiga buttons, chips and fields at size m."
+      },
+      "subhead": {
+        "displayName": "Subhead",
+        "purpose": "Small headings inside a card."
+      },
+      "nav": {
+        "displayName": "Nav",
+        "purpose": "Sidebar and sheet items, tenant name, primary names in dense lists."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "The 11.5px floor: bottom-nav labels, small badges, macro breakdowns."
       }
     },
     "shadows": [
@@ -279,18 +311,33 @@
     "rules": [
       {
         "name": "The One Accent Rule",
-        "body": "The tenant accent is earned: action, selection, current state and focus. It never decorates illustrations, borders or backgrounds for brand.",
+        "body": "The tenant accent is earned: action, selection, current state and focus. It never decorates illustrations, borders or backgrounds \"for brand\".",
         "section": "colors"
       },
       {
         "name": "The Contrast Pair Rule",
-        "body": "Light-mode accent controls use white by brand decision — including light tenant accents, where contrast is accepted below AA. Everywhere else (dark mode, avatars, skip link, chat, status fills) the computed on-* pair governs.",
+        "body": "Light-mode accent controls write white by brand decision, and the fill behind that white is `--accent-fill`: the tenant color darkened by `ThemeService` only as far as needed for 4.5:1 (#FA6400 becomes #C85000; an already-dark color stays as is). The brand itself is untouched everywhere else. In dark mode and on non-button surfaces (avatars, skip link, chat, status fills) the computed `on-*` pair governs.",
+        "section": "colors"
+      },
+      {
+        "name": "The Status-Is-Not-A-Series Rule",
+        "body": "`ok`, `warn`, `err` and `info` are never a chart series; a series color never signals a state. \"Pending review\" points are a state, so they use `warn`.",
         "section": "colors"
       },
       {
         "name": "The Warm Ink Rule",
         "body": "Text is warm near-black, never #000; surfaces are warm paper, never cold slate. The two exceptions are pure white cards and the accent itself.",
         "section": "colors"
+      },
+      {
+        "name": "The Closed-Scale Rule",
+        "body": "Text uses only these sizes: 36, 30 and 24 (figures), 32 and 26 (page titles), 19, 18, 16, 14.5, 14, 13, 12 and 11.5px. Half-pixel variants of a role (12.5, 13.5) are not separate steps. A new size is a design-system change, not a local fix. Icon glyph sizes are not text and are exempt.",
+        "section": "typography"
+      },
+      {
+        "name": "The No-Mono Rule",
+        "body": "Numbers and dates align with `tabular-nums` in Inter or Satoshi. Monospace is only for machine strings: IDs, hashes, version numbers.",
+        "section": "typography"
       },
       {
         "name": "The 11.5px Floor",
@@ -324,20 +371,20 @@
       }
     ],
     "dos": [
-      "Do use Taiga UI v5 for every button, input, badge, chip, table and dialog; the custom layer is for layout and tokens, not replacement controls.",
-      "Do derive every accent shade from --brand-primary and let the theme service compute on-accent text for each tenant.",
-      "Do keep the accent for action, selection, current state and focus; let warm neutrals carry the rest. In light mode, accent controls write white; in dark mode they use the computed pair.",
-      "Do separate surfaces with a 1px hairline and reserve shadow-float for dialogs, menus, toasts and the assistant.",
-      "Do keep body text at 14px, labels at 12.5px and nothing readable below 11.5px; use tabular numerals for data.",
-      "Do keep the content within 1500px and let tables scroll inside their frame rather than the page."
+      "**Do** use Taiga UI v5 for every button, input, badge, chip, table and dialog; the custom layer is for layout and tokens, not replacement controls.",
+      "**Do** derive every accent shade from `--brand-primary` and let the theme service compute on-accent text for each tenant.",
+      "**Do** keep the accent for action, selection, current state and focus; let warm neutrals carry the rest. In light mode, accent controls write white; in dark mode they use the computed pair.",
+      "**Do** separate surfaces with a 1px hairline and reserve `shadow-float` for dialogs, menus, toasts and the assistant.",
+      "**Do** keep body text at 14px, labels at 12px and nothing readable below 11.5px; use tabular numerals for data.",
+      "**Do** keep the content within 1500px and let tables scroll inside their frame rather than the page."
     ],
     "donts": [
-      "Don't use the computed dark text on light-mode primary controls; white is the committed light-mode label. Reserve the computed pair for dark mode and non-button accent surfaces.",
-      "Don't mix Tailwind buttons or native inputs with Taiga components, and don't nest cards.",
-      "Don't use pure black or cold slate; the system is warm-neutral.",
-      "Don't use gradients, glass, wide soft shadows or decorative blur.",
-      "Don't use the accent as a second primary or as decoration on borders and illustrations.",
-      "Don't put readable text below 11.5px, shrink a text role to fit, or use color alone to communicate state."
+      "**Don't** use the computed dark text on light-mode primary controls; white is the committed light-mode label. Reserve the computed pair for dark mode and non-button accent surfaces.",
+      "**Don't** mix Tailwind buttons or native inputs with Taiga components, and don't nest cards.",
+      "**Don't** use pure black or cold slate; the system is warm-neutral.",
+      "**Don't** use gradients, glass, wide soft shadows or decorative blur.",
+      "**Don't** use the accent as a second primary or as decoration on borders and illustrations.",
+      "**Don't** put readable text below 11.5px, shrink a text role to fit, or use color alone to communicate state."
     ]
   }
 }

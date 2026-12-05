@@ -1,7 +1,7 @@
 <div class="p-4" *transloco="let t">
   <!-- Header -->
   <div class="mb-6">
-    <h1 class="text-2xl font-display font-bold tracking-tight text-surface-900 dark:text-surface-0 text-balance">{{ t('patients.my_title') }}</h1>
+    <h1 class="font-display text-[26px] font-bold leading-tight tracking-tight lg:text-[32px] text-surface-900 dark:text-surface-0 text-balance">{{ t('patients.my_title') }}</h1>
     <p class="text-sm text-surface-500 mt-1 max-w-[75ch]">{{ t('patients.my_subtitle') }}</p>
   </div>
 
@@ -12,7 +12,7 @@
         <i class="fa-solid fa-user-injured"></i>
       </div>
       <div>
-        <p class="text-2xl font-bold font-mono leading-none">{{ totalCount() }}</p>
+        <p class="font-display text-2xl font-bold leading-none tabular-nums">{{ totalCount() }}</p>
         <p class="text-xs text-surface-500 mt-1">{{ t('patients.my_total') }}</p>
       </div>
     </div>
@@ -21,7 +21,7 @@
         <i class="fa-solid fa-calendar-check"></i>
       </div>
       <div>
-        <p class="text-2xl font-bold font-mono leading-none">{{ upcomingCount() }}</p>
+        <p class="font-display text-2xl font-bold leading-none tabular-nums">{{ upcomingCount() }}</p>
         <p class="text-xs text-surface-500 mt-1">{{ t('patients.my_upcoming') }}</p>
       </div>
     </div>
@@ -30,7 +30,7 @@
         <i class="fa-solid fa-arrow-rotate-right"></i>
       </div>
       <div>
-        <p class="text-2xl font-bold font-mono leading-none">{{ reactivationCount() }}</p>
+        <p class="font-display text-2xl font-bold leading-none tabular-nums">{{ reactivationCount() }}</p>
         <p class="text-xs text-surface-500 mt-1">{{ t('patients.my_reactivate') }}</p>
       </div>
     </div>
@@ -87,17 +87,17 @@
                     </div>
                   </td>
                   <td tuiTd>
-                    <span class="text-sm font-mono">
+                    <span class="text-sm tabular-nums">
                       {{ patient.lastVisitDate ? formatInstantWithTime(patient.lastVisitDate) : t('patients.my_no_appointments') }}
                     </span>
                   </td>
                   <td tuiTd>
-                    <span class="text-sm font-mono">
+                    <span class="text-sm tabular-nums">
                       {{ patient.lastNoShowDate ? formatInstantWithTime(patient.lastNoShowDate) : '—' }}
                     </span>
                   </td>
                   <td tuiTd>
-                    <span class="text-sm font-mono"
+                    <span class="text-sm tabular-nums"
                       [class.text-surface-400]="!patient.nextAppointment">
                       {{ patient.nextAppointment ? formatInstantWithTime(patient.nextAppointment) : '—' }}
                     </span>
@@ -166,17 +166,17 @@
               <dl class="mt-2 text-sm space-y-1">
                 <div class="flex justify-between gap-2">
                   <dt class="text-surface-500">{{ t('patients.my_last_appointment') }}</dt>
-                  <dd class="font-mono">
+                  <dd class="tabular-nums">
                     {{ patient.lastVisitDate ? formatInstantWithTime(patient.lastVisitDate) : t('patients.my_no_appointments') }}
                   </dd>
                 </div>
                 <div class="flex justify-between gap-2">
                   <dt class="text-surface-500">{{ t('patients.my_last_no_show') }}</dt>
-                  <dd class="font-mono">{{ patient.lastNoShowDate ? formatInstantWithTime(patient.lastNoShowDate) : '—' }}</dd>
+                  <dd class="tabular-nums">{{ patient.lastNoShowDate ? formatInstantWithTime(patient.lastNoShowDate) : '—' }}</dd>
                 </div>
                 <div class="flex justify-between gap-2">
                   <dt class="text-surface-500">{{ t('patients.my_next_appointment') }}</dt>
-                  <dd class="font-mono">{{ patient.nextAppointment ? formatInstantWithTime(patient.nextAppointment) : '—' }}</dd>
+                  <dd class="tabular-nums">{{ patient.nextAppointment ? formatInstantWithTime(patient.nextAppointment) : '—' }}</dd>
                 </div>
               </dl>
               <div class="flex items-center gap-2 justify-end mt-2 pt-2 border-t border-surface-100 dark:border-surface-800">

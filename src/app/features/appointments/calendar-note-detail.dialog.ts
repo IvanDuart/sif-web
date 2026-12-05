@@ -63,7 +63,7 @@ export interface CalendarNoteDetailData {
             }
           </div>
 
-          <p class="text-[13.5px] tabular-nums text-surface-600 dark:text-surface-300">
+          <p class="text-[13px] tabular-nums text-surface-600 dark:text-surface-300">
             <i class="fa-regular fa-clock mr-1.5" aria-hidden="true"></i>{{ when() }}
           </p>
 
@@ -74,13 +74,13 @@ export interface CalendarNoteDetailData {
           }
 
           @if (note().reminderMinutesBefore) {
-            <p class="text-[12.5px] text-surface-400">
+            <p class="text-xs text-surface-400">
               <i class="fa-regular fa-bell mr-1.5" aria-hidden="true"></i>
               {{ t('calendar_notes.reminder_set', { minutes: note().reminderMinutesBefore }) }}
             </p>
           }
 
-          <p class="text-[12.5px] leading-snug text-surface-400">
+          <p class="text-xs leading-snug text-surface-400">
             {{ note().type === 'TIME_BLOCK'
               ? t('calendar_notes.time_block_notice')
               : t('calendar_notes.reminder_no_block_notice') }}

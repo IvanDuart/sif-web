@@ -9,7 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **UI stack:** Taiga UI v5 (`@taiga-ui/*`) for all components, Tailwind CSS for layout/spacing only, Font Awesome 7 icons, Chart.js, FullCalendar, Maskito input masks.
 - **State management:** Angular signals everywhere (`signal`, `computed`, `effect`) — no NgRx/Redux.
 - **Package manager:** npm (node_modules is npm-based, `package-lock.json` is the live lockfile; `pnpm-lock.yaml` is stale).
-- **Design rules are binding:** `design/guia-diseno.md` (spec `design-guide`) is the visual source of truth — warm neutrals, green `#2F5D4F`, Inter + Source Serif 4 — with tokens in `src/styles.less`. `DESIGN.md` (Emerald/Slate, Poppins) is superseded and kept only as history. `PRODUCT.md` is the product goal doc. Every table, button, badge, input, and dialog must use the Taiga UI component.
+- **Design rules are binding:** `design/guia-diseno.md` (spec `design-guide`) is the visual source of truth — warm neutrals, green `#2F5D4F`, Inter + Source Serif 4 — with tokens in `src/styles.less`. `DESIGN.md` is the machine-readable digest of that guide (token frontmatter + rules, read by the impeccable skill and its detector); keep it in sync when tokens or the type scale change. `PRODUCT.md` is the product goal doc. Every table, button, badge, input, and dialog must use the Taiga UI component.
 - **Specs:** the spec graph (`PRODUCT.md` → `architecture.md` → `src/app/**/SPEC.md`) records the product goal, architecture decisions and module boundaries — consult it before changing a boundary.
 
 ## Commands

@@ -59,7 +59,7 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
 .preview__row dt {
@@ -95,7 +95,7 @@
   padding: 0 12px;
   border-radius: var(--r-sm);
   font: inherit;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   cursor: pointer;
   transition: background-color var(--motion-duration-fast, 150ms) var(--motion-ease-out, ease-out),

@@ -56,7 +56,7 @@
   </div>
 
   <!-- Consecuencia del tipo elegido, en palabras -->
-  <p class="text-[12.5px] leading-snug text-surface-500 dark:text-surface-400">
+  <p class="text-xs leading-snug text-surface-500 dark:text-surface-400">
     @if (isTimeBlock()) {
       <i class="fa-regular fa-calendar-xmark mr-1.5" aria-hidden="true"></i>
       {{ t('calendar_notes.time_block_notice') }}
@@ -68,7 +68,7 @@
 
   <!-- Aviso -->
   <fieldset class="flex flex-col gap-2">
-    <legend class="mb-1 text-[12.5px] text-surface-500 dark:text-surface-400">
+    <legend class="mb-1 text-xs text-surface-500 dark:text-surface-400">
       {{ t('calendar_notes.field_reminder') }}
     </legend>
     <div class="flex flex-wrap gap-2">
@@ -85,13 +85,13 @@
       }
     </div>
     @if (reminderMinutes() !== null) {
-      <p class="text-[12.5px] text-surface-400">{{ t('calendar_notes.reminder_hint') }}</p>
+      <p class="text-xs text-surface-400">{{ t('calendar_notes.reminder_hint') }}</p>
     }
   </fieldset>
 
   <!-- Color -->
   <fieldset class="flex flex-col gap-2">
-    <legend class="mb-1 text-[12.5px] text-surface-500 dark:text-surface-400">
+    <legend class="mb-1 text-xs text-surface-500 dark:text-surface-400">
       {{ t('calendar_notes.field_color') }}
     </legend>
     <div class="flex flex-wrap gap-2">
@@ -137,7 +137,7 @@
       {{ saving() ? t('common.loading') : (isEdit() ? t('common.save') : t('common.create')) }}
     </button>
     @if (blockingReason()) {
-      <span class="text-[12.5px] leading-snug text-surface-400">{{ blockingReason() }}</span>
+      <span class="text-xs leading-snug text-surface-400">{{ blockingReason() }}</span>
     }
   </div>
 </div>

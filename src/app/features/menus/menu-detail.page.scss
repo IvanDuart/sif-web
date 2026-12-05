@@ -6,7 +6,7 @@
 // Total de kcal del día, a la derecha del nombre.
 .menu-table__day-kcal {
   margin-inline-start: auto;
-  font-size: 0.6875rem;
+  font-size: 0.71875rem; // 11,5 px, el mínimo de la guía
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--p-surface-500);
@@ -14,7 +14,7 @@
 
 .menu-table__copy-head {
   padding: 0.5rem 0.75rem 0.25rem;
-  font-size: 0.6875rem;
+  font-size: 0.71875rem; // 11,5 px, el mínimo de la guía
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;

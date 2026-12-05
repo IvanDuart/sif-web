@@ -174,7 +174,7 @@
         </div>
 
         @if (allLayersHidden()) {
-          <p class="mb-3 flex flex-wrap items-center gap-2 text-[12.5px] text-surface-500 dark:text-surface-400">
+          <p class="mb-3 flex flex-wrap items-center gap-2 text-xs text-surface-500 dark:text-surface-400">
             <i class="fa-regular fa-eye-slash" aria-hidden="true"></i>
             {{ t('calendar_notes.filter_all_hidden') }}
             <button tuiButton appearance="flat" size="xs" type="button" (click)="showAllLayers()">
@@ -195,7 +195,7 @@
       </div>
 
       <div
-        class="mt-3.5 flex flex-wrap gap-x-[18px] gap-y-2.5 px-1 text-[12.5px] text-surface-400"
+        class="mt-3.5 flex flex-wrap gap-x-[18px] gap-y-2.5 px-1 text-xs text-surface-400"
         [attr.aria-label]="t('appointments.status_label')"
       >
         <span class="inline-flex items-center gap-1.5">

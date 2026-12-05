@@ -220,7 +220,9 @@ export class TenantDashboardComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.computeDateRanges();
-    if (this.canViewAppointments() && this.currentUserId()) {
+    // La agenda del día es la del profesional: el paciente también trae
+    // `VIEW_APPOINTMENTS`, pero su próxima cita la pinta su propia tarjeta.
+    if (this.isStaff() && this.canViewAppointments() && this.currentUserId()) {
       this.loadTodayAppointments();
     }
     this.timer = setInterval(() => this.now.set(Date.now()), 60_000);

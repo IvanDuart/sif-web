@@ -440,7 +440,7 @@ export function measureRest(fab: HTMLElement): { lift: number; tucked: boolean }
     }
 
     .mascot-note strong {
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--ink);
     }
 

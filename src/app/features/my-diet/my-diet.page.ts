@@ -131,7 +131,7 @@ interface DiaryRowVm {
       min-width: 52px;
       padding: 8px 14px;
       border-radius: var(--r-pill);
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 500;
       color: var(--ink-2);
       transition: background-color var(--motion-duration-fast) var(--motion-ease-out),

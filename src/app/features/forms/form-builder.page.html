@@ -6,7 +6,7 @@
         <i class="fa-solid fa-arrow-left mr-1.5" aria-hidden="true"></i>
         {{ t('forms.back_to_list') }}
       </button>
-      <h1 class="font-display text-[26px] font-bold leading-tight tracking-tight text-surface-900 text-balance dark:text-surface-0 lg:text-[30px]">
+      <h1 class="font-display text-[26px] font-bold leading-tight tracking-tight text-surface-900 text-balance dark:text-surface-0 lg:text-[32px]">
         {{ t(pageTitle()) }}
       </h1>
       <p class="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-surface-400">
@@ -119,7 +119,7 @@
             <h2 class="font-display text-lg font-bold tracking-tight text-surface-900 dark:text-surface-0">
               {{ t('forms.questions_title') }}
             </h2>
-            <span class="text-[12.5px] tabular-nums text-surface-400">
+            <span class="text-xs tabular-nums text-surface-400">
               {{ t('forms.questions_count', { count: questions().length, max: 100 }) }}
             </span>
           </div>
@@ -377,7 +377,7 @@
 
               <!-- Errores de la pregunta: cliente y detail del backend -->
               @if (questionIssues(question).length > 0) {
-                <ul class="space-y-1 rounded-md border border-err bg-err-soft px-3.5 py-2.5 text-[12.5px] leading-relaxed text-err-text">
+                <ul class="space-y-1 rounded-md border border-err bg-err-soft px-3.5 py-2.5 text-xs leading-relaxed text-err-text">
                   @for (issue of questionIssues(question); track $index) {
                     <li>
                       <i class="fa-solid fa-circle-exclamation mr-1.5" aria-hidden="true"></i>
@@ -387,7 +387,7 @@
                 </ul>
               }
               @if (serverError(question); as error) {
-                <p class="rounded-md border border-err bg-err-soft px-3.5 py-2.5 text-[12.5px] leading-relaxed text-err-text">
+                <p class="rounded-md border border-err bg-err-soft px-3.5 py-2.5 text-xs leading-relaxed text-err-text">
                   <i class="fa-solid fa-circle-exclamation mr-1.5" aria-hidden="true"></i>{{ error }}
                 </p>
               }
