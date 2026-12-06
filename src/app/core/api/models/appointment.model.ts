@@ -14,10 +14,11 @@ export interface AppointmentDto {
   endTime: string;
   status: AppointmentStatus;
   notes: string | null;
-  /** Precio congelado en el momento de crear la cita (T2). */
-  price?: number;
+  /** Precio congelado en el momento de crear la cita (T2). `null` en las citas
+   *  ajenas que ve un paciente: solo llega la «franja ocupada». */
+  price?: number | null;
   /** Moneda del centro en el momento de crear la cita (p. ej. `EUR`). */
-  currency?: string;
+  currency?: string | null;
   createdAt: string;
   /** Momento en que la cita pasó a `CANCELLED`. `null` si no aplica. */
   cancelledAt?: string | null;

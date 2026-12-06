@@ -569,6 +569,8 @@ export default class UserDetailPage implements OnInit, OnDestroy {
   loadingProfile = signal(false);
   calculatingComposition = signal(false);
   downloadingCompositionPdf = signal(false);
+  /** Id de la medición cuyo PDF se está descargando desde el histórico. */
+  downloadingMeasurementPdfId = signal<string | null>(null);
   /** Menú «Más acciones» de la cabecera (restablecer contraseña). */
   moreActionsOpen = false;
   isSendingResetPassword = signal(false);
@@ -1885,6 +1887,40 @@ export default class UserDetailPage implements OnInit, OnDestroy {
         this.handleCompositionPdfError(err);
       }
     });
+  }
+
+  /**
+   * Descarga el informe PDF de **una** medición concreta del histórico, no el de
+   * la última. Mismo manejo de errores que `downloadCompositionPdf()`; el nombre
+   * sugerido lleva la fecha de la toma.
+   */
+  downloadMeasurementPdf(measurement: BodyMeasurementDto) {
+    const tenantId = this.tenantCtx.currentTenantId();
+    if (!tenantId || !this.userId || !measurement?.id) return;
+
+    this.downloadingMeasurementPdfId.set(measurement.id);
+    this.measurementService.downloadMeasurementPdf(tenantId, this.userId, measurement.id).subscribe({
+      next: (blob) => {
+        this.downloadingMeasurementPdfId.set(null);
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `composicion-corporal-${this.measurementFileDate(measurement.measuredAt)}.pdf`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.downloadingMeasurementPdfId.set(null);
+        this.handleCompositionPdfError(err);
+      }
+    });
+  }
+
+  /** `YYYY-MM-DD` para el nombre del fichero del informe. */
+  private measurementFileDate(measuredAt: string): string {
+    const date = new Date(measuredAt);
+    if (Number.isNaN(date.getTime())) return 'medicion';
+    return date.toISOString().slice(0, 10);
   }
 
   private handleCompositionPdfError(err: HttpErrorResponse) {

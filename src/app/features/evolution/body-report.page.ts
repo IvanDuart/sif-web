@@ -2,7 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
-import { map, of, switchMap, tap } from 'rxjs';
+import { map, of, switchMap } from 'rxjs';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { TuiButton } from '@taiga-ui/core';
 import { TuiBadge, TuiButtonLoading } from '@taiga-ui/kit';
@@ -58,8 +58,9 @@ export default class BodyReportPage implements OnInit {
   readonly latest = signal<BodyMeasurementDto | null>(null);
   readonly downloading = signal(false);
   /**
-   * El PDF del backend sale siempre de `/latest`: si el informe que se ve es de
-   * una toma anterior (la última es del paciente y no trae informe), devuelve 404.
+   * El botón se ofrece en cuanto hay un informe que enseñar: ahora el PDF se
+   * pide para **esa** medición concreta (`/{measurementId}/pdf`), aunque no sea
+   * la última (la última puede ser una toma del paciente sin informe).
    */
   readonly pdfAvailable = signal(false);
 
@@ -148,7 +149,7 @@ export default class BodyReportPage implements OnInit {
       .pipe(
         switchMap((latest) =>
           latest?.bodyCompositionReport
-            ? of(latest).pipe(tap(() => this.pdfAvailable.set(true)))
+            ? of(latest)
             : this.measurementService
                 .list(tenantId, userId, 0, 20)
                 .pipe(map((page) => page?.content?.find((m) => !!m.bodyCompositionReport) ?? latest))
@@ -157,6 +158,8 @@ export default class BodyReportPage implements OnInit {
       .subscribe({
         next: (measurement) => {
           this.latest.set(measurement);
+          // El PDF se pide por id de medición, así que vale cualquiera con informe.
+          this.pdfAvailable.set(!!measurement?.bodyCompositionReport);
           this.state.set('ready');
         },
         error: () => this.state.set('error'),
@@ -172,15 +175,18 @@ export default class BodyReportPage implements OnInit {
   downloadPdf(): void {
     const tenantId = this.tenantCtx.currentTenantId();
     const userId = this.authService.user()?.id;
-    if (!tenantId || !userId) return;
+    const measurement = this.latest();
+    if (!tenantId || !userId || !measurement?.id) return;
     this.downloading.set(true);
-    this.measurementService.downloadCompositionPdf(tenantId, userId).subscribe({
+    // PDF de la medición que se está viendo, no del «último» del backend: el
+    // informe puede ser de una toma anterior a la última del paciente.
+    this.measurementService.downloadMeasurementPdf(tenantId, userId, measurement.id).subscribe({
       next: (blob) => {
         this.downloading.set(false);
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = 'composicion-corporal.pdf';
+        link.download = `composicion-corporal-${this.pdfFileDate(measurement.measuredAt)}.pdf`;
         link.click();
         setTimeout(() => URL.revokeObjectURL(url), 10000);
       },
@@ -190,5 +196,11 @@ export default class BodyReportPage implements OnInit {
         if (error.status === 404) this.notify.warning(this.transloco.translate('body_report.pdf_unavailable'));
       },
     });
+  }
+
+  /** `YYYY-MM-DD` de la toma para el nombre del fichero. */
+  private pdfFileDate(measuredAt: string): string {
+    const date = new Date(measuredAt);
+    return Number.isNaN(date.getTime()) ? 'informe' : date.toISOString().slice(0, 10);
   }
 }

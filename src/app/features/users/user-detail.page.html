@@ -126,7 +126,7 @@
                acción escrita, donde caben otras acciones poco frecuentes. -->
           <div
             *appIfPermission="'MANAGE_USER'"
-            class="inline-block"
+            class="ml-auto inline-block"
             [tuiDropdown]="moreActions"
             tuiDropdownAlign="end"
             tuiDropdownLimitWidth="min"
@@ -590,6 +590,23 @@
                                 </ng-template>
                               </div>
                             }
+                            @if (canDownloadCompositionPdf()) {
+                              <button
+                                type="button"
+                                tuiIconButton
+                                appearance="flat"
+                                size="s"
+                                class="ml-0.5"
+                                (click)="downloadMeasurementPdf(m)"
+                                [disabled]="downloadingMeasurementPdfId() === m.id"
+                                [title]="t('measurements.download_measurement_pdf')"
+                                [attr.aria-label]="t('measurements.download_measurement_pdf')">
+                                <i
+                                  class="fa-solid fa-file-pdf"
+                                  [class.fa-spin]="downloadingMeasurementPdfId() === m.id"
+                                  aria-hidden="true"></i>
+                              </button>
+                            }
                           </td>
                           <td tuiTd>
                             <div class="whitespace-nowrap text-sm tabular-nums text-surface-900 dark:text-surface-0" [attr.title]="formatInstantWithTime(m.measuredAt)">
@@ -663,6 +680,22 @@
                             [title]="t('measurements.mark_reviewed')">
                             <i class="fa-solid fa-clipboard-check mr-1"></i>
                             {{ t('measurements.mark_reviewed') }}
+                          </button>
+                        }
+                        @if (canDownloadCompositionPdf()) {
+                          <button
+                            type="button"
+                            tuiButton
+                            appearance="flat"
+                            size="s"
+                            (click)="downloadMeasurementPdf(m)"
+                            [disabled]="downloadingMeasurementPdfId() === m.id"
+                            [title]="t('measurements.download_measurement_pdf')">
+                            <i
+                              class="fa-solid fa-file-pdf mr-1"
+                              [class.fa-spin]="downloadingMeasurementPdfId() === m.id"
+                              aria-hidden="true"></i>
+                            {{ t('measurements.download_measurement_pdf') }}
                           </button>
                         }
                         <button

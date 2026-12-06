@@ -1045,3 +1045,13 @@ html.mascot-on {
     box-shadow: 0 0 0 3px var(--primary);
   }
 }
+
+/* Opciones destructivas de un menú (Eliminar, Revocar acceso): Taiga pinta
+   `[tuiOption]` con su propio color y anulaba `text-err-text` de Tailwind. */
+[tuiOption].text-err-text,
+[tuiOption].text-err-text:hover {
+  color: var(--err-text);
+}
+[tuiOption].text-err-text:disabled {
+  color: var(--ink-3);
+}

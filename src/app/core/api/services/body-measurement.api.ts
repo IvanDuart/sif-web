@@ -153,4 +153,17 @@ export class BodyMeasurementService {
       context: new HttpContext().set(IGNORE_NOT_FOUND, true)
     });
   }
+
+  /**
+   * Informe PDF de **una** medición concreta del histórico (no solo la última).
+   * Vallado en el backend con `VIEW_USER` o el propio paciente, igual que `/pdf`.
+   * Responde `404 Body composition data unavailable` si esa toma no tiene datos
+   * suficientes para el informe.
+   */
+  downloadMeasurementPdf(tenantId: string, userId: string, measurementId: string): Observable<Blob> {
+    return this.http.get(`${this.endpoint(tenantId, userId)}/${measurementId}/pdf`, {
+      responseType: 'blob',
+      context: new HttpContext().set(IGNORE_NOT_FOUND, true)
+    });
+  }
 }

@@ -448,6 +448,7 @@
     "calculate_composition": "Calcular Composición Corporal",
     "calculating": "Calculando...",
     "download_composition_pdf": "Ver informe PDF",
+    "download_measurement_pdf": "Descargar PDF",
     "pdf_generic_error": "No se pudo generar el PDF",
     "pdf_error_tenant_not_found": "El tenant no existe",
     "pdf_error_user_not_found": "El paciente no existe",

@@ -448,6 +448,7 @@
     "calculate_composition": "Calculate Body Composition",
     "calculating": "Calculating...",
     "download_composition_pdf": "View PDF report",
+    "download_measurement_pdf": "Download PDF",
     "pdf_generic_error": "Could not generate the PDF",
     "pdf_error_tenant_not_found": "The tenant does not exist",
     "pdf_error_user_not_found": "The patient does not exist",
