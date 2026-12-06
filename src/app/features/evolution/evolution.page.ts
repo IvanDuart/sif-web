@@ -10,11 +10,12 @@ import {
   signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { SkeletonComponent } from 'boneyard-js/angular';
 
-import { TuiCalendar, TuiDropdown, TuiInput, TuiTextfield } from '@taiga-ui/core';
+import { TuiButton, TuiCalendar, TuiDropdown, TuiInput, TuiTextfield } from '@taiga-ui/core';
 import { TuiInputDate, TuiSegmented } from '@taiga-ui/kit';
 import { TuiDay } from '@taiga-ui/cdk';
 
@@ -23,6 +24,9 @@ import { TenantContextService } from '../../core/tenant/tenant-context.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { ThemeService } from '../../core/branding/theme.service';
 import { EmptyState } from '../../shared/ui/empty-state';
+import { ConfirmService, ModalService, NotificationService } from '../../core/ui';
+import { SelfMeasurementDialog, SelfMeasurementDialogData, SelfMeasurementDialogResult } from './self-measurement.dialog';
+import { isNotEditableByPatient } from './self-measurement';
 import { MeasurementPoint, measurementOrigin, isPendingReview, actorName } from '../../core/api/models/body-measurement.model';
 import { buildChartConfig, METRIC_SERIES, pendingReviewColor } from '../../shared/utils/chart-config';
 import type { ChartConfiguration } from 'chart.js/auto';
@@ -82,6 +86,8 @@ export interface EvolutionRowItem {
   originParams: Record<string, string>;
   /** `true` si la introdujo el paciente y aún no está revisada. */
   pending: boolean;
+  /** La toma original: se edita o borra si es propia y sigue pendiente. */
+  point: MeasurementPoint;
 }
 
 const PCT_FIELDS = new Set<string>(['bmi', 'bodyFatPct', 'bodyWaterPct', 'muscleMassPct']);
@@ -112,6 +118,8 @@ const CM_FIELDS = new Set<string>(['waistCm', 'chestCm', 'hipsCm', 'contourCm', 
     TuiCalendar,
     TuiInputDate,
     TuiSegmented,
+    TuiButton,
+    RouterLink,
   ],
   templateUrl: './evolution.page.html',
 })
@@ -121,6 +129,13 @@ export default class EvolutionPage implements OnInit, OnDestroy {
   private readonly authService = inject(AuthService);
   private readonly themeService = inject(ThemeService);
   private readonly transloco = inject(TranslocoService);
+  private readonly modal = inject(ModalService);
+  private readonly confirmService = inject(ConfirmService);
+  private readonly notify = inject(NotificationService);
+
+  /** En pausa o de alta no se registran ni se tocan mediciones (como en la app). */
+  readonly canWrite = this.tenantCtx.canWriteOwnData;
+  readonly deletingId = signal<string | null>(null);
 
   loading = signal(true);
   chartType = signal<ChartType>('composition');
@@ -191,6 +206,7 @@ export default class EvolutionPage implements OnInit, OnDestroy {
         originKey: origin.key,
         originParams: origin.params,
         pending: origin.pending,
+        point,
       };
     });
   });
@@ -202,16 +218,16 @@ export default class EvolutionPage implements OnInit, OnDestroy {
     pending: boolean;
   } {
     if (isPendingReview(point)) {
-      return { key: 'measurements.origin_patient_pending', params: {}, pending: true };
+      return { key: 'evolution.origin_self_pending', params: {}, pending: true };
     }
     if (measurementOrigin(point) === 'PATIENT') {
       const name = actorName(point.modifiedBy);
       if (point.modifiedAt && name) {
-        return { key: 'measurements.origin_patient_corrected', params: { name }, pending: false };
+        return { key: 'evolution.origin_self_corrected', params: { name }, pending: false };
       }
-      return { key: 'measurements.origin_patient_reviewed', params: {}, pending: false };
+      return { key: 'evolution.origin_self_reviewed', params: {}, pending: false };
     }
-    return { key: 'measurements.origin_professional', params: {}, pending: false };
+    return { key: 'evolution.origin_professional', params: {}, pending: false };
   }
 
   // ── Gráfica ────────────────────────────────────────────────────────────
@@ -271,6 +287,61 @@ export default class EvolutionPage implements OnInit, OnDestroy {
       },
       error: () => this.loading.set(false),
     });
+  }
+
+  /** Sólo lo propio y aún pendiente: una vez revisada, la toma es del historial clínico. */
+  canEdit(row: EvolutionRowItem): boolean {
+    return this.canWrite() && row.pending && !!row.point.id;
+  }
+
+  openMeasurementForm(point: MeasurementPoint | null = null): void {
+    this.modal
+      .open<SelfMeasurementDialogResult, SelfMeasurementDialogData>(SelfMeasurementDialog, {
+        label: this.transloco.translate(point ? 'evolution.self_edit_title' : 'evolution.add_measurement'),
+        size: 'm',
+        data: { measurement: point },
+      })
+      .subscribe((result) => {
+        if (result === 'saved') {
+          this.notify.success(this.transloco.translate(point ? 'evolution.self_updated' : 'evolution.self_saved'));
+        }
+        if (result) this.load();
+      });
+  }
+
+  deleteMeasurement(point: MeasurementPoint): void {
+    const tenantId = this.tenantCtx.currentTenantId();
+    const userId = this.authService.user()?.id;
+    const measurementId = point.id;
+    if (!tenantId || !userId || !measurementId) return;
+
+    this.confirmService
+      .confirm({
+        label: this.transloco.translate('evolution.self_delete'),
+        content: this.transloco.translate('evolution.self_delete_confirm'),
+        yes: this.transloco.translate('evolution.self_delete'),
+        no: this.transloco.translate('common.cancel'),
+      })
+      .subscribe((confirmed) => {
+        if (!confirmed) return;
+        this.deletingId.set(measurementId);
+        this.measurementService.deleteSelf(tenantId, userId, measurementId).subscribe({
+          next: () => {
+            this.deletingId.set(null);
+            this.notify.success(this.transloco.translate('evolution.self_deleted'));
+            this.load();
+          },
+          error: (error: unknown) => {
+            this.deletingId.set(null);
+            if (isNotEditableByPatient(error)) {
+              this.notify.warning(this.transloco.translate('evolution.self_not_editable'));
+              this.load();
+              return;
+            }
+            this.notify.error(this.transloco.translate('evolution.self_delete_error'));
+          },
+        });
+      });
   }
 
   setChartType(type: ChartType): void {

@@ -47,6 +47,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/evolution/evolution.page').then(m => m.default)
       },
       {
+        path: 'evolution/report',
+        canActivate: [patientGuard],
+        loadComponent: () => import('./features/evolution/body-report.page').then(m => m.default)
+      },
+      {
         path: 'my-diet',
         loadComponent: () => import('./features/my-diet/my-diet.page').then(m => m.default)
       },

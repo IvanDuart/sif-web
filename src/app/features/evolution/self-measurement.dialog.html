@@ -1,0 +1,97 @@
+<form [formGroup]="form" (ngSubmit)="save()" class="flex flex-col gap-4" *transloco="let t">
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    @for (def of fields.slice(0, 1); track def.field) {
+      <div class="sm:col-span-2">
+        <tui-textfield class="w-full">
+          <label tuiLabel [for]="'selfMeasurement-' + def.field">{{ t(def.labelKey) }} ({{ def.unit }})</label>
+          <input
+            tuiInput
+            type="number"
+            inputmode="decimal"
+            step="0.1"
+            [id]="'selfMeasurement-' + def.field"
+            [min]="def.min"
+            [max]="def.max"
+            [formControlName]="def.field"
+            [attr.aria-invalid]="invalid(def.field)"
+          />
+        </tui-textfield>
+        @if (invalid(def.field)) {
+          <p class="mt-1 text-[13px] font-medium text-err-text">
+            @if (def.field === 'weightKg' && form.controls.weightKg.hasError('required')) {
+              {{ t('evolution.self_weight_required') }}
+            } @else {
+              {{ t('evolution.self_out_of_range', { min: def.min, max: def.max }) }}
+            }
+          </p>
+        }
+      </div>
+    }
+    <tui-textfield class="w-full">
+      <label tuiLabel for="selfMeasurementDate">{{ t('measurements.measured_date') }}</label>
+      <input id="selfMeasurementDate" tuiInputDate [max]="today" formControlName="measuredDate" />
+      <tui-calendar *tuiDropdown />
+    </tui-textfield>
+    <tui-textfield class="w-full">
+      <label tuiLabel for="selfMeasurementTime">{{ t('measurements.measured_time') }}</label>
+      <input id="selfMeasurementTime" tuiInputTime formControlName="measuredTime" />
+    </tui-textfield>
+  </div>
+
+  <button type="button" tuiButton appearance="flat" size="s" class="self-start" (click)="showMore.set(!showMore())" [attr.aria-expanded]="showMore()">
+    <i class="fa-solid mr-1.5" [class.fa-chevron-down]="!showMore()" [class.fa-chevron-up]="showMore()" aria-hidden="true"></i>
+    {{ showMore() ? t('evolution.self_fewer_fields') : t('evolution.self_more_fields') }}
+  </button>
+
+  @if (showMore()) {
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      @for (def of fields.slice(1); track def.field) {
+        <div>
+          <tui-textfield class="w-full">
+            <label tuiLabel [for]="'selfMeasurement-' + def.field">{{ t(def.labelKey) }} ({{ def.unit }})</label>
+            <input
+              tuiInput
+              type="number"
+              inputmode="decimal"
+              step="0.1"
+              [id]="'selfMeasurement-' + def.field"
+              [min]="def.min"
+              [max]="def.max"
+              [formControlName]="def.field"
+              [attr.aria-invalid]="invalid(def.field)"
+            />
+          </tui-textfield>
+          @if (invalid(def.field)) {
+            <p class="mt-1 text-[13px] font-medium text-err-text">
+              @if (def.field === 'weightKg' && form.controls.weightKg.hasError('required')) {
+                {{ t('evolution.self_weight_required') }}
+              } @else {
+                {{ t('evolution.self_out_of_range', { min: def.min, max: def.max }) }}
+              }
+            </p>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  @if (!isEdit) {
+    <p class="flex items-start gap-2 text-[13px] text-surface-500 dark:text-surface-400">
+      <i class="fa-solid fa-circle-info mt-0.5" aria-hidden="true"></i>
+      {{ t('evolution.self_pending_notice') }}
+    </p>
+  }
+
+  @if (errorKey(); as key) {
+    <p class="rounded-md bg-err-soft px-3 py-2 text-[13px] font-medium text-err-text" role="alert">{{ t(key) }}</p>
+  }
+
+  <div class="mt-2 flex justify-end gap-2 border-t border-line pt-4">
+    @if (errorKey() === 'evolution.self_not_editable') {
+      <button type="button" tuiButton appearance="primary" size="m" (click)="closeStale()">{{ t('common.close') }}</button>
+    } @else {
+      <button type="button" tuiButton appearance="secondary" size="m" (click)="cancel()">{{ t('common.cancel') }}</button>
+      <button type="submit" tuiButton appearance="primary" size="m" [loading]="saving()">{{ t('evolution.self_save') }}</button>
+    }
+  </div>
+</form>

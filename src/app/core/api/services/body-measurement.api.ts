@@ -11,7 +11,19 @@ import {
 import { Page } from '../models/page.model';
 import { idempotencyHeaders } from '../idempotency';
 import {ConfigService} from '../../config/config.service';
-import { IGNORE_NOT_FOUND } from '../../http/error.interceptor';
+import { IGNORE_FORBIDDEN, IGNORE_NOT_FOUND, SILENT_ERROR } from '../../http/error.interceptor';
+
+/**
+ * Peticiones del paciente sobre sus propias tomas: la pantalla pinta el error
+ * en línea, y un `403 error.measurement_not_editable_by_patient` (la toma ya
+ * está revisada) no es un problema de permisos que deba llevar a `/not-authorized`.
+ */
+function selfContext(): HttpContext {
+  return new HttpContext().set(SILENT_ERROR, true).set(IGNORE_FORBIDDEN, true);
+}
+
+/** Código del `403` cuando el paciente toca una toma revisada o del profesional. */
+export const MEASUREMENT_NOT_EDITABLE_CODE = 'error.measurement_not_editable_by_patient';
 
 @Injectable({ providedIn: 'root' })
 export class BodyMeasurementService {
@@ -107,6 +119,32 @@ export class BodyMeasurementService {
       `${this.endpoint(tenantId, userId)}/${measurementId}/review`,
       {}
     );
+  }
+
+  /** Alta de una medición por el propio paciente: queda pendiente de revisión. */
+  createSelf(tenantId: string, userId: string, request: CreateBodyMeasurementRequest): Observable<BodyMeasurementDto> {
+    return this.http.post<BodyMeasurementDto>(`${this.endpoint(tenantId, userId)}/self`, request, {
+      context: selfContext(),
+    });
+  }
+
+  /** Corrección de una toma propia pendiente. Reemplazo completo, como el `PUT` del staff. */
+  updateSelf(
+    tenantId: string,
+    userId: string,
+    measurementId: string,
+    request: UpdateBodyMeasurementRequest
+  ): Observable<BodyMeasurementDto> {
+    return this.http.put<BodyMeasurementDto>(`${this.endpoint(tenantId, userId)}/self/${measurementId}`, request, {
+      context: selfContext(),
+    });
+  }
+
+  /** Borrado de una toma propia pendiente. */
+  deleteSelf(tenantId: string, userId: string, measurementId: string): Observable<void> {
+    return this.http.delete<void>(`${this.endpoint(tenantId, userId)}/self/${measurementId}`, {
+      context: selfContext(),
+    });
   }
 
   downloadCompositionPdf(tenantId: string, userId: string): Observable<Blob> {

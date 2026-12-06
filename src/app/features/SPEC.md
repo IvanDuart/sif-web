@@ -22,7 +22,9 @@ There is one folder per business area. Each folder owns its pages (lazy-loaded, 
 - **Patient side:** `my-diet` (active diet, plus `/my-diet/history` and its detail),
   `my-diary` (diary history and adherence, reusing the staff `PatientDiaryTab` in `selfView`),
   `my-profile` (theme, language, consent and its withdrawal, account deletion), `consent` (the
-  blocking consent page), `evolution`, `shopping-lists`, and the patient branch of the `tenant`
+  blocking consent page), `evolution` (charts and history, the patient's own measurements —
+  add, and edit or delete while pending review — and the body report at `/evolution/report`),
+  `shopping-lists`, and the patient branch of the `tenant`
   dashboard. The patient is getting the same self-service as in the mobile app (see
   `product`); new patient pages are `/my-…` routes behind `patientGuard`, and their writes are gated
   by `canWriteOwnData()` (see `architecture`, *Patient self-access*).

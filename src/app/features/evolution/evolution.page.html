@@ -8,6 +8,18 @@
         {{ t('evolution.title') }}
       </h1>
       <p class="mt-1 text-[13px] text-surface-400">{{ t('evolution.subtitle') }}</p>
+      <div class="mt-3 flex flex-wrap gap-2">
+        @if (canWrite()) {
+          <button type="button" tuiButton appearance="primary" size="s" (click)="openMeasurementForm()">
+            <i class="fa-solid fa-plus mr-1.5" aria-hidden="true"></i>
+            {{ t('evolution.add_measurement') }}
+          </button>
+        }
+        <a tuiButton appearance="secondary" size="s" routerLink="/evolution/report">
+          <i class="fa-solid fa-file-waveform mr-1.5" aria-hidden="true"></i>
+          {{ t('body_report.title') }}
+        </a>
+      </div>
     </div>
 
     <div
@@ -116,6 +128,33 @@
                 <p class="mt-1 text-xs" [ngClass]="row.pending ? 'text-warn-text' : 'text-surface-400'">
                   {{ t(row.originKey, row.originParams) }}
                 </p>
+                @if (canEdit(row)) {
+                  <div class="mt-2 flex gap-1">
+                    <button
+                      type="button"
+                      tuiIconButton
+                      appearance="flat"
+                      size="xs"
+                      [attr.aria-label]="t('evolution.self_edit_title') + ': ' + row.dateLabel"
+                      [title]="t('evolution.self_edit_title')"
+                      (click)="openMeasurementForm(row.point)"
+                    >
+                      <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                    </button>
+                    <button
+                      type="button"
+                      tuiIconButton
+                      appearance="flat-destructive"
+                      size="xs"
+                      [disabled]="deletingId() !== null"
+                      [attr.aria-label]="t('evolution.self_delete') + ': ' + row.dateLabel"
+                      [title]="t('evolution.self_delete')"
+                      (click)="deleteMeasurement(row.point)"
+                    >
+                      <i class="fa-solid" [class.fa-trash]="deletingId() !== row.point.id" [class.fa-spinner]="deletingId() === row.point.id" [class.fa-spin]="deletingId() === row.point.id" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                }
               </div>
               <div class="text-right">
                 <div
