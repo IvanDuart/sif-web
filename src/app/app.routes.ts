@@ -77,6 +77,17 @@ export const routes: Routes = [
         loadComponent: () => import('./features/my-appointments/my-appointments.page').then(m => m.default)
       },
       {
+        path: 'my-chat',
+        canActivate: [patientGuard],
+        loadComponent: () => import('./features/my-chat/my-chat.page').then(m => m.default)
+      },
+      // La conversación es la misma pantalla que la del staff, en modo paciente.
+      {
+        path: 'my-chat/:threadId',
+        canActivate: [patientGuard],
+        loadComponent: () => import('./features/chat/chat-conversation.page').then(m => m.default)
+      },
+      {
         path: 'my-profile',
         canActivate: [patientGuard],
         loadComponent: () => import('./features/my-profile/my-profile.page').then(m => m.default)

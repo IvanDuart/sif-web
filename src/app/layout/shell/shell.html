@@ -62,7 +62,7 @@
             >
               <i [class]="item.icon" aria-hidden="true"></i>
               <span class="nav-label">{{ navLabel(item) }}</span>
-              @if (item.route === '/chat/threads' && chatUnread.unread() > 0) {
+              @if ((item.route === '/chat/threads' || item.route === '/my-chat') && chatUnread.unread() > 0) {
                 <span class="dot-badge">{{ chatUnread.unread() }}</span>
               }
             </a>
@@ -383,7 +383,7 @@
                 >
                   <i [class]="item.icon" aria-hidden="true"></i>
                   <span>{{ navLabel(item) }}</span>
-                  @if (item.route === '/chat/threads' && chatUnread.unread() > 0) {
+                  @if ((item.route === '/chat/threads' || item.route === '/my-chat') && chatUnread.unread() > 0) {
                     <span class="dot-badge">{{ chatUnread.unread() }}</span>
                   }
                 </a>

@@ -23,13 +23,18 @@ export function notificationDestination(
   userType: UserType | null | undefined
 ): NotificationDestination | null {
   const type = data?.['type'] ?? '';
-  return userType === 'PATIENT' ? patientDestination(type) : staffDestination(type, data ?? {});
+  return userType === 'PATIENT' ? patientDestination(type, data ?? {}) : staffDestination(type, data ?? {});
 }
 
-function patientDestination(type: string): NotificationDestination | null {
+function patientDestination(type: string, data: Record<string, string>): NotificationDestination | null {
   // Confirmada, movida, cancelada o recordatorio: su lista de citas.
   if (type.startsWith('APPOINTMENT_')) return { commands: ['/my-appointments'] };
-  // Chat (fase 5) y formularios (fase 6) aún no tienen pantalla de paciente.
+  // Mensaje nuevo: su conversación, o su entrada de chat si el aviso no trae hilo.
+  if (type === 'CHAT_MESSAGE') {
+    const threadId = data['threadId'];
+    return { commands: threadId ? ['/my-chat', threadId] : ['/my-chat'] };
+  }
+  // Formularios (fase 6) aún no tienen pantalla de paciente.
   return null;
 }
 

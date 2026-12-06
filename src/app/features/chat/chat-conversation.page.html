@@ -1,8 +1,11 @@
 <div class="chat-shell" *transloco="let t">
   <header class="chat-head">
-    <a class="back" routerLink="/chat/threads" [attr.aria-label]="t('chat.back_to_list')" [attr.title]="t('chat.back_to_list')">
-      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-    </a>
+    <!-- El paciente tiene un solo hilo: su entrada lo reabre, así que «atrás» rebotaría aquí. -->
+    @if (!isPatient()) {
+      <a class="back" [routerLink]="listRoute()" [attr.aria-label]="t('chat.back_to_list')" [attr.title]="t('chat.back_to_list')">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+      </a>
+    }
 
     <span class="head-avatar" aria-hidden="true">{{ partnerInitials() }}</span>
 
@@ -20,7 +23,8 @@
       </div>
     </div>
 
-    @if (!readOnly()) {
+    <!-- Archivar es cosa del nutricionista: ordena su bandeja de pacientes. -->
+    @if (!readOnly() && !isPatient()) {
       <button
         type="button"
         tuiButton
@@ -89,11 +93,11 @@
   @if (readOnly()) {
     <div class="archived-bar">
       <p>
-        <i class="fa-solid fa-eye mr-1.5" aria-hidden="true"></i>
-        {{ t('chat.read_only_notice') }}
+        <i class="fa-solid mr-1.5" [class.fa-eye]="!isPatient()" [class.fa-lock]="isPatient()" aria-hidden="true"></i>
+        {{ isPatient() ? t('chat.patient_read_only_notice') : t('chat.read_only_notice') }}
       </p>
     </div>
-  } @else if (thread()?.archived) {
+  } @else if (thread()?.archived && !isPatient()) {
     <div class="archived-bar">
       <p>
         <i class="fa-solid fa-box-archive mr-1.5" aria-hidden="true"></i>

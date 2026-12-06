@@ -74,7 +74,8 @@
     "short_diets": "Diets",
     "my_diary": "My Diary",
     "my_appointments": "My Appointments",
-    "short_my_appointments": "Appointments"
+    "short_my_appointments": "Appointments",
+    "my_chat": "Messages"
   },
   "auth": {
     "select_tenant": "Select Clinic",
@@ -1726,7 +1727,19 @@
     "pick_nutritionist_hint": "Pick the professional who will own the conversation first: you cannot take that side of the thread.",
     "search_nutritionist": "Search professional",
     "no_nutritionists": "There are no professionals in this clinic.",
-    "change_nutritionist": "Change"
+    "change_nutritionist": "Change",
+    "patient_read_only_notice": "While your follow-up is paused or finished you can't send messages."
+  },
+  "my_chat": {
+    "title": "Messages",
+    "subtitle": "Write to your nutritionist and get your questions answered.",
+    "load_error": "Your messages couldn't be loaded.",
+    "empty_title": "You don't have a conversation yet",
+    "empty_desc": "Write to your nutritionist and get your questions answered here.",
+    "write": "Write to my nutritionist",
+    "no_nutritionist": "You don't have an assigned nutritionist yet. Contact your clinic to be able to write.",
+    "create_error": "The conversation couldn't be opened. Please try again.",
+    "no_messages": "No messages yet"
   },
   "assistant": {
     "subtitle": "Virtual clinic assistant",

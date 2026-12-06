@@ -1,8 +1,9 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { ConfigService } from '../../config/config.service';
+import { SILENT_ERROR } from '../../http/http-context.tokens';
 import { Page } from '../models/page.model';
 import {
   ChatThreadDto,
@@ -47,8 +48,10 @@ export class ChatThreadService {
    * Crea el hilo o devuelve el existente. El backend lo trata como idempotente
    * (mismo `(tenant, paciente, nutricionista)`), no como un 409.
    */
-  create(tenantId: string, request: CreateChatThreadRequest): Observable<ChatThreadDto> {
-    return this.http.post<ChatThreadDto>(this.endpoint(tenantId), request);
+  create(tenantId: string, request: CreateChatThreadRequest, silent = false): Observable<ChatThreadDto> {
+    // `silent`: la entrada del paciente pinta el error en línea («sin nutricionista»).
+    const context = silent ? new HttpContext().set(SILENT_ERROR, true) : undefined;
+    return this.http.post<ChatThreadDto>(this.endpoint(tenantId), request, { context });
   }
 
   get(tenantId: string, threadId: string): Observable<ChatThreadDto> {

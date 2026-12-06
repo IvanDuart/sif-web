@@ -8,8 +8,12 @@ describe('notificationDestination', () => {
       }
     });
 
-    it('chat y formularios no navegan mientras no tengan pantalla de paciente', () => {
-      expect(notificationDestination({ type: 'CHAT_MESSAGE', threadId: 'th1' }, 'PATIENT')).toBeNull();
+    it('un mensaje lleva a su conversación, o a la entrada del chat sin hilo', () => {
+      expect(notificationDestination({ type: 'CHAT_MESSAGE', threadId: 'th1' }, 'PATIENT')).toEqual({ commands: ['/my-chat', 'th1'] });
+      expect(notificationDestination({ type: 'CHAT_MESSAGE' }, 'PATIENT')).toEqual({ commands: ['/my-chat'] });
+    });
+
+    it('los formularios no navegan mientras no tengan pantalla de paciente', () => {
       expect(notificationDestination({ type: 'FORM_ASSIGNED', entityId: 'f1' }, 'PATIENT')).toBeNull();
     });
 

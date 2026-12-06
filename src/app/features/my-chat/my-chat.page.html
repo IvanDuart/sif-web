@@ -1,0 +1,56 @@
+<div class="mx-auto max-w-3xl" *transloco="let t">
+  <app-page-header [title]="t('my_chat.title')" [description]="t('my_chat.subtitle')" />
+
+  @switch (state()) {
+    @case ('loading') {
+      <p class="py-10 text-center text-sm text-surface-400">{{ t('common.loading') }}</p>
+    }
+    @case ('error') {
+      <div class="data-card flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm text-surface-500">{{ t('my_chat.load_error') }}</p>
+        <button type="button" tuiButton appearance="secondary" size="s" (click)="load()">{{ t('common.retry') }}</button>
+      </div>
+    }
+    @case ('ready') {
+      @if (threads().length === 0) {
+        <div class="data-card flex flex-col items-center">
+          <app-empty-state
+            icon="fa-regular fa-comments"
+            [title]="t('my_chat.empty_title')"
+            [description]="canWrite() ? t('my_chat.empty_desc') : t('chat.patient_read_only_notice')"
+          />
+          @if (canWrite()) {
+            <button type="button" tuiButton appearance="primary" size="m" class="mb-6" [loading]="creating()" (click)="startConversation()">
+              <i class="fa-solid fa-pen mr-2" aria-hidden="true"></i>
+              {{ t('my_chat.write') }}
+            </button>
+          }
+          @if (createErrorKey(); as key) {
+            <p class="mb-6 rounded-md bg-err-soft px-3 py-2 text-[13px] font-medium text-err-text" role="alert">{{ t(key) }}</p>
+          }
+        </div>
+      } @else {
+        <ul class="divide-y divide-line overflow-hidden rounded-md border border-line bg-surface-0 dark:bg-surface-800">
+          @for (thread of threads(); track thread.id) {
+            <li>
+              <a class="flex items-center gap-3 px-4 py-3.5" [routerLink]="['/my-chat', thread.id]">
+                <span class="min-w-0 flex-1">
+                  <span class="block truncate text-sm font-semibold text-surface-900 dark:text-surface-0">{{ nutritionistName(thread) }}</span>
+                  <span class="block truncate text-[13px] text-surface-500 dark:text-surface-400">
+                    {{ thread.lastMessage?.preview || t('my_chat.no_messages') }}
+                  </span>
+                </span>
+                @if (thread.lastMessageAt) {
+                  <span class="text-xs tabular-nums text-surface-400">{{ thread.lastMessageAt | date: 'shortDate' }}</span>
+                }
+                @if (thread.unreadCount > 0) {
+                  <span tuiBadge appearance="accent" size="s">{{ thread.unreadCount }}</span>
+                }
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+</div>

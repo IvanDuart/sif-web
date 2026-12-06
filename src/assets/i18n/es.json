@@ -74,7 +74,8 @@
     "short_diets": "Dietas",
     "my_diary": "Mi Diario",
     "my_appointments": "Mis Citas",
-    "short_my_appointments": "Citas"
+    "short_my_appointments": "Citas",
+    "my_chat": "Mensajes"
   },
   "auth": {
     "select_tenant": "Seleccionar Clínica",
@@ -1786,7 +1787,19 @@
     "pick_nutritionist_hint": "Elige primero el profesional que llevará la conversación: tú no puedes ocupar ese lado del hilo.",
     "search_nutritionist": "Buscar profesional",
     "no_nutritionists": "No hay profesionales en este centro.",
-    "change_nutritionist": "Cambiar"
+    "change_nutritionist": "Cambiar",
+    "patient_read_only_notice": "Con el seguimiento en pausa o finalizado no puedes enviar mensajes."
+  },
+  "my_chat": {
+    "title": "Mensajes",
+    "subtitle": "Escribe a tu nutricionista y resuelve tus dudas.",
+    "load_error": "No se pudieron cargar tus mensajes.",
+    "empty_title": "Todavía no tienes conversación",
+    "empty_desc": "Escribe a tu nutricionista y resuelve tus dudas por aquí.",
+    "write": "Escribir a mi nutricionista",
+    "no_nutritionist": "Todavía no tienes un nutricionista asignado. Contacta con tu centro para poder escribir.",
+    "create_error": "No se pudo abrir la conversación. Inténtalo de nuevo.",
+    "no_messages": "Sin mensajes todavía"
   },
   "assistant": {
     "subtitle": "Asistente virtual del centro",

@@ -86,8 +86,19 @@ export default class ChatConversationPage implements OnInit, OnDestroy {
    * (`error.chat_superadmin_read_only`). Se abre en modo lectura para no
    * ofrecerle acciones que el backend va a rechazar.
    */
-  readonly readOnly = computed(() => this.tenantCtx.isSuperAdmin());
-  readonly partner = computed(() => this.thread()?.patient ?? null);
+  readonly readOnly = computed(
+    () => this.tenantCtx.isSuperAdmin() || (this.isPatient() && !this.tenantCtx.canWriteOwnData())
+  );
+
+  /**
+   * La misma pantalla sirve al paciente (`/my-chat/:threadId`): su «otro lado»
+   * es el nutricionista, vuelve a su propia entrada y no archiva hilos.
+   */
+  readonly isPatient = this.tenantCtx.isPatient;
+  readonly listRoute = computed(() => (this.isPatient() ? '/my-chat' : '/chat/threads'));
+  readonly partner = computed(() =>
+    (this.isPatient() ? this.thread()?.nutritionist : this.thread()?.patient) ?? null
+  );
   readonly partnerName = computed(() => {
     const patient = this.partner();
     const name = patient ? `${patient.firstName} ${patient.lastName}`.trim() : '...';
@@ -124,7 +135,7 @@ export default class ChatConversationPage implements OnInit, OnDestroy {
   ngOnInit(): void {
     const threadId = this.route.snapshot.paramMap.get('threadId');
     if (!threadId) {
-      void this.router.navigate(['/chat/threads']);
+      void this.router.navigate([this.listRoute()]);
       return;
     }
 
@@ -153,7 +164,7 @@ export default class ChatConversationPage implements OnInit, OnDestroy {
 
     this.chatThreads.get(tenantId, threadId).subscribe({
       next: (thread) => this.thread.set(thread),
-      error: () => void this.router.navigate(['/chat/threads']),
+      error: () => void this.router.navigate([this.listRoute()]),
     });
   }
 

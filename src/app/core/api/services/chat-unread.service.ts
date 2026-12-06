@@ -24,7 +24,8 @@ export class ChatUnreadService {
   private pending = false;
 
   /**
-   * ¿El usuario actual puede ver el chat (staff con `MANAGE_CHAT`)?
+   * ¿El usuario actual puede ver el chat (staff con `MANAGE_CHAT`, o paciente,
+   * que solo recibe sus propios hilos)?
    *
    * El superadministrador queda fuera a propósito: lee los hilos del centro
    * pero no participa en ninguno, así que el backend le devuelve siempre
@@ -32,6 +33,7 @@ export class ChatUnreadService {
    */
   get available(): boolean {
     if (this.tenantCtx.isSuperAdmin()) return false;
+    if (this.tenantCtx.isPatient()) return true;
     return this.tenantCtx.currentMembership()?.userType === 'STAFF'
       && this.permissions.has('MANAGE_CHAT');
   }

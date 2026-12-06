@@ -7,9 +7,9 @@ import { AuthService } from './auth.service';
 import { afterTenantLoaded } from './tenant-ready';
 
 /**
- * El chat 1:1 es una herramienta del nutricionista: sólo STAFF con
- * `MANAGE_CHAT`. Los pacientes lo usan desde la app móvil, así que un acceso
- * directo por URL vuelve al panel en vez de mostrar una pantalla vacía.
+ * La bandeja de hilos (`/chat/threads`) es del nutricionista: sólo STAFF con
+ * `MANAGE_CHAT`. El paciente tiene su propia entrada (`/my-chat`, tras
+ * `patientGuard`), así que un acceso directo aquí vuelve al panel.
  *
  * El superadministrador entra en modo lectura (ve todos los hilos del centro
  * pero no escribe ni archiva), así que también pasa.
