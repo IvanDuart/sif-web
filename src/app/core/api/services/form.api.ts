@@ -3,8 +3,10 @@ import { HttpClient, HttpContext } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { ConfigService } from '../../config/config.service';
-import { SILENT_ERROR } from '../../http/http-context.tokens';
+import { IGNORE_FORBIDDEN, SILENT_ERROR } from '../../http/http-context.tokens';
+import { idempotencyHeaders } from '../idempotency';
 import {
+  FormAnswers,
   FormAssignmentDetail,
   FormAssignmentRequest,
   FormAssignmentStatus,
@@ -82,15 +84,20 @@ export class FormService {
     );
   }
 
-  /** Asignaciones de un paciente, más reciente primero. */
+  /**
+   * Asignaciones de un paciente, más reciente primero. `silent` para avisos
+   * secundarios (la tarjeta del panel) que se ocultan si fallan.
+   */
   listAssignments(
     tenantId: string,
     userId: string,
-    status?: FormAssignmentStatus
+    status?: FormAssignmentStatus,
+    silent = false
   ): Observable<FormAssignmentSummary[]> {
     const url = `${this.endpoint(tenantId)}/users/${userId}/form-assignments`;
     return this.http.get<FormAssignmentSummary[]>(url, {
       params: status ? { status } : {},
+      ...(silent ? { context: new HttpContext().set(SILENT_ERROR, true).set(IGNORE_FORBIDDEN, true) } : {}),
     });
   }
 
@@ -110,6 +117,26 @@ export class FormService {
       `${this.endpoint(tenantId)}/form-assignments/${assignmentId}/cancel`,
       {},
       silent ? { context: new HttpContext().set(SILENT_ERROR, true) } : {}
+    );
+  }
+
+  /**
+   * El paciente envía sus respuestas (`201`, devuelve el detalle ya
+   * completado). Silencioso: la pantalla traduce el `400` a la pregunta que
+   * falla, el `409` de «ya no está pendiente» y el `403` (en pausa o de alta)
+   * sin sacar al paciente de la pantalla. La clave de idempotencia se
+   * reutiliza en los reintentos para no crear dos respuestas.
+   */
+  submitResponse(
+    tenantId: string,
+    assignmentId: string,
+    answers: FormAnswers,
+    idempotencyKey: string
+  ): Observable<FormAssignmentDetail> {
+    return this.http.post<FormAssignmentDetail>(
+      `${this.endpoint(tenantId)}/form-assignments/${assignmentId}/response`,
+      { answers },
+      { headers: idempotencyHeaders(idempotencyKey), context: new HttpContext().set(SILENT_ERROR, true).set(IGNORE_FORBIDDEN, true) }
     );
   }
 }

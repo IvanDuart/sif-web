@@ -34,7 +34,11 @@ function patientDestination(type: string, data: Record<string, string>): Notific
     const threadId = data['threadId'];
     return { commands: threadId ? ['/my-chat', threadId] : ['/my-chat'] };
   }
-  // Formularios (fase 6) aún no tienen pantalla de paciente.
+  // Formulario nuevo: ese formulario, o su lista si el aviso no trae asignación.
+  if (type === 'FORM_ASSIGNED') {
+    const assignmentId = data['entityId'];
+    return { commands: assignmentId ? ['/my-forms', assignmentId] : ['/my-forms'] };
+  }
   return null;
 }
 

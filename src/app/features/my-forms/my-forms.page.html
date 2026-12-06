@@ -1,0 +1,91 @@
+<div class="mx-auto max-w-3xl" *transloco="let t">
+  <app-page-header [title]="t('my_forms.title')" [description]="t('my_forms.subtitle')" />
+
+  @switch (state()) {
+    @case ('loading') {
+      <p class="py-10 text-center text-sm text-surface-400">{{ t('common.loading') }}</p>
+    }
+    @case ('error') {
+      <div class="data-card flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm text-surface-500">{{ t('my_forms.load_error') }}</p>
+        <button type="button" tuiButton appearance="secondary" size="s" (click)="load()">{{ t('common.retry') }}</button>
+      </div>
+    }
+    @case ('ready') {
+      @if (isEmpty()) {
+        <div class="data-card">
+          <app-empty-state icon="fa-solid fa-clipboard-list" [title]="t('my_forms.empty_title')" [description]="t('my_forms.empty_desc')" />
+        </div>
+      } @else {
+        <div class="space-y-6">
+          @if (groups().pending.length > 0) {
+            <section aria-labelledby="pendingForms">
+              <h2 id="pendingForms" class="mb-3 text-xs font-semibold uppercase tracking-wide text-surface-500">
+                {{ t('my_forms.section_pending') }}
+              </h2>
+              <ul class="divide-y divide-line overflow-hidden rounded-md border border-line bg-surface-0 dark:bg-surface-800">
+                @for (assignment of groups().pending; track assignment.id) {
+                  <ng-container *ngTemplateOutlet="row; context: { $implicit: assignment }" />
+                }
+              </ul>
+            </section>
+          }
+
+          @if (groups().completed.length > 0) {
+            <section aria-labelledby="completedForms">
+              <h2 id="completedForms" class="mb-3 text-xs font-semibold uppercase tracking-wide text-surface-500">
+                {{ t('my_forms.section_completed') }}
+              </h2>
+              <ul class="divide-y divide-line overflow-hidden rounded-md border border-line bg-surface-0 dark:bg-surface-800">
+                @for (assignment of groups().completed; track assignment.id) {
+                  <ng-container *ngTemplateOutlet="row; context: { $implicit: assignment }" />
+                }
+              </ul>
+            </section>
+          }
+        </div>
+      }
+    }
+  }
+
+  <ng-template #row let-assignment>
+    <li>
+      <a
+        [routerLink]="['/my-forms', assignment.id]"
+        class="flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-surface-50 focus-visible:bg-surface-50 dark:hover:bg-surface-700/40 dark:focus-visible:bg-surface-700/40"
+      >
+        <span
+          class="grid size-9 shrink-0 place-items-center rounded-sm"
+          [class]="assignment.status === 'PENDING' ? 'bg-primary-50 text-ink-accent dark:bg-brand-tint-20 dark:text-primary-300' : 'bg-surface-100 text-surface-500 dark:bg-surface-700 dark:text-surface-300'"
+        >
+          <i [class]="assignment.status === 'PENDING' ? 'fa-solid fa-pen-to-square' : 'fa-solid fa-circle-check'" aria-hidden="true"></i>
+        </span>
+        <div class="min-w-0 flex-1">
+          <p class="flex flex-wrap items-center gap-2 text-sm font-semibold text-surface-900 dark:text-surface-0">
+            <span class="min-w-0 break-words">{{ assignment.formName }}</span>
+            @switch (dueState(assignment)) {
+              @case ('soon') {
+                <span tuiBadge size="s" appearance="warning">{{ t('my_forms.due_soon') }}</span>
+              }
+              @case ('overdue') {
+                <span tuiBadge size="s" appearance="negative">{{ t('my_forms.overdue') }}</span>
+              }
+            }
+          </p>
+          <p class="mt-0.5 text-[13px] text-surface-500 dark:text-surface-400">
+            @if (assignment.status === 'PENDING') {
+              @if (assignment.dueDate) {
+                {{ t('my_forms.due_date', { date: (assignment.dueDate | date: 'd MMM y') }) }}
+              } @else {
+                {{ t('my_forms.no_due_date') }}
+              }
+            } @else if (assignment.completedAt) {
+              {{ t('my_forms.answered_on', { date: (assignment.completedAt | date: 'd MMM y') }) }}
+            }
+          </p>
+        </div>
+        <i class="fa-solid fa-chevron-right text-xs text-surface-400" aria-hidden="true"></i>
+      </a>
+    </li>
+  </ng-template>
+</div>

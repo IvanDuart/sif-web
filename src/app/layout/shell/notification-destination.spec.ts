@@ -13,8 +13,9 @@ describe('notificationDestination', () => {
       expect(notificationDestination({ type: 'CHAT_MESSAGE' }, 'PATIENT')).toEqual({ commands: ['/my-chat'] });
     });
 
-    it('los formularios no navegan mientras no tengan pantalla de paciente', () => {
-      expect(notificationDestination({ type: 'FORM_ASSIGNED', entityId: 'f1' }, 'PATIENT')).toBeNull();
+    it('un formulario nuevo lleva a esa asignación, o a la lista sin ella', () => {
+      expect(notificationDestination({ type: 'FORM_ASSIGNED', entityId: 'a1' }, 'PATIENT')).toEqual({ commands: ['/my-forms', 'a1'] });
+      expect(notificationDestination({ type: 'FORM_ASSIGNED' }, 'PATIENT')).toEqual({ commands: ['/my-forms'] });
     });
 
     it('ignora los tipos desconocidos', () => {

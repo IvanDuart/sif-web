@@ -29,6 +29,7 @@ import { EmptyState } from '../../../shared/ui/empty-state';
 // Patient Dashboard Widgets
 import { WaterIntakeWidget } from './components/water-intake-widget';
 import { PatientNextAppointment } from './components/patient-next-appointment';
+import { PatientPendingForms } from './components/patient-pending-forms';
 import { PatientTodayMeals } from './components/patient-today-meals';
 
 // Staff Dashboard Widgets
@@ -64,6 +65,7 @@ interface TimelineRow {
     TranslocoDirective,
     WaterIntakeWidget,
     PatientNextAppointment,
+    PatientPendingForms,
     PatientTodayMeals,
     QuickScheduleWidget,
     PatientQuickSearch,

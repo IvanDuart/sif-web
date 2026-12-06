@@ -25,13 +25,16 @@ There is one folder per business area. Each folder owns its pages (lazy-loaded, 
   `my-appointments` (upcoming and past appointments; request, reschedule and cancel — request and
   reschedule reuse the staff quick-schedule widget in its patient modes),
   `my-diary` (diary history and adherence, reusing the staff `PatientDiaryTab` in `selfView`),
+  `my-forms` (forms sent by the centre: pending ones are answered once, rendered from the schema of
+  the assigned version, with a draft kept in `sessionStorage` until sent; completed ones read-only;
+  cancelled ones hidden),
   `my-profile` (theme, language, consent and its withdrawal, account deletion), `consent` (the
   blocking consent page), `evolution` (charts and history, the patient's own measurements —
   add, and edit or delete while pending review — and the body report at `/evolution/report`),
   `shopping-lists`, and the patient branch of the `tenant`
-  dashboard. The patient is getting the same self-service as in the mobile app (see
-  `product`); new patient pages are `/my-…` routes behind `patientGuard`, and their writes are gated
-  by `canWriteOwnData()` (see `architecture`, *Patient self-access*).
+  dashboard (which also flags pending forms). The patient is getting the same self-service as in
+  the mobile app (see `product`); new patient pages are `/my-…` routes behind `patientGuard`, and
+  their writes are gated by `canWriteOwnData()` (see `architecture`, *Patient self-access*).
 - **Infrastructure:** `error` (not-authorized / not-found) and `sandbox` (an unauthenticated
   playground that boneyard uses to capture skeletons; production builds swap its routes for an empty
   file).

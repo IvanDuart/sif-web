@@ -1,0 +1,296 @@
+<div class="mx-auto max-w-3xl" *transloco="let t">
+  <a
+    routerLink="/my-forms"
+    class="mb-4 inline-flex items-center gap-2 text-[13px] font-medium text-surface-500 hover:text-surface-900 dark:text-surface-400 dark:hover:text-surface-0"
+  >
+    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+    {{ t('my_forms.back') }}
+  </a>
+
+  @switch (state()) {
+    @case ('loading') {
+      <p class="py-10 text-center text-sm text-surface-400">{{ t('common.loading') }}</p>
+    }
+    @case ('error') {
+      <div class="data-card flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm text-surface-500">{{ t('my_forms.detail_load_error') }}</p>
+        <button type="button" tuiButton appearance="secondary" size="s" (click)="load()">{{ t('common.retry') }}</button>
+      </div>
+    }
+    @case ('ready') {
+      @if (detail(); as form) {
+        <!-- ── Cabecera ─────────────────────────────────────────────── -->
+        <header class="mb-6">
+          <h1 class="font-display text-2xl font-bold tracking-tight text-surface-900 text-balance dark:text-surface-0">
+            {{ form.formName }}
+          </h1>
+          <p class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-surface-500 dark:text-surface-400">
+            @if (assignedBy(); as author) {
+              <span>{{ t('my_forms.sent_by', { name: author }) }}</span>
+            }
+            @if (dueDate(); as due) {
+              <span>{{ t('my_forms.due_date', { date: (due | date: 'd MMM y') }) }}</span>
+            }
+            @switch (due()) {
+              @case ('soon') {
+                <span tuiBadge size="s" appearance="warning">{{ t('my_forms.due_soon') }}</span>
+              }
+              @case ('overdue') {
+                <span tuiBadge size="s" appearance="negative">{{ t('my_forms.overdue') }}</span>
+              }
+            }
+          </p>
+        </header>
+
+        <!-- ── Avisos ───────────────────────────────────────────────── -->
+        <div class="mb-6 space-y-3 empty:hidden">
+          @if (form.status === 'CANCELLED') {
+            <div class="flex items-start gap-3 rounded-md border border-line bg-surface-50 px-4 py-3 text-sm dark:bg-surface-800" role="status">
+              <i class="fa-solid fa-ban mt-0.5 text-surface-400" aria-hidden="true"></i>
+              <p class="text-surface-700 dark:text-surface-300">{{ t('my_forms.cancelled_notice') }}</p>
+            </div>
+          } @else if (form.status === 'COMPLETED') {
+            <div class="flex items-start gap-3 rounded-md border border-line bg-surface-50 px-4 py-3 text-sm dark:bg-surface-800" role="status">
+              <i class="fa-solid fa-circle-check mt-0.5 text-ink-accent" aria-hidden="true"></i>
+              <p class="text-surface-700 dark:text-surface-300">
+                {{ t('my_forms.completed_notice') }}
+                @if (submittedAt(); as at) {
+                  {{ t('my_forms.answered_on', { date: (at | date: 'd MMM y, HH:mm') }) }}.
+                }
+              </p>
+            </div>
+          } @else if (!canWrite()) {
+            <div class="flex items-start gap-3 rounded-md border border-line bg-surface-50 px-4 py-3 text-sm dark:bg-surface-800" role="status">
+              <i class="fa-solid fa-lock mt-0.5 text-surface-400" aria-hidden="true"></i>
+              <p class="text-surface-700 dark:text-surface-300">{{ t('my_forms.read_only_notice') }}</p>
+            </div>
+          }
+          @if (restoredDraft()) {
+            <div class="flex items-start gap-3 rounded-md border border-line bg-surface-50 px-4 py-3 text-sm dark:bg-surface-800" role="status">
+              <i class="fa-solid fa-clock-rotate-left mt-0.5 text-ink-accent" aria-hidden="true"></i>
+              <p class="text-surface-700 dark:text-surface-300">{{ t('my_forms.draft_restored') }}</p>
+            </div>
+          }
+          @if (serverDetail(); as message) {
+            <div class="flex items-start gap-3 rounded-md border border-err bg-err-soft px-4 py-3 text-sm" role="alert">
+              <i class="fa-solid fa-circle-exclamation mt-0.5 text-err-text" aria-hidden="true"></i>
+              <div class="min-w-0">
+                <p class="font-medium text-surface-900 dark:text-surface-0">{{ t('my_forms.server_rejected') }}</p>
+                <p class="mt-0.5 text-surface-700 dark:text-surface-300">{{ message }}</p>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- ── Preguntas ────────────────────────────────────────────── -->
+        @if (form.status !== 'CANCELLED') {
+          <ol class="space-y-4">
+            @for (question of questions(); track question.id; let index = $index) {
+              @let error = errorOf(question);
+              <li
+                [id]="'question-' + question.id"
+                class="rounded-md border bg-surface-0 p-4 dark:bg-surface-800 sm:p-5"
+                [class.border-line]="!error"
+                [class.border-err]="error"
+              >
+                <p [id]="'question-label-' + question.id" class="text-sm font-medium text-surface-900 dark:text-surface-0">
+                  <span class="mr-1.5 tabular-nums text-surface-400">{{ index + 1 }}.</span>
+                  {{ question.label }}
+                  @if (editable()) {
+                    @if (question.required) {
+                      <span class="ml-1 text-xs font-normal text-err-text">{{ t('my_forms.required') }}</span>
+                    } @else {
+                      <span class="ml-1 text-xs font-normal text-surface-400">{{ t('my_forms.optional') }}</span>
+                    }
+                  }
+                </p>
+                @if (question.help) {
+                  <p class="mt-1 text-[13px] leading-relaxed text-surface-500 dark:text-surface-400">{{ question.help }}</p>
+                }
+
+                <div class="mt-3">
+                  @if (!editable()) {
+                    @if (answerText(question); as answer) {
+                      <p class="whitespace-pre-line text-sm text-surface-800 dark:text-surface-100">{{ answer }}</p>
+                    } @else {
+                      <p class="text-sm italic text-surface-400">{{ t('my_forms.no_answer') }}</p>
+                    }
+                  } @else {
+                    @switch (question.type) {
+                      @case ('SHORT_TEXT') {
+                        <tui-textfield class="w-full" [tuiTextfieldCleaner]="false">
+                          <input
+                            tuiInput
+                            [attr.aria-labelledby]="'question-label-' + question.id"
+                            [attr.aria-invalid]="!!error"
+                            [attr.maxlength]="maxLength(question)"
+                            [ngModel]="textValue(question)"
+                            (ngModelChange)="setAnswer(question, $event)"
+                          />
+                        </tui-textfield>
+                      }
+                      @case ('LONG_TEXT') {
+                        <tui-textfield class="w-full" [tuiTextfieldCleaner]="false">
+                          <textarea
+                            tuiTextarea
+                            [min]="3"
+                            [max]="10"
+                            [attr.aria-labelledby]="'question-label-' + question.id"
+                            [attr.aria-invalid]="!!error"
+                            [attr.maxlength]="maxLength(question)"
+                            [ngModel]="textValue(question)"
+                            (ngModelChange)="setAnswer(question, $event)"
+                          ></textarea>
+                        </tui-textfield>
+                      }
+                      @case ('NUMBER') {
+                        <div class="flex items-center gap-3">
+                          <tui-textfield class="w-40" [tuiTextfieldCleaner]="false">
+                            <input
+                              tuiInput
+                              inputmode="decimal"
+                              [attr.aria-labelledby]="'question-label-' + question.id"
+                              [attr.aria-invalid]="!!error"
+                              [ngModel]="textValue(question)"
+                              (ngModelChange)="setAnswer(question, $event)"
+                            />
+                          </tui-textfield>
+                          @if (question.unit) {
+                            <span class="text-sm text-surface-500">{{ question.unit }}</span>
+                          }
+                        </div>
+                        @if (hasRange(question)) {
+                          <p class="mt-1.5 text-xs tabular-nums text-surface-400">
+                            {{ t('my_forms.range', { min: question.min ?? '—', max: question.max ?? '—' }) }}
+                          </p>
+                        }
+                      }
+                      @case ('DATE') {
+                        <tui-textfield class="w-full sm:w-64">
+                          <input
+                            tuiInputDate
+                            [attr.aria-labelledby]="'question-label-' + question.id"
+                            [attr.aria-invalid]="!!error"
+                            [max]="maxDay(question)"
+                            [ngModel]="dayValues()[question.id]"
+                            (ngModelChange)="setDay(question, $event)"
+                          />
+                          <tui-calendar *tuiDropdown />
+                        </tui-textfield>
+                      }
+                      @case ('YES_NO') {
+                        <div class="flex flex-wrap gap-x-6 gap-y-2" role="radiogroup" [attr.aria-labelledby]="'question-label-' + question.id">
+                          <label class="flex items-center gap-2 text-sm text-surface-800 dark:text-surface-100">
+                            <input
+                              type="radio"
+                              tuiRadio
+                              [name]="'answer-' + question.id"
+                              [value]="true"
+                              [ngModel]="value(question)"
+                              (ngModelChange)="setAnswer(question, true)"
+                            />
+                            {{ t('common.yes') }}
+                          </label>
+                          <label class="flex items-center gap-2 text-sm text-surface-800 dark:text-surface-100">
+                            <input
+                              type="radio"
+                              tuiRadio
+                              [name]="'answer-' + question.id"
+                              [value]="false"
+                              [ngModel]="value(question)"
+                              (ngModelChange)="setAnswer(question, false)"
+                            />
+                            {{ t('common.no') }}
+                          </label>
+                        </div>
+                      }
+                      @case ('SINGLE_CHOICE') {
+                        <div class="flex flex-col gap-2.5" role="radiogroup" [attr.aria-labelledby]="'question-label-' + question.id">
+                          @for (option of question.options ?? []; track option) {
+                            <label class="flex items-start gap-2.5 text-sm text-surface-800 dark:text-surface-100">
+                              <input
+                                type="radio"
+                                tuiRadio
+                                class="mt-0.5"
+                                [name]="'answer-' + question.id"
+                                [value]="option"
+                                [ngModel]="value(question)"
+                                (ngModelChange)="setAnswer(question, option)"
+                              />
+                              {{ option }}
+                            </label>
+                          }
+                        </div>
+                      }
+                      @case ('MULTI_CHOICE') {
+                        <div class="flex flex-col gap-2.5" role="group" [attr.aria-labelledby]="'question-label-' + question.id">
+                          @for (option of question.options ?? []; track option) {
+                            <label class="flex items-start gap-2.5 text-sm text-surface-800 dark:text-surface-100">
+                              <input
+                                type="checkbox"
+                                tuiCheckbox
+                                class="mt-0.5"
+                                [ngModel]="isChecked(question, option)"
+                                (ngModelChange)="toggleOption(question, option, $event)"
+                              />
+                              {{ option }}
+                            </label>
+                          }
+                        </div>
+                      }
+                      @case ('SCALE') {
+                        <div role="radiogroup" [attr.aria-labelledby]="'question-label-' + question.id">
+                          <div class="flex flex-wrap gap-1.5">
+                            @for (step of scaleValues(question); track step) {
+                              <button
+                                type="button"
+                                tuiButton
+                                size="s"
+                                role="radio"
+                                class="min-w-10 tabular-nums"
+                                [appearance]="value(question) === step ? 'primary' : 'secondary'"
+                                [attr.aria-checked]="value(question) === step"
+                                (click)="setAnswer(question, step)"
+                              >
+                                {{ step }}
+                              </button>
+                            }
+                          </div>
+                          @if (question.minLabel || question.maxLabel) {
+                            <div class="mt-1.5 flex justify-between gap-4 text-xs text-surface-400">
+                              <span>{{ question.min }} · {{ question.minLabel || '' }}</span>
+                              <span class="text-right">{{ question.maxLabel || '' }} · {{ question.max }}</span>
+                            </div>
+                          }
+                        </div>
+                      }
+                    }
+                  }
+                </div>
+
+                @if (error) {
+                  <p class="mt-2 text-[13px] font-medium text-err-text" role="alert">
+                    {{ error.text ?? t('my_forms.errors.' + error.key) }}
+                  </p>
+                }
+              </li>
+            }
+          </ol>
+
+          <!-- ── Enviar ─────────────────────────────────────────────── -->
+          @if (editable()) {
+            <div class="sticky bottom-0 -mx-4 mt-6 flex flex-wrap items-center gap-3 border-t border-line bg-surface-0/95 px-4 py-3 backdrop-blur dark:bg-surface-900/95 sm:mx-0 sm:rounded-md sm:border">
+              <button type="button" tuiButton appearance="primary" size="m" [disabled]="submitting()" (click)="submit()">
+                {{ submitting() ? t('common.loading') : t('my_forms.submit') }}
+              </button>
+              <span class="text-xs tabular-nums text-surface-500">
+                {{ t('my_forms.answered_count', { answered: answeredCount(), total: questions().length }) }}
+              </span>
+              <span class="w-full text-xs text-surface-400 sm:ml-auto sm:w-auto">{{ t('my_forms.submit_hint') }}</span>
+            </div>
+          }
+        }
+      }
+    }
+  }
+</div>

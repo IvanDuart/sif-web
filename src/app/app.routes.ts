@@ -81,6 +81,16 @@ export const routes: Routes = [
         canActivate: [patientGuard],
         loadComponent: () => import('./features/my-chat/my-chat.page').then(m => m.default)
       },
+      {
+        path: 'my-forms',
+        canActivate: [patientGuard],
+        loadComponent: () => import('./features/my-forms/my-forms.page').then(m => m.default)
+      },
+      {
+        path: 'my-forms/:assignmentId',
+        canActivate: [patientGuard],
+        loadComponent: () => import('./features/my-forms/my-form.page').then(m => m.default)
+      },
       // La conversación es la misma pantalla que la del staff, en modo paciente.
       {
         path: 'my-chat/:threadId',
