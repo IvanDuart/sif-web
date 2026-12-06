@@ -13,7 +13,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { TuiButton, TuiCalendar, TuiDropdown, TuiInput, TuiLabel, TuiTextfield } from '@taiga-ui/core';
-import { TuiAvatar, TuiChip, TuiInputDate } from '@taiga-ui/kit';
+import { TuiAvatar, TuiChip, TuiInputDate, TuiTextarea } from '@taiga-ui/kit';
 import { TuiDay } from '@taiga-ui/cdk';
 import { Subject, Observable, catchError, debounceTime, distinctUntilChanged, forkJoin, of, switchMap } from 'rxjs';
 
@@ -107,6 +107,7 @@ export function preferOpenDay(days: readonly { iso: string; disabled: boolean }[
     TuiInputDate,
     TuiLabel,
     TuiTextfield,
+    TuiTextarea,
   ],
   templateUrl: './quick-schedule-widget.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -128,6 +129,14 @@ export class QuickScheduleWidget implements OnInit, OnDestroy {
    * pasa a mover esta: paciente y tipo quedan fijos y solo se elige el hueco.
    */
   readonly rescheduleAppointment = input<AppointmentDto | null>(null);
+  /**
+   * El paciente pide cita para sí mismo: sin buscador de paciente, con nota
+   * opcional y sin `nutritionistId` en el alta (el backend asigna su titular y
+   * la cita nace `PROPOSED`). `nutritionistId` solo sirve para descontar los
+   * huecos ocupados; sin él se ofrece el horario del centro y el `409` del
+   * backend es la última palabra (como en la app).
+   */
+  readonly selfRequest = input(false);
 
   private readonly tenantCtx = inject(TenantContextService);
   private readonly auth = inject(AuthService);
@@ -166,6 +175,8 @@ export class QuickScheduleWidget implements OnInit, OnDestroy {
   readonly patientResults = signal<PatientRow[]>([]);
   readonly searchingPatients = signal(false);
   readonly selectedPatient = signal<PatientRow | null>(null);
+  /** Nota opcional del paciente al pedir cita. */
+  readonly notes = signal('');
 
   readonly slots = signal<number[]>([]);
   readonly selectedSlot = signal<number | null>(null);
@@ -213,6 +224,7 @@ export class QuickScheduleWidget implements OnInit, OnDestroy {
     if (this.selectedSlot() === null) return false;
     // Reagendando, paciente y tipo vienen dados por la propia cita.
     if (this.isReschedule()) return true;
+    if (this.selfRequest()) return !!this.selectedType();
     return !!this.selectedPatient() && !!this.selectedType();
   });
 
@@ -260,7 +272,8 @@ export class QuickScheduleWidget implements OnInit, OnDestroy {
     () =>
       this.rescheduleAppointment()?.nutritionistId ||
       this.nutritionistId() ||
-      this.auth.user()?.id ||
+      // El paciente no es profesional: su id no es una agenda.
+      (this.selfRequest() ? '' : this.auth.user()?.id) ||
       ''
   );
 
@@ -427,7 +440,7 @@ export class QuickScheduleWidget implements OnInit, OnDestroy {
 
     this.selectedSlot.set(null);
 
-    if (!tenantId || !nutritionistId) {
+    if (!tenantId || (!nutritionistId && !this.selfRequest())) {
       this.slots.set([]);
       return;
     }
@@ -462,7 +475,9 @@ export class QuickScheduleWidget implements OnInit, OnDestroy {
         : of(emptyPage<CalendarNoteDto>());
 
     forkJoin({
-      appointments: this.appointmentService.getByNutritionist(tenantId, nutritionistId, from, to),
+      appointments: nutritionistId
+        ? this.appointmentService.getByNutritionist(tenantId, nutritionistId, from, to)
+        : of(emptyPage<AppointmentDto>()),
       // Un fallo al traer los bloqueos no puede dejar sin huecos la pantalla:
       // se degrada a la lista de antes y el backend sigue siendo la red final.
       timeBlocks: timeBlocks$.pipe(catchError(() => of(emptyPage<CalendarNoteDto>()))),
@@ -555,6 +570,10 @@ export class QuickScheduleWidget implements OnInit, OnDestroy {
       this.submitReschedule();
       return;
     }
+    if (this.selfRequest()) {
+      this.submitSelfRequest();
+      return;
+    }
 
     const patient = this.selectedPatient();
     const type = this.selectedType();
@@ -588,6 +607,39 @@ export class QuickScheduleWidget implements OnInit, OnDestroy {
     const start = new Date(`${this.selectedDate()}T00:00:00`);
     start.setHours(Math.floor(slot / 60), slot % 60, 0, 0);
     return start;
+  }
+
+  // ── Solicitud del paciente ─────────────────────────────────────────────
+
+  private submitSelfRequest(): void {
+    const type = this.selectedType();
+    const slot = this.selectedSlot();
+    const tenantId = this.tenantCtx.currentTenantId();
+    const patientId = this.auth.user()?.id;
+    if (!type || slot === null || !tenantId || !patientId) return;
+
+    // Sin `nutritionistId`: el contrato dice «no lo envíes», no «mándalo nulo».
+    const request: CreateAppointmentRequest = {
+      patientId,
+      typeId: type.id,
+      startTime: this.slotStart(slot).toISOString(),
+    };
+    const notes = this.notes().trim();
+    if (notes) request.notes = notes;
+
+    this.saving.set(true);
+    this.error.set('');
+    this.appointmentService.create(tenantId, request).subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.notify.success(this.transloco.translate('my_appointments.request_sent'));
+        this.scheduled.emit();
+      },
+      error: (err) => {
+        this.saving.set(false);
+        this.error.set(this.resolveError(err));
+      },
+    });
   }
 
   // ── Reagendado ─────────────────────────────────────────────────────────
@@ -696,7 +748,7 @@ export class QuickScheduleWidget implements OnInit, OnDestroy {
       error: (err) => {
         this.saving.set(false);
 
-        if (allowOverlap || !isOverlapConflict(err)) {
+        if (allowOverlap || !isOverlapConflict(err) || !this.permissions.has('MANAGE_APPOINTMENTS')) {
           this.error.set(this.resolveError(err));
           return;
         }
@@ -729,7 +781,11 @@ export class QuickScheduleWidget implements OnInit, OnDestroy {
     err: ApiErrorLike | null | undefined,
     fallbackKey = 'appointments.create_error'
   ): string {
-    return resolveAppointmentError(err, fallbackKey, (key) => this.transloco.translate(key));
+    // Para el paciente, los mensajes en segunda persona ("ya tienes una cita").
+    const patientVoice = this.selfRequest() || this.needsApproval();
+    return resolveAppointmentError(err, fallbackKey, (key) =>
+      this.transloco.translate(patientVoice ? patientErrorKey(key) : key)
+    );
   }
 
   /**
@@ -787,6 +843,17 @@ export class QuickScheduleWidget implements OnInit, OnDestroy {
       initials: initialsOf(first, last),
     });
   }
+}
+
+/** Variante en segunda persona de los errores que el paciente puede ver. */
+const PATIENT_ERROR_KEYS: Record<string, string> = {
+  'appointments.patient_has_active': 'my_appointments.error_has_active',
+  'appointments.no_nutritionist_assigned': 'my_appointments.error_no_nutritionist',
+  'appointments.conflict': 'my_appointments.error_slot_taken',
+};
+
+function patientErrorKey(key: string): string {
+  return PATIENT_ERROR_KEYS[key] ?? key;
 }
 
 // ── Helpers de fecha/hora (local, sin dependencias) ─────────────────────

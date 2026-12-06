@@ -72,6 +72,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/my-diary/my-diary.page').then(m => m.default)
       },
       {
+        path: 'my-appointments',
+        canActivate: [patientGuard],
+        loadComponent: () => import('./features/my-appointments/my-appointments.page').then(m => m.default)
+      },
+      {
         path: 'my-profile',
         canActivate: [patientGuard],
         loadComponent: () => import('./features/my-profile/my-profile.page').then(m => m.default)

@@ -42,6 +42,21 @@ export class AppointmentService {
     });
   }
 
+  /**
+   * Cancelación del propio paciente (cita suya en `SCHEDULED`/`PROPOSED`, dentro
+   * del plazo del centro). El servidor es la autoridad: responde `409`
+   * `CANCEL_WINDOW_EXPIRED` o `APPOINTMENT_NOT_CANCELLABLE`, y la pantalla los
+   * trata en línea.
+   */
+  cancel(tenantId: string, appointmentId: string, reason?: string | null): Observable<AppointmentDto> {
+    const trimmed = reason?.trim();
+    return this.http.post<AppointmentDto>(
+      `${this.endpoint(tenantId)}/${appointmentId}/cancel`,
+      trimmed ? { reason: trimmed } : null,
+      { context: new HttpContext().set(SILENT_ERROR, true) }
+    );
+  }
+
   /** Agenda de un profesional. Devuelve `PagedModel` (50 por defecto). */
   getByNutritionist(
     tenantId: string,

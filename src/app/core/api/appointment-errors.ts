@@ -31,6 +31,9 @@ const ERROR_FIELDS = ['error', 'code', 'message', 'detail', 'title'] as const;
  * El orden importa.
  */
 const ERROR_KEYS: readonly (readonly [pattern: string, key: string])[] = [
+  // Cancelación del paciente: antes que cualquier otro `409`.
+  ['cancel_window_expired', 'appointments.cancel_window_expired'],
+  ['appointment_not_cancellable', 'appointments.not_cancellable'],
   ['appointment_patient_has_active', 'appointments.patient_has_active'],
   ['patient already has an upcoming appointment', 'appointments.patient_has_active'],
   ['appointment_no_nutritionist_assigned', 'appointments.no_nutritionist_assigned'],
@@ -40,6 +43,9 @@ const ERROR_KEYS: readonly (readonly [pattern: string, key: string])[] = [
   ['appointment_reschedule_requires_start_time', 'appointments.reschedule_requires_start_time'],
   ['appointment_outside_operating_hours', 'appointments.outside_operating_hours'],
   ['appointment_in_past', 'appointments.in_past'],
+  ['center_closed_on_holiday', 'appointments.center_closed'],
+  // Antes que el solape: un bloqueo también es `409` y no es "ya hay una cita".
+  ['blocked_time_slot', 'appointments.slot_blocked'],
   ['appointment_overlap', 'appointments.conflict'],
   ['already has an appointment in that time slot', 'appointments.conflict'],
   ['el nutricionista ya tiene una cita en ese tramo horario', 'appointments.conflict'],

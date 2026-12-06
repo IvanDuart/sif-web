@@ -17,6 +17,8 @@ export interface QuickScheduleDialogData {
    * una nueva: el paciente elige hueco entre las horas realmente libres.
    */
   appointment?: AppointmentDto;
+  /** El paciente pide cita para sí mismo (ver `QuickScheduleWidget.selfRequest`). */
+  selfRequest?: boolean;
 }
 
 /**
@@ -34,6 +36,7 @@ export interface QuickScheduleDialogData {
       [prefilledPatient]="prefilledPatient()"
       [nutritionistId]="nutritionistId()"
       [rescheduleAppointment]="appointment()"
+      [selfRequest]="selfRequest()"
       [bordered]="false"
       [showTitle]="false"
       (scheduled)="onScheduled()" />
@@ -51,6 +54,8 @@ export class QuickScheduleDialog {
   readonly nutritionistId = computed(() => this.context.data?.nutritionistId ?? null);
 
   readonly appointment = computed(() => this.context.data?.appointment ?? null);
+
+  readonly selfRequest = computed(() => !!this.context.data?.selfRequest);
 
   /** El widget ya avisa del éxito; aquí solo cerramos devolviendo `true`. */
   onScheduled(): void {

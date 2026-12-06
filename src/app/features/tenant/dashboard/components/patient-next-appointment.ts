@@ -1,5 +1,6 @@
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { AppointmentService } from '../../../../core/api/services/appointment.api';
@@ -17,7 +18,7 @@ import { TuiButton } from '@taiga-ui/core';
 @Component({
   selector: 'app-patient-next-appointment',
   standalone: true,
-  imports: [CommonModule, TranslocoDirective, TuiButton],
+  imports: [CommonModule, RouterLink, TranslocoDirective, TuiButton],
   templateUrl: './patient-next-appointment.html'
 })
 export class PatientNextAppointment implements OnInit {

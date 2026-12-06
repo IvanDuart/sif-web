@@ -1,0 +1,136 @@
+<div class="mx-auto max-w-3xl" *transloco="let t">
+  <app-page-header [title]="t('my_appointments.title')" [description]="t('my_appointments.subtitle')">
+    <!-- Con una cita activa, pedir otra da 409: se ofrece reagendarla en su fila. -->
+    @if (canWrite() && state() === 'ready' && !groups().active) {
+      <button type="button" tuiButton appearance="primary" size="m" (click)="requestAppointment()">
+        <i class="fa-solid fa-plus mr-2" aria-hidden="true"></i>
+        {{ t('my_appointments.request') }}
+      </button>
+    }
+  </app-page-header>
+
+  @switch (state()) {
+    @case ('loading') {
+      <p class="py-10 text-center text-sm text-surface-400">{{ t('common.loading') }}</p>
+    }
+    @case ('error') {
+      <div class="data-card flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm text-surface-500">{{ t('my_appointments.load_error') }}</p>
+        <button type="button" tuiButton appearance="secondary" size="s" (click)="load()">{{ t('common.retry') }}</button>
+      </div>
+    }
+    @case ('ready') {
+      <div class="space-y-6">
+        @if (canWrite() && groups().active) {
+          <p class="-mt-4 flex items-start gap-2 text-[13px] text-surface-500 dark:text-surface-400">
+            <i class="fa-solid fa-circle-info mt-0.5" aria-hidden="true"></i>
+            {{ t('my_appointments.has_active_hint') }}
+          </p>
+        }
+        @if (cancelWindowExpired()) {
+          <div class="flex items-start gap-3 rounded-md border border-warn bg-warn-soft px-4 py-3 text-sm" role="alert">
+            <i class="fa-solid fa-clock mt-0.5 text-warn-text" aria-hidden="true"></i>
+            <div class="min-w-0">
+              <p class="font-medium text-surface-900 dark:text-surface-0">{{ t('my_appointments.window_expired_title') }}</p>
+              <p class="mt-0.5 text-surface-700 dark:text-surface-300">
+                @if (clinicPhone(); as phone) {
+                  {{ t('my_appointments.window_expired_call') }}
+                  <a class="font-medium text-ink-accent underline" [href]="'tel:' + phone">{{ phone }}</a>
+                } @else {
+                  {{ t('my_appointments.window_expired_contact') }}
+                }
+              </p>
+            </div>
+          </div>
+        }
+
+        @if (groups().pendingCount > 0) {
+          <div class="flex items-start gap-3 rounded-md border border-warn bg-warn-soft px-4 py-3 text-sm">
+            <i class="fa-solid fa-clock-rotate-left mt-0.5 text-warn-text" aria-hidden="true"></i>
+            <div>
+              <p class="font-medium text-surface-900 dark:text-surface-0">{{ t('my_appointments.pending_title') }}</p>
+              <p class="mt-0.5 text-surface-700 dark:text-surface-300">{{ t('my_appointments.pending_desc') }}</p>
+            </div>
+          </div>
+        }
+
+        @if (groups().upcoming.length === 0 && groups().past.length === 0) {
+          <div class="data-card">
+            <app-empty-state icon="fa-regular fa-calendar" [title]="t('my_appointments.empty_title')" [description]="t('my_appointments.empty_desc')" />
+          </div>
+        }
+
+        @if (groups().upcoming.length > 0) {
+          <section aria-labelledby="upcomingAppointments">
+            <h2 id="upcomingAppointments" class="mb-3 text-xs font-semibold uppercase tracking-wide text-surface-500">
+              {{ t('my_appointments.upcoming') }}
+            </h2>
+            <ul class="divide-y divide-line overflow-hidden rounded-md border border-line bg-surface-0 dark:bg-surface-800">
+              @for (appointment of groups().upcoming; track appointment.id) {
+                <ng-container *ngTemplateOutlet="row; context: { $implicit: appointment, actions: true }" />
+              }
+            </ul>
+          </section>
+        }
+
+        @if (groups().past.length > 0) {
+          <section aria-labelledby="pastAppointments">
+            <h2 id="pastAppointments" class="mb-3 text-xs font-semibold uppercase tracking-wide text-surface-500">
+              {{ t('my_appointments.history') }}
+            </h2>
+            <ul class="divide-y divide-line overflow-hidden rounded-md border border-line bg-surface-0 dark:bg-surface-800">
+              @for (appointment of groups().past; track appointment.id) {
+                <ng-container *ngTemplateOutlet="row; context: { $implicit: appointment, actions: false }" />
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    }
+  }
+
+  <ng-template #row let-appointment let-actions="actions">
+    <li class="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5" [class.opacity-70]="!actions">
+      <div class="grid w-12 shrink-0 place-items-center rounded-sm border border-line py-1 text-center">
+        <span class="text-[11px] font-semibold uppercase text-surface-400">{{ appointment.startTime | date: 'MMM' }}</span>
+        <span class="font-display text-lg font-bold leading-none tabular-nums text-surface-900 dark:text-surface-0">{{ appointment.startTime | date: 'd' }}</span>
+      </div>
+      <div class="min-w-0 flex-1">
+        <p class="flex flex-wrap items-center gap-2 text-sm font-semibold text-surface-900 dark:text-surface-0">
+          @if (appointment.typeColor) {
+            <span class="inline-block size-2 shrink-0 rounded-pill" [style.background]="appointment.typeColor" aria-hidden="true"></span>
+          }
+          {{ appointment.typeName || t('my_appointments.appointment') }}
+          <span tuiBadge size="s" [appearance]="statusAppearance(appointment)">{{ t(statusKey(appointment)) }}</span>
+        </p>
+        <p class="mt-0.5 text-[13px] tabular-nums text-surface-500 dark:text-surface-400">
+          {{ appointment.startTime | date: 'EEEE d MMM · HH:mm' }}
+          @if (appointment.nutritionistName) {
+            · {{ appointment.nutritionistName }}
+          }
+        </p>
+      </div>
+      @if (actions && canWrite()) {
+        <div class="flex flex-wrap gap-2">
+          @if (canCancel(appointment)) {
+            <button
+              type="button"
+              tuiButton
+              appearance="flat"
+              size="s"
+              [disabled]="cancellingId() !== null"
+              (click)="cancel(appointment)"
+            >
+              {{ cancellingId() === appointment.id ? t('common.loading') : t('my_appointments.cancel') }}
+            </button>
+          }
+          @if (canReschedule(appointment)) {
+            <button type="button" tuiButton appearance="secondary" size="s" (click)="reschedule(appointment)">
+              {{ t('appointments.reschedule') }}
+            </button>
+          }
+        </div>
+      }
+    </li>
+  </ng-template>
+</div>

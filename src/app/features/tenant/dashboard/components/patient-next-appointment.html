@@ -4,6 +4,9 @@
     <h2 class="text-base font-semibold text-surface-900 dark:text-surface-0">
       {{ t('patient_dashboard.next_appointment', { defaultValue: 'Próxima Cita' }) }}
     </h2>
+    <a tuiButton appearance="flat" size="xs" routerLink="/my-appointments" class="ml-auto">
+      {{ t('my_appointments.see_all') }}
+    </a>
   </div>
 
   @if (loading()) {

@@ -98,8 +98,9 @@
     </div>
 
     <!-- ── Paciente ─────────────────────────────────────────────────── -->
-    <!-- Al reagendar no se elige: la cita ya tiene paciente y tipo. -->
-    @if (!isReschedule()) {
+    <!-- Al reagendar no se elige: la cita ya tiene paciente y tipo. Tampoco
+         cuando el paciente pide cita para sí mismo. -->
+    @if (!isReschedule() && !selfRequest()) {
       <div class="mt-5">
         <p class="mb-2 text-xs text-surface-500">{{ t('appointments.patient') }}</p>
 
@@ -217,6 +218,24 @@
       }
     </div>
 
+    <!-- ── Nota del paciente (solo al pedir cita) ──────────────────────── -->
+    @if (selfRequest()) {
+      <label for="quickScheduleNotes" class="mb-2 mt-5 block text-xs text-surface-500">{{ t('my_appointments.notes_optional') }}</label>
+      <tui-textfield class="w-full" [tuiTextfieldCleaner]="false">
+        <textarea
+          id="quickScheduleNotes"
+          tuiTextarea
+          [min]="2"
+          [max]="5"
+          maxlength="500"
+          [ngModel]="notes()"
+          (ngModelChange)="notes.set($event)"
+          [placeholder]="t('my_appointments.notes_placeholder')"
+        ></textarea>
+      </tui-textfield>
+      <p class="mt-2 text-xs text-surface-400">{{ t('my_appointments.request_hint') }}</p>
+    }
+
     <!-- ── Confirmar ────────────────────────────────────────────────── -->
     <div class="mt-5 flex items-center gap-3 border-t border-surface-100 pt-4 dark:border-surface-800">
       <button
@@ -230,12 +249,14 @@
         @if (saving()) {
           {{ t('common.loading') }}
         } @else {
-          {{ isReschedule() ? t('appointments.reschedule') : t('tenant_dashboard.schedule') }}
+          {{ isReschedule() ? t('appointments.reschedule') : selfRequest() ? t('my_appointments.request') : t('tenant_dashboard.schedule') }}
         }
       </button>
 
       <span class="text-xs leading-snug text-surface-400">
-        @if (canSubmit() && isReschedule()) {
+        @if (canSubmit() && selfRequest()) {
+          {{ t('my_appointments.request_summary', { date: selectedDateLong(), time: formattedSlot(), minutes: duration() }) }}
+        } @else if (canSubmit() && isReschedule()) {
           {{ t('tenant_dashboard.reschedule_summary_ready', {
             date: selectedDateLong(),
             time: formattedSlot(),
@@ -248,7 +269,7 @@
             time: formattedSlot(),
             minutes: duration()
           }) }}
-        } @else if (!isReschedule() && !selectedPatient()) {
+        } @else if (!isReschedule() && !selfRequest() && !selectedPatient()) {
           {{ t('tenant_dashboard.summary_no_patient') }}
         } @else {
           {{ t('tenant_dashboard.summary_no_slot') }}

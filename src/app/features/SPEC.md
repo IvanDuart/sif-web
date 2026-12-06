@@ -20,6 +20,8 @@ There is one folder per business area. Each folder owns its pages (lazy-loaded, 
   by `VIEW_BILLING`), `tenant` (dashboard), `admin` (platform admins manage tenant properties and
   platform billing from a unified list at `/admin` and detail at `/admin/:tenantId`), `help`.
 - **Patient side:** `my-diet` (active diet, plus `/my-diet/history` and its detail),
+  `my-appointments` (upcoming and past appointments; request, reschedule and cancel — request and
+  reschedule reuse the staff quick-schedule widget in its patient modes),
   `my-diary` (diary history and adherence, reusing the staff `PatientDiaryTab` in `selfView`),
   `my-profile` (theme, language, consent and its withdrawal, account deletion), `consent` (the
   blocking consent page), `evolution` (charts and history, the patient's own measurements —

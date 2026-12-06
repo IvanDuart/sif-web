@@ -1,0 +1,55 @@
+import { AppointmentDto, AppointmentStatus } from '../../core/api/models/appointment.model';
+import { canCancel, canReschedule, groupAppointments, isActiveAppointment, knownNutritionistId, statusKey } from './patient-appointments';
+
+const NOW = new Date('2026-12-06T12:00:00Z');
+
+function appt(id: string, start: string, status: AppointmentStatus, nutritionistId = 'n1'): AppointmentDto {
+  const end = new Date(new Date(start).getTime() + 30 * 60_000).toISOString();
+  return { id, tenantId: 't', nutritionistId, nutritionistName: 'N', typeId: null, typeName: null, startTime: start, endTime: end, status, notes: null, createdAt: start };
+}
+
+describe('patient appointments', () => {
+  it('an active appointment is scheduled or proposed and not over yet', () => {
+    expect(isActiveAppointment(appt('a', '2026-12-10T09:00:00Z', 'SCHEDULED'), NOW)).toBeTrue();
+    expect(isActiveAppointment(appt('b', '2026-12-10T09:00:00Z', 'PROPOSED'), NOW)).toBeTrue();
+    // En curso: empezó pero no ha terminado.
+    expect(isActiveAppointment(appt('c', '2026-12-06T11:50:00Z', 'SCHEDULED'), NOW)).toBeTrue();
+    expect(isActiveAppointment(appt('d', '2026-12-01T09:00:00Z', 'SCHEDULED'), NOW)).toBeFalse();
+    expect(isActiveAppointment(appt('e', '2026-12-10T09:00:00Z', 'CANCELLED'), NOW)).toBeFalse();
+  });
+
+  it('cancel and reschedule only on upcoming open appointments', () => {
+    const future = appt('a', '2026-12-10T09:00:00Z', 'SCHEDULED');
+    expect(canCancel(future, NOW)).toBeTrue();
+    expect(canReschedule(future, NOW)).toBeTrue();
+    const ongoing = appt('b', '2026-12-06T11:50:00Z', 'SCHEDULED');
+    expect(canCancel(ongoing, NOW)).toBeFalse();
+    expect(canReschedule(ongoing, NOW)).toBeFalse();
+    expect(canCancel(appt('c', '2026-12-10T09:00:00Z', 'CANCELLED'), NOW)).toBeFalse();
+  });
+
+  it('groups upcoming ascending, past descending, and finds the active one', () => {
+    const list = [
+      appt('past1', '2026-11-01T09:00:00Z', 'COMPLETED'),
+      appt('late', '2026-12-28T09:00:00Z', 'SCHEDULED'),
+      appt('soon', '2026-12-14T09:00:00Z', 'PROPOSED'),
+      appt('past2', '2026-11-20T09:00:00Z', 'NO_SHOW'),
+    ];
+    const groups = groupAppointments(list, NOW);
+    expect(groups.upcoming.map((a) => a.id)).toEqual(['soon', 'late']);
+    expect(groups.past.map((a) => a.id)).toEqual(['past2', 'past1']);
+    expect(groups.active?.id).toBe('soon');
+    expect(groups.pendingCount).toBe(1);
+  });
+
+  it('labels a scheduled appointment by whether it already happened', () => {
+    expect(statusKey(appt('a', '2026-12-10T09:00:00Z', 'SCHEDULED'), NOW)).toBe('my_appointments.status_confirmed');
+    expect(statusKey(appt('b', '2026-12-01T09:00:00Z', 'SCHEDULED'), NOW)).toBe('my_appointments.status_unclosed');
+    expect(statusKey(appt('c', '2026-12-10T09:00:00Z', 'PROPOSED'), NOW)).toBe('my_appointments.status_pending');
+  });
+
+  it('takes the nutritionist of the most recent appointment', () => {
+    expect(knownNutritionistId([appt('a', '2026-01-01T09:00:00Z', 'COMPLETED', 'old'), appt('b', '2026-11-01T09:00:00Z', 'COMPLETED', 'new')])).toBe('new');
+    expect(knownNutritionistId([])).toBeNull();
+  });
+});

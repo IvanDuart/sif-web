@@ -2,9 +2,9 @@ import { notificationDestination } from './notification-destination';
 
 describe('notificationDestination', () => {
   describe('paciente', () => {
-    it('nunca aterriza en el calendario del staff: los avisos de cita llevan al panel', () => {
+    it('nunca aterriza en el calendario del staff: los avisos de cita llevan a «Mis citas»', () => {
       for (const type of ['APPOINTMENT_CREATED', 'APPOINTMENT_RESCHEDULED', 'APPOINTMENT_REMINDER']) {
-        expect(notificationDestination({ type }, 'PATIENT')).withContext(type).toEqual({ commands: ['/dashboard'] });
+        expect(notificationDestination({ type }, 'PATIENT')).withContext(type).toEqual({ commands: ['/my-appointments'] });
       }
     });
 

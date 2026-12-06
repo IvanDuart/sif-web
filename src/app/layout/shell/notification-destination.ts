@@ -27,9 +27,8 @@ export function notificationDestination(
 }
 
 function patientDestination(type: string): NotificationDestination | null {
-  // TODO(paridad paciente, fase 4): llevar a «Mis citas» cuando exista. Mientras,
-  // el panel muestra la próxima cita, que es lo que el aviso cambia.
-  if (type.startsWith('APPOINTMENT_')) return { commands: ['/dashboard'] };
+  // Confirmada, movida, cancelada o recordatorio: su lista de citas.
+  if (type.startsWith('APPOINTMENT_')) return { commands: ['/my-appointments'] };
   // Chat (fase 5) y formularios (fase 6) aún no tienen pantalla de paciente.
   return null;
 }

@@ -69,6 +69,7 @@ const NAV_ITEMS: NavItem[] = [
   // { labelKey: 'my_patients', icon: 'fa-solid fa-user-group', route: '/my-patients', permission: 'MY_PATIENTS' },
   // Paciente
   { labelKey: 'my_diet', icon: 'fa-solid fa-utensils', route: '/my-diet', audience: 'patient' },
+  { labelKey: 'my_appointments', icon: 'fa-solid fa-calendar-days', route: '/my-appointments', audience: 'patient' },
   { labelKey: 'shopping_list', icon: 'fa-solid fa-cart-shopping', route: '/shopping-lists', audience: 'patient' },
   { labelKey: 'evolution', icon: 'fa-solid fa-chart-line', route: '/evolution', audience: 'patient' },
   { labelKey: 'my_diary', icon: 'fa-solid fa-book', route: '/my-diary', audience: 'patient' },
