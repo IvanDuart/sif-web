@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
   CreateExchangeEquivalentRequest,
@@ -10,6 +10,16 @@ import {
   SetMealExchangesRequest,
 } from '../models/exchange.model';
 import { ConfigService } from '../../config/config.service';
+import { IGNORE_FORBIDDEN, IGNORE_NOT_FOUND, SILENT_ERROR } from '../../http/http-context.tokens';
+
+/**
+ * Lecturas del paciente: un `403` (el centro desactivó los intercambios) o un
+ * `404` (la comida ya no existe) no son errores que deba ver; la función
+ * simplemente se oculta.
+ */
+function quietContext(): HttpContext {
+  return new HttpContext().set(SILENT_ERROR, true).set(IGNORE_FORBIDDEN, true).set(IGNORE_NOT_FOUND, true);
+}
 
 /**
  * Grupos de intercambio y raciones por comida.
@@ -38,9 +48,10 @@ export class ExchangeService {
     return this.http.post<ExchangeGroupDto>(`${this.endpoint(tenantId)}/exchange-groups`, request);
   }
 
-  listEquivalents(tenantId: string, groupId: string): Observable<ExchangeEquivalentDto[]> {
+  listEquivalents(tenantId: string, groupId: string, quiet = false): Observable<ExchangeEquivalentDto[]> {
     return this.http.get<ExchangeEquivalentDto[]>(
-      `${this.endpoint(tenantId)}/exchange-groups/${groupId}/equivalents`
+      `${this.endpoint(tenantId)}/exchange-groups/${groupId}/equivalents`,
+      quiet ? { context: quietContext() } : {}
     );
   }
 
@@ -55,9 +66,10 @@ export class ExchangeService {
     );
   }
 
-  getMealExchanges(tenantId: string, mealId: string): Observable<MealExchangeDto[]> {
+  getMealExchanges(tenantId: string, mealId: string, quiet = false): Observable<MealExchangeDto[]> {
     return this.http.get<MealExchangeDto[]>(
-      `${this.endpoint(tenantId)}/meal/${mealId}/exchanges`
+      `${this.endpoint(tenantId)}/meal/${mealId}/exchanges`,
+      quiet ? { context: quietContext() } : {}
     );
   }
 

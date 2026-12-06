@@ -46,6 +46,7 @@
             {{ next.description }}
           </p>
         }
+        <app-meal-exchanges [mealId]="next.id" />
       </div>
     }
 
@@ -75,6 +76,7 @@
                     {{ meal.description }}
                   </p>
                 }
+                <app-meal-exchanges [mealId]="meal.id" />
               </div>
             </div>
           }

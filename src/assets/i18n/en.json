@@ -3221,5 +3221,23 @@
       "invalid_selection": "Check the selected options.",
       "not_an_integer": "Choose a value on the scale."
     }
+  },
+  "exchanges": {
+    "rations_one": "1 serving",
+    "rations": "{{rations}} servings",
+    "grams": "{{grams}} g",
+    "equivalents_title": "Equivalents",
+    "grams_hint": "{{group}} · {{rations}}. Grams of each food for this meal.",
+    "open_equivalents": "See equivalents for {{label}}",
+    "load_error": "The equivalents could not be loaded.",
+    "no_equivalents": "This group has no equivalents yet.",
+    "choose_group": "Exchange group",
+    "choose_equivalent": "Choose equivalent",
+    "change_equivalent": "Change",
+    "tap_to_choose": "Click a food to choose it.",
+    "selected": "Equivalent: {{food}}",
+    "remove_equivalent": "Remove equivalent",
+    "swap_note": "Swapped for {{food}}",
+    "swap_hint": "Did you swap it for an equivalent from your servings?"
   }
 }

@@ -126,6 +126,36 @@
                     </div>
                   </div>
 
+                  <!-- Cambiada: con qué equivalente de sus raciones la sustituyó. -->
+                  @if (row.status === 'SWAPPED' && (row.exchanges.length > 0 || row.swapLabel)) {
+                    <div class="mt-3 flex flex-wrap items-center gap-2 rounded-md bg-surface-50 px-3 py-2 dark:bg-surface-900">
+                      @if (row.swapLabel; as swap) {
+                        <i class="fa-solid fa-right-left text-xs text-info" aria-hidden="true"></i>
+                        <span class="min-w-0 text-[13px] text-surface-700 dark:text-surface-200">
+                          {{ t('exchanges.selected', { food: swap }) }}
+                        </span>
+                        <button
+                          type="button"
+                          tuiIconButton
+                          appearance="flat"
+                          size="xs"
+                          [attr.aria-label]="t('exchanges.remove_equivalent')"
+                          [attr.title]="t('exchanges.remove_equivalent')"
+                          (click)="removeEquivalent(row.mealId)"
+                        >
+                          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                        </button>
+                      } @else {
+                        <span class="text-[13px] text-surface-500 dark:text-surface-400">{{ t('exchanges.swap_hint') }}</span>
+                      }
+                      @if (row.exchanges.length > 0) {
+                        <button type="button" tuiButton appearance="secondary" size="xs" class="ml-auto" (click)="pickEquivalent(row)">
+                          {{ row.swapLabel ? t('exchanges.change_equivalent') : t('exchanges.choose_equivalent') }}
+                        </button>
+                      }
+                    </div>
+                  }
+
                   <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
                     <textarea
                       rows="2"

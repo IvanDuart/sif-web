@@ -5,17 +5,19 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { Meal } from '../../core/api/models/meal.model';
 import { UserTenantProfileFixedMealsDto } from '../../core/api/models/user.model';
 import { EmptyState } from '../../shared/ui/empty-state';
+import { MealExchanges } from './exchanges/meal-exchanges';
 import { DAY_KEYS, MEAL_LABELS, buildDayAgenda, todayDayKey } from './diet-agenda';
 
 /**
  * Selector de día + agenda de comidas de una dieta. Lo usan «Mi dieta» (menú
  * activo, con pautas fijas y la próxima comida resaltada) y el detalle de un
- * menú del historial.
+ * menú del historial. Cada comida del menú enseña sus raciones de intercambio
+ * si el centro las ofrece.
  */
 @Component({
   selector: 'app-diet-day-view',
   standalone: true,
-  imports: [RouterModule, TranslocoDirective, EmptyState],
+  imports: [RouterModule, TranslocoDirective, EmptyState, MealExchanges],
   template: `
     <div class="space-y-6" *transloco="let t">
       <div class="day-tabs" role="group" [attr.aria-label]="t('my_diet.select_day')">
@@ -59,6 +61,10 @@ import { DAY_KEYS, MEAL_LABELS, buildDayAgenda, todayDayKey } from './diet-agend
                       <span>· {{ entry.servings }} {{ t('recipes.servings_short') }}</span>
                     }
                   </a>
+                }
+                @if (!entry.everyDay) {
+                  <!-- Raciones de intercambio: las pautas fijas no son comidas del backend. -->
+                  <app-meal-exchanges [mealId]="entry.key" />
                 }
               </div>
               @if (entry.time) {

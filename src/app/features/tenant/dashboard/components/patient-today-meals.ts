@@ -1,5 +1,6 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { MealExchanges } from '../../../my-diet/exchanges/meal-exchanges';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { MenuService } from '../../../../core/api/services/menu.api';
 import { MealService } from '../../../../core/api/services/meal.api';
@@ -28,7 +29,7 @@ const MEAL_HOURS: Record<string, number> = {
 @Component({
   selector: 'app-patient-today-meals',
   standalone: true,
-  imports: [CommonModule, TranslocoDirective],
+  imports: [CommonModule, TranslocoDirective, MealExchanges],
   templateUrl: './patient-today-meals.html'
 })
 export class PatientTodayMeals implements OnInit {

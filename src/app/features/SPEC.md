@@ -19,7 +19,9 @@ There is one folder per business area. Each folder owns its pages (lazy-loaded, 
   `settings` (tenant branding), `billing` (subscription, invoices and the suspension screen, gated
   by `VIEW_BILLING`), `tenant` (dashboard), `admin` (platform admins manage tenant properties and
   platform billing from a unified list at `/admin` and detail at `/admin/:tenantId`), `help`.
-- **Patient side:** `my-diet` (active diet, plus `/my-diet/history` and its detail),
+- **Patient side:** `my-diet` (active diet, plus `/my-diet/history` and its detail; when the centre
+  offers exchanges to patients, each menu meal shows its servings per exchange group with the
+  equivalents' grams, and a SWAPPED diary entry can record the equivalent eaten),
   `my-chat` (opens or creates the patient's thread with their titular nutritionist; the
   conversation itself is the staff `chat-conversation` page in patient mode),
   `my-appointments` (upcoming and past appointments; request, reschedule and cancel — request and

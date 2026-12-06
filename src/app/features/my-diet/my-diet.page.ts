@@ -5,7 +5,8 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { SkeletonComponent } from 'boneyard-js/angular';
 import { TuiButton, TuiDataList, TuiDropdown } from '@taiga-ui/core';
 import { TuiBadge, TuiButtonLoading } from '@taiga-ui/kit';
-import { Subscription, catchError, forkJoin, of } from 'rxjs';
+import { Subscription, catchError, forkJoin, map, of, switchMap } from 'rxjs';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 
 import { MenuService } from '../../core/api/services/menu.api';
 import { MealService } from '../../core/api/services/meal.api';
@@ -16,11 +17,12 @@ import { DiaryService } from '../../core/api/services/diary.api';
 import { TenantContextService } from '../../core/tenant/tenant-context.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { BrandingStore } from '../../core/branding/branding.store';
-import { NotificationService } from '../../core/ui';
+import { ModalService, NotificationService } from '../../core/ui';
 
 import { Menu } from '../../core/api/models/menu.model';
 import { Meal } from '../../core/api/models/meal.model';
-import { DiaryEntryDto, DiaryStatus } from '../../core/api/models/diary.model';
+import { DiaryEntryDto, DiaryEntryRequest, DiaryStatus } from '../../core/api/models/diary.model';
+import { MealExchangeDto } from '../../core/api/models/exchange.model';
 import { emptyPage } from '../../core/api/models/page.model';
 import { UserTenantProfileFixedMealsDto } from '../../core/api/models/user.model';
 import { EmptyState } from '../../shared/ui/empty-state';
@@ -28,6 +30,9 @@ import { LiveIndicator } from '../../shared/ui/live-indicator';
 import { patientMenuName } from '../../shared/utils/menu-name';
 import { MEAL_HOURS, MEAL_LABELS, todayDayKey } from './diet-agenda';
 import { DietDayView } from './diet-day-view';
+import { PatientExchangesService } from './exchanges/patient-exchanges.service';
+import { EquivalentsDialog, EquivalentsDialogData } from './exchanges/equivalents.dialog';
+import { ExchangeSelection, formatExchangeAmount, swapItems } from './exchanges/exchange-format';
 
 
 const SUPERMARKETS = [
@@ -53,6 +58,10 @@ interface DiaryRowVm {
   photoUrl: string | null;
   photoName: string | null;
   saving: boolean;
+  /** Raciones de la comida: con ellas, una comida cambiada puede elegir su equivalente. */
+  exchanges: MealExchangeDto[];
+  /** «Pan integral · 60 g»: el equivalente elegido o el que ya tenía el registro. */
+  swapLabel: string | null;
 }
 
 @Component({
@@ -74,6 +83,8 @@ export default class MyDietPage implements OnInit, OnDestroy {
   private readonly diaryService = inject(DiaryService);
   private readonly router = inject(Router);
   private readonly notify = inject(NotificationService);
+  private readonly modal = inject(ModalService);
+  private readonly patientExchanges = inject(PatientExchangesService);
 
   /** El botón de generar lista solo aparece si la clínica tiene la IA activa. */
   readonly isAiEnabled = this.brandingStore.aiEnabled;
@@ -118,6 +129,30 @@ export default class MyDietPage implements OnInit, OnDestroy {
   readonly draftNotes = signal<Record<string, string>>({});
   readonly draftPhotos = signal<Record<string, File | null>>({});
   readonly savingDiary = signal<Record<string, boolean>>({});
+  /**
+   * Equivalente elegido por comida. `null` = el paciente lo quitó; ausente = se
+   * conservan los ítems que ya tenía el registro.
+   */
+  readonly draftSwap = signal<Record<string, ExchangeSelection | null>>({});
+
+  /** Comidas de hoy (las que se registran en el diario). */
+  private readonly todayMeals = computed(() =>
+    this.meals().filter((meal) => meal.dayOfWeek?.toUpperCase() === this.todayKey)
+  );
+
+  /** Raciones de las comidas de hoy, por `mealId` (vacío si el centro no ofrece intercambios). */
+  private readonly todayExchanges = toSignal(
+    toObservable(computed(() => ({ ids: this.todayMeals().map((meal) => meal.id), enabled: this.patientExchanges.enabled() }))).pipe(
+      switchMap(({ ids, enabled }) =>
+        !enabled || ids.length === 0
+          ? of({} as Record<string, MealExchangeDto[]>)
+          : forkJoin(ids.map((id) => this.patientExchanges.mealExchanges(id))).pipe(
+              map((lists) => Object.fromEntries(ids.map((id, index) => [id, lists[index]])))
+            )
+      )
+    ),
+    { initialValue: {} as Record<string, MealExchangeDto[]> }
+  );
 
   /**
    * Comidas del menú de hoy que se pueden registrar en el diario. Las pautas
@@ -125,8 +160,7 @@ export default class MyDietPage implements OnInit, OnDestroy {
    */
   readonly diaryRows = computed<DiaryRowVm[]>(() => {
     const saved = this.todayDiary();
-    return this.meals()
-      .filter((meal) => meal.dayOfWeek?.toUpperCase() === this.todayKey)
+    return this.todayMeals()
       .slice()
       .sort((a, b) => (MEAL_HOURS[a.mealType] ?? 99) - (MEAL_HOURS[b.mealType] ?? 99))
       .map((meal) => {
@@ -140,6 +174,8 @@ export default class MyDietPage implements OnInit, OnDestroy {
           photoUrl: existing?.photoUrl ?? null,
           photoName: this.draftPhotos()[meal.id]?.name ?? null,
           saving: this.savingDiary()[meal.id] === true,
+          exchanges: this.todayExchanges()[meal.id] ?? [],
+          swapLabel: this.swapLabel(meal.id, existing),
         };
       });
   });
@@ -286,11 +322,18 @@ export default class MyDietPage implements OnInit, OnDestroy {
     const userId = this.authService.user()?.id;
     if (!tenantId || !userId || !row.status) return;
 
-    const request = {
+    const existing = this.todayDiary().find((item) => item.mealId === row.mealId);
+    const request: DiaryEntryRequest = {
       mealId: row.mealId,
       status: row.status,
       notes: row.notes.trim() || null,
     };
+    // Cambiada: lo que comió en su lugar (el equivalente elegido o el que ya tenía).
+    if (row.status === 'SWAPPED') {
+      const draft = this.draftSwap()[row.mealId];
+      const items = draft === undefined ? swapItems(null, existing?.status === 'SWAPPED' ? existing.items : null) : swapItems(draft, null);
+      if (items) request.items = items;
+    }
     const photo = this.draftPhotos()[row.mealId] ?? null;
 
     this.savingDiary.update((drafts) => ({ ...drafts, [row.mealId]: true }));
@@ -301,6 +344,11 @@ export default class MyDietPage implements OnInit, OnDestroy {
           entry,
         ]);
         this.draftPhotos.update((photos) => ({ ...photos, [row.mealId]: null }));
+        this.draftSwap.update((drafts) => {
+          const next = { ...drafts };
+          delete next[row.mealId];
+          return next;
+        });
         this.savingDiary.update((drafts) => ({ ...drafts, [row.mealId]: false }));
         this.notify.success(this.transloco.translate('diary.saved'));
       },
@@ -309,6 +357,44 @@ export default class MyDietPage implements OnInit, OnDestroy {
         this.notify.error(this.transloco.translate('diary.save_error'));
       },
     });
+  }
+
+  /**
+   * Elige con qué equivalente se sustituyó la comida. Con varios grupos el
+   * diálogo deja cambiar de grupo. Si no había nota, se rellena con «Cambiado
+   * por …» para que el profesional lo lea de un vistazo.
+   */
+  pickEquivalent(row: DiaryRowVm): void {
+    if (row.exchanges.length === 0) return;
+    this.modal
+      .open<ExchangeSelection | undefined, EquivalentsDialogData>(EquivalentsDialog, {
+        label: this.transloco.translate('exchanges.choose_equivalent'),
+        size: 'm',
+        data: { exchanges: row.exchanges, selectable: true },
+      })
+      .subscribe((selection) => {
+        if (!selection) return;
+        this.draftSwap.update((drafts) => ({ ...drafts, [row.mealId]: selection }));
+        if (!row.notes.trim()) {
+          this.setDiaryNotes(row.mealId, this.transloco.translate('exchanges.swap_note', { food: selection.equivalent.foodName }));
+        }
+      });
+  }
+
+  removeEquivalent(mealId: string): void {
+    this.draftSwap.update((drafts) => ({ ...drafts, [mealId]: null }));
+  }
+
+  private swapLabel(mealId: string, existing: DiaryEntryDto | undefined): string | null {
+    const lang = this.transloco.getActiveLang();
+    const draft = this.draftSwap()[mealId];
+    if (draft) return `${draft.equivalent.foodName} · ${formatExchangeAmount(draft.grams, lang)} g`;
+    if (draft === null || existing?.status !== 'SWAPPED') return null;
+    const items = (existing.items ?? []).filter((item) => !!item.foodId);
+    if (items.length === 0) return null;
+    return items
+      .map((item) => (item.quantityG ? `${item.foodName} · ${formatExchangeAmount(item.quantityG, lang)} g` : item.foodName))
+      .join(', ');
   }
 
   diaryStatusLabel(status: DiaryStatus): string {

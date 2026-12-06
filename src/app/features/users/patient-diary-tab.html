@@ -120,8 +120,16 @@
                 </p>
               }
               @if (entry.items.length > 0) {
-                <p class="mt-1 truncate text-xs text-surface-400">
-                  {{ entry.items.length }} {{ t('diary.items') }}
+                <!-- Lo que comió (en una cambiada, el equivalente elegido). -->
+                <p class="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-surface-500 dark:text-surface-400">
+                  @if (entry.status === 'SWAPPED') {
+                    <i class="fa-solid fa-right-left text-info" aria-hidden="true"></i>
+                  }
+                  @for (item of entry.items; track item.id; let last = $last) {
+                    <span>
+                      {{ item.foodName }}@if (item.quantityG) { · {{ item.quantityG | number: '1.0-1' }} g}@if (!last) {,}
+                    </span>
+                  }
                 </p>
               }
             </div>
