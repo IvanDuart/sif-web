@@ -844,16 +844,21 @@
                 </div>
               </div>
 
-              <!-- Cuadrícula de composición: 6 métricas con banda de referencia -->
+              <!-- Cuadrícula de composición: 7 métricas con banda de referencia y definición -->
               @if (compositionCells().length > 0) {
                 <div class="mt-4 grid grid-cols-1 gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-2">
                   @for (cell of compositionCells(); track cell.id) {
-                    <div class="bg-surface-0 dark:bg-surface-800 px-4 py-3.5">
+                    <div
+                      class="bg-surface-0 dark:bg-surface-800 px-4 py-3.5"
+                      [ngClass]="{ 'sm:col-span-2': cell.id === 'visceral_fat' }">
                       <div class="text-xs text-surface-400">{{ t(cell.labelKey) }}</div>
                       <div class="mt-0.5 flex flex-wrap items-baseline gap-2">
                         <span class="font-display text-xl font-bold leading-none tracking-tight tabular-nums text-surface-900 dark:text-surface-0">
                           {{ cell.value ?? '—' }}<span class="ml-0.5 font-sans text-xs font-normal text-surface-400">{{ cell.unit }}</span>
                         </span>
+                        @if (cell.secondaryValue) {
+                          <span class="text-xs tabular-nums text-surface-500 dark:text-surface-400">{{ cell.secondaryValue }}</span>
+                        }
                         <span tuiBadge size="s" [appearance]="cell.badgeAppearance">
                           {{ cell.classification || t('measurements.range_status_' + cell.status) }}
                         </span>
@@ -867,19 +872,24 @@
                           </span>
                         }
                       </div>
-                      <div class="relative mt-2.5 h-[5px] rounded-pill bg-surface-100 dark:bg-surface-700">
-                        <span
-                          class="absolute inset-y-0 rounded-pill bg-brand-tint-30"
-                          [style.left.%]="cell.bandStartPct"
-                          [style.right.%]="100 - cell.bandEndPct"></span>
-                        <span
-                          class="absolute -top-[3px] h-[11px] w-[3px] rounded-[2px]"
-                          [ngClass]="cell.markerClass"
-                          [style.left.%]="cell.markerPct"
-                          style="transform: translateX(-1.5px);"
-                          [title]="cell.value ?? ''"></span>
-                      </div>
+                      @if (cell.hasRange) {
+                        <div class="relative mt-2.5 h-[5px] rounded-pill bg-surface-100 dark:bg-surface-700">
+                          <span
+                            class="absolute inset-y-0 rounded-pill bg-brand-tint-30"
+                            [style.left.%]="cell.bandStartPct"
+                            [style.right.%]="100 - cell.bandEndPct"></span>
+                          <span
+                            class="absolute -top-[3px] h-[11px] w-[3px] rounded-[2px]"
+                            [ngClass]="cell.markerClass"
+                            [style.left.%]="cell.markerPct"
+                            style="transform: translateX(-1.5px);"
+                            [title]="cell.value ?? ''"></span>
+                        </div>
+                      }
                       <div class="mt-1.5 text-xs text-surface-400">{{ t(cell.refKey, cell.refParams) }}</div>
+                      <p class="mt-1 text-xs leading-relaxed text-surface-500 dark:text-surface-400">
+                        {{ t(cell.descriptionKey) }}
+                      </p>
                     </div>
                   }
                 </div>
@@ -889,8 +899,8 @@
               @if (report.global) {
                 <div class="mt-3.5 space-y-2.5">
                   @if (report.global.localizedBmiClassification) {
-                    <div class="flex items-start gap-2.5 rounded-sm bg-ok-soft px-3.5 py-3 text-[13px] leading-relaxed text-ok">
-                      <i class="fa-solid fa-circle-check mt-0.5 shrink-0" aria-hidden="true"></i>
+                    <div class="flex items-start gap-2.5 rounded-sm px-3.5 py-3 text-[13px] leading-relaxed" [ngClass]="bmiNoteClasses()">
+                      <i class="mt-0.5 shrink-0" [ngClass]="bmiNoteIcon()" aria-hidden="true"></i>
                       <div>{{ t('measurements.note_bmi', { bmi: report.global.bmi, classification: report.global.localizedBmiClassification }) }}</div>
                     </div>
                   }

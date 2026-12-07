@@ -13,6 +13,7 @@ import { TenantContextService } from '../../core/tenant/tenant-context.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { NotificationService } from '../../core/ui';
 import { EmptyState } from '../../shared/ui/empty-state';
+import { muscleMassKg } from '../../shared/utils/body-composition';
 import {
   RangeBar,
   bodyWaterPct,
@@ -80,6 +81,10 @@ export default class BodyReportPage implements OnInit {
     return report ? bodyWaterPct(report, this.latest()) : null;
   });
   readonly fatBadge = computed(() => fatBadgeAppearance(this.report()?.global?.bodyFatClassification));
+  readonly leanMassKg = computed(() => this.report()?.global?.fatFreeMassKg ?? null);
+  readonly musclePct = computed(() => this.latest()?.muscleMassPct ?? null);
+  /** No es una lectura directa: se deriva del porcentaje de la misma medición. */
+  readonly muscleKg = computed(() => muscleMassKg(this.musclePct(), this.weight()));
 
   readonly ranges = computed<RangeRow[]>(() => {
     const report = this.report();
@@ -93,6 +98,7 @@ export default class BodyReportPage implements OnInit {
     };
     push('body_report.weight', weight, 'kg', ranges.normalWeightMinKg, ranges.normalWeightMaxKg);
     push('body_report.body_fat', this.fatPct(), '%', ranges.fatMassPctMin, ranges.fatMassPctMax);
+    push('body_report.lean_mass', this.leanMassKg(), 'kg', ranges.fatFreeMassMinKg, ranges.fatFreeMassMaxKg);
     // El agua se enseña en %, como la da la báscula; la banda del backend (kg) se
     // pasa a % con el mismo peso con el que él la calculó.
     push(

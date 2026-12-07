@@ -91,6 +91,51 @@
           }
         </section>
 
+        <!-- Masa magra y masa muscular -->
+        <section class="data-card" aria-labelledby="report-lean-muscle">
+          <h2 id="report-lean-muscle" class="font-display text-base font-bold tracking-tight text-surface-900 dark:text-surface-0">
+            {{ t('body_report.lean_and_muscle') }}
+          </h2>
+          <p class="mt-1 text-[13px] text-surface-400">{{ t('body_report.lean_and_muscle_hint') }}</p>
+          <dl class="mt-4 grid gap-x-8 gap-y-5 sm:grid-cols-2">
+            <div class="border-t border-line pt-3">
+              <dt class="text-[13px] text-surface-500 dark:text-surface-400">{{ t('body_report.lean_mass') }}</dt>
+              @if (leanMassKg(); as leanKg) {
+                <dd class="mt-0.5 text-lg font-semibold tabular-nums text-surface-900 dark:text-surface-0">
+                  {{ leanKg | number: '1.1-1' }} kg
+                </dd>
+              } @else {
+                <dd class="mt-0.5 text-lg font-semibold text-surface-400">—</dd>
+              }
+              <dd class="mt-1 text-xs leading-relaxed text-surface-500 dark:text-surface-400">
+                {{ t('body_report.lean_mass_definition') }}
+              </dd>
+            </div>
+            <div class="border-t border-line pt-3">
+              <dt class="text-[13px] text-surface-500 dark:text-surface-400">{{ t('body_report.muscle_mass') }}</dt>
+              @if (musclePct() !== null) {
+                <dd class="mt-0.5 flex flex-wrap items-baseline gap-2">
+                  <span class="text-lg font-semibold tabular-nums text-surface-900 dark:text-surface-0">
+                    {{ musclePct() | number: '1.1-1' }}<span class="ml-0.5 text-xs font-normal text-surface-400">%</span>
+                  </span>
+                  @if (muscleKg() !== null) {
+                    <span class="text-[13px] tabular-nums text-surface-500 dark:text-surface-400">
+                      {{ t('body_report.muscle_kg_approx', { value: (muscleKg() | number: '1.1-1') }) }}
+                    </span>
+                  }
+                  <span tuiBadge size="s" appearance="neutral">{{ t('body_report.muscle_source') }}</span>
+                </dd>
+              } @else {
+                <dd class="mt-0.5 text-lg font-semibold text-surface-400">—</dd>
+                <dd class="mt-0.5 text-xs text-surface-400">{{ t('body_report.muscle_missing') }}</dd>
+              }
+              <dd class="mt-1 text-xs leading-relaxed text-surface-500 dark:text-surface-400">
+                {{ t('body_report.muscle_mass_definition') }}
+              </dd>
+            </div>
+          </dl>
+        </section>
+
         <!-- Rangos de referencia -->
         @if (ranges().length > 0) {
           <section class="data-card" aria-labelledby="report-ranges">

@@ -50,12 +50,14 @@ import {
   rememberedTab,
   sectionOf,
   type PatientFileGroupId,
+  type PatientFileSection,
   type PatientFileTab,
 } from './patient-file-sections';
 import { ClinicalStatusChangeDto } from '../../core/api/models/user.model';
 import { MenuUploadDialog } from '../menus/menu-upload.dialog';
 import { MenuFormDialog } from '../menus/menu-form.dialog';
 import { formatInstant, formatInstantShort, formatInstantWithTime } from '../../shared/utils/date';
+import { latestMeasurementWithComposition, muscleMassKg } from '../../shared/utils/body-composition';
 import { METRIC_SERIES, buildChartConfig, cssColor, hexToRgba, pendingReviewColor, themePrimary } from '../../shared/utils/chart-config';
 import type { ChartConfiguration } from 'chart.js/auto';
 
@@ -78,7 +80,7 @@ import { APPOINTMENT_OPENER } from '../assistant/mascot/fill/surfaces/appointmen
 Chart.register(...registerables);
 
 export type RangeStatus = 'below' | 'within' | 'above' | 'unknown';
-export type CompositionCellId = 'fat_mass' | 'lean_mass' | 'water_mass' | 'bmi' | 'body_fat' | 'visceral_fat';
+export type CompositionCellId = 'fat_mass' | 'lean_mass' | 'muscle_mass' | 'water_mass' | 'bmi' | 'body_fat' | 'visceral_fat';
 export type BadgeAppearance = 'positive' | 'warning' | 'info' | 'neutral' | 'negative';
 
 /** Celda de la cuadrícula de composición (Guía §6 / diseño `ficha-paciente`). */
@@ -87,16 +89,22 @@ export interface CompositionCellItem {
   labelKey: string;
   value: number | null;
   unit: string;
+  /** Dato secundario, como los kilos aproximados de masa muscular. */
+  secondaryValue: string | null;
   /** Clasificación localizada del backend (IMC / % grasa); sustituye al estado de rango. */
   classification: string | null;
   status: RangeStatus;
   badgeAppearance: BadgeAppearance;
+  /** `false` en masa muscular: no existe un rango de referencia para clasificarla. */
+  hasRange: boolean;
   bandStartPct: number;
   bandEndPct: number;
   markerPct: number;
   markerClass: string;
   refKey: string;
   refParams: Record<string, string | number>;
+  /** Explicación breve del concepto, en lenguaje no clínico. */
+  descriptionKey: string;
   /** Procedencia del valor (solo informada para los que el backend puede arrastrar). */
   source: MeasurementSource | null;
   /** Fecha de origen cuando `source === 'CARRIED_FORWARD'`. */
@@ -575,26 +583,29 @@ export default class UserDetailPage implements OnInit, OnDestroy {
   moreActionsOpen = false;
   isSendingResetPassword = signal(false);
 
+  /** Medición que aporta el informe vigente. Es la fuente de los datos que viven en la
+   *  medición y no en el informe, como `muscleMassPct`. */
+  private readonly activeCompositionMeasurement = computed<BodyMeasurementDto | null>(() => {
+    // `measurements()` se repagina, así que `[0]` no siempre es la última toma: se elige
+    // por `measuredAt` entre todo lo cargado, incluida la medición que acompaña al usuario.
+    return latestMeasurementWithComposition([
+      ...(this.user()?.lastMeasurement ? [this.user()!.lastMeasurement!] : []),
+      ...this.measurements()
+    ]);
+  });
+
   /** Informe vigente. El backend **recalcula** el informe en cada lectura de la medición,
    *  mientras que `userTenantProfile.bodyCompositionReport` es una instantánea que solo se
    *  reescribe al pulsar «Calcular»: puede ser anterior a la revisión v2 y traer simetría
    *  fabricada o segmentos sin `massSource`. Por eso el perfil va el último. */
-  activeCompositionReport = computed<BodyCompositionReport | null>(() => {
-    // `measurements()` se repagina, así que `[0]` no siempre es la última toma: se elige
-    // por `measuredAt` entre todo lo cargado, incluida la medición que acompaña al usuario.
-    const candidates: BodyMeasurementDto[] = [
-      ...(this.user()?.lastMeasurement ? [this.user()!.lastMeasurement!] : []),
-      ...this.measurements()
-    ].filter(m => m.bodyCompositionReport);
-    const latest = candidates.reduce<BodyMeasurementDto | null>((best, m) =>
-      !best || new Date(m.measuredAt).getTime() > new Date(best.measuredAt).getTime() ? m : best, null);
-    return latest?.bodyCompositionReport
+  activeCompositionReport = computed<BodyCompositionReport | null>(() =>
+    this.activeCompositionMeasurement()?.bodyCompositionReport
       || this.patientProfile()?.bodyCompositionReport
-      || null;
-  });
+      || null
+  );
 
   currentBodyFatPct = computed<number | null>(() => {
-    const direct = this.user()?.lastMeasurement?.bodyFatPct ?? null;
+    const direct = this.activeCompositionMeasurement()?.bodyFatPct ?? null;
     if (direct != null) return direct;
     const report = this.activeCompositionReport();
     if (report?.global?.fatMassKg != null && (report.patient?.weightKg ?? 0) > 0) {
@@ -602,6 +613,15 @@ export default class UserDetailPage implements OnInit, OnDestroy {
     }
     return null;
   });
+
+  currentMuscleMassPct = computed<number | null>(() =>
+    this.activeCompositionMeasurement()?.muscleMassPct ?? null
+  );
+
+  /** La báscula guarda el porcentaje; los kg se derivan del peso del informe activo. */
+  currentMuscleMassKg = computed<number | null>(() =>
+    muscleMassKg(this.currentMuscleMassPct(), this.activeCompositionReport()?.patient?.weightKg)
+  );
 
   /** Modo del análisis segmental: masa magra (por defecto) o masa grasa. */
   readonly segmentalMode = signal<'lean' | 'fat'>('lean');
@@ -707,7 +727,7 @@ export default class UserDetailPage implements OnInit, OnDestroy {
     return SEGMENT_PAIR[segment] !== undefined;
   }
 
-  /** Cuadrícula de composición: 6 métricas con su banda de referencia y marcador. */
+  /** Cuadrícula de composición: 7 métricas con su banda de referencia y explicación. */
   compositionCells = computed<CompositionCellItem[]>(() => {
     const report = this.activeCompositionReport();
     if (!report?.global) return [];
@@ -715,6 +735,8 @@ export default class UserDetailPage implements OnInit, OnDestroy {
     const ranges = report.referenceRanges;
     const weight = report.patient?.weightKg ?? 0;
     const fatPct = this.currentBodyFatPct();
+    const musclePct = this.currentMuscleMassPct();
+    const muscleKg = this.currentMuscleMassKg();
 
     const fatBandLo = ranges ? ranges.fatMassPctMin / 100 * weight : weight * 0.21;
     const fatBandHi = ranges ? ranges.fatMassPctMax / 100 * weight : weight * 0.33;
@@ -730,12 +752,15 @@ export default class UserDetailPage implements OnInit, OnDestroy {
       labelKey: string;
       value: number | null;
       unit: string;
+      secondaryValue?: string | null;
       bandLo: number;
       bandHi: number;
       classification: string | null;
       badgeAppearance: BadgeAppearance;
+      hasRange?: boolean;
       refKey: string;
       refParams: Record<string, string | number>;
+      descriptionKey: string;
       source?: MeasurementSource | null;
       carriedFrom?: string | null;
     }[] = [
@@ -749,7 +774,8 @@ export default class UserDetailPage implements OnInit, OnDestroy {
         classification: null,
         badgeAppearance: 'neutral',
         refKey: 'measurements.ref_fat_mass',
-        refParams: { min: fatBandLo.toFixed(1), max: fatBandHi.toFixed(1), pmin: fatPctLo, pmax: fatPctHi }
+        refParams: { min: fatBandLo.toFixed(1), max: fatBandHi.toFixed(1), pmin: fatPctLo, pmax: fatPctHi },
+        descriptionKey: 'measurements.definition_fat_mass'
       },
       {
         id: 'lean_mass',
@@ -761,7 +787,25 @@ export default class UserDetailPage implements OnInit, OnDestroy {
         classification: null,
         badgeAppearance: 'neutral',
         refKey: 'measurements.ref_lean_mass',
-        refParams: { min: leanLo.toFixed(1), max: leanHi.toFixed(1) }
+        refParams: { min: leanLo.toFixed(1), max: leanHi.toFixed(1) },
+        descriptionKey: 'measurements.definition_lean_mass'
+      },
+      {
+        id: 'muscle_mass',
+        labelKey: 'measurements.composition_muscle_mass',
+        value: musclePct,
+        unit: '%',
+        secondaryValue: muscleKg != null
+          ? this.transloco.translate('measurements.approx_kg', { value: muscleKg.toFixed(1) })
+          : null,
+        bandLo: 0,
+        bandHi: 0,
+        classification: this.transloco.translate('measurements.source_scale'),
+        badgeAppearance: 'neutral',
+        hasRange: false,
+        refKey: 'measurements.ref_muscle_mass',
+        refParams: {},
+        descriptionKey: 'measurements.definition_muscle_mass'
       },
       {
         id: 'water_mass',
@@ -773,7 +817,8 @@ export default class UserDetailPage implements OnInit, OnDestroy {
         classification: null,
         badgeAppearance: 'neutral',
         refKey: 'measurements.ref_water',
-        refParams: { min: waterLo.toFixed(1), max: waterHi.toFixed(1) }
+        refParams: { min: waterLo.toFixed(1), max: waterHi.toFixed(1) },
+        descriptionKey: 'measurements.definition_water_mass'
       },
       {
         id: 'bmi',
@@ -785,7 +830,8 @@ export default class UserDetailPage implements OnInit, OnDestroy {
         classification: report.global.localizedBmiClassification ?? null,
         badgeAppearance: this.getBmiBadgeAppearance(report.global.bmiClassification),
         refKey: 'measurements.ref_bmi',
-        refParams: {}
+        refParams: {},
+        descriptionKey: 'measurements.definition_bmi'
       },
       {
         id: 'body_fat',
@@ -797,7 +843,8 @@ export default class UserDetailPage implements OnInit, OnDestroy {
         classification: report.global.localizedBodyFatClassification ?? null,
         badgeAppearance: this.getBodyFatBadgeAppearance(report.global.bodyFatClassification),
         refKey: 'measurements.ref_body_fat',
-        refParams: { min: fatPctLo, max: fatPctHi }
+        refParams: { min: fatPctLo, max: fatPctHi },
+        descriptionKey: 'measurements.definition_body_fat'
       },
       {
         id: 'visceral_fat',
@@ -811,38 +858,50 @@ export default class UserDetailPage implements OnInit, OnDestroy {
         badgeAppearance: 'neutral',
         refKey: 'measurements.ref_visceral',
         refParams: {},
+        descriptionKey: 'measurements.definition_visceral_fat',
         source: report.global.visceralFatSource ?? null,
         carriedFrom: report.global.visceralFatCarriedFrom ?? null
       }
     ];
 
     return defs.map(def => {
-      const status = this.getRangeStatus(def.value, def.bandLo, def.bandHi);
+      const hasRange = def.hasRange !== false;
+      const status = hasRange
+        ? this.getRangeStatus(def.value, def.bandLo, def.bandHi)
+        : 'unknown';
       const span = Math.max(def.bandHi - def.bandLo, 0.0001);
       const scaleLo = def.bandLo - span;
       const scaleHi = def.bandHi + span;
       const toPct = (v: number) => Math.max(0, Math.min(100, (v - scaleLo) / (scaleHi - scaleLo) * 100));
-      const markerClass = status === 'within'
-        ? 'bg-ok'
-        : status === 'below'
-          ? 'bg-warn'
-          : status === 'above'
-            ? 'bg-err'
-            : 'bg-surface-400';
+      const leanAboveRange = def.id === 'lean_mass' && status === 'above';
+      const markerClass = !hasRange || status === 'unknown'
+        ? 'bg-surface-400'
+        : leanAboveRange
+          ? 'bg-info'
+          : status === 'within'
+            ? 'bg-ok'
+            : status === 'below'
+              ? 'bg-warn'
+              : 'bg-err';
       return {
         id: def.id,
         labelKey: def.labelKey,
         value: def.value,
         unit: def.unit,
+        secondaryValue: def.secondaryValue ?? null,
         classification: def.classification,
         status,
-        badgeAppearance: def.classification ? def.badgeAppearance : this.getRangeBadgeAppearance(status),
+        badgeAppearance: def.classification
+          ? def.badgeAppearance
+          : leanAboveRange ? 'info' : this.getRangeBadgeAppearance(status),
+        hasRange,
         bandStartPct: toPct(def.bandLo),
         bandEndPct: toPct(def.bandHi),
         markerPct: def.value != null ? toPct(def.value) : 50,
         markerClass,
         refKey: def.refKey,
         refParams: def.refParams,
+        descriptionKey: def.descriptionKey,
         source: def.source ?? null,
         carriedFrom: def.carriedFrom ?? null
       };
@@ -1168,7 +1227,9 @@ export default class UserDetailPage implements OnInit, OnDestroy {
 
   /** Las pestañas agrupadas por tarea (ver `patient-file-sections.ts`). */
   protected readonly sections = computed(() => groupPatientTabs(this.tabs()));
-  protected readonly activeSection = computed(() => sectionOf(this.sections(), this.activeTabId()) ?? this.sections()[0]);
+  protected readonly activeSection = computed<PatientFileSection | undefined>(
+    () => sectionOf(this.sections(), this.activeTabId()) ?? this.sections()[0],
+  );
   protected readonly activeSectionIndex = computed(() =>
     Math.max(0, this.sections().findIndex((section) => section.id === this.activeSection()?.id)),
   );
@@ -1999,6 +2060,24 @@ export default class UserDetailPage implements OnInit, OnDestroy {
       case 'UNDERWEIGHT': return 'info';
       case 'OVERWEIGHT': return 'warning';
       default: return 'negative';
+    }
+  }
+
+  /** El aviso del IMC no puede ir siempre en verde: sobrepeso y obesidad no son un éxito. */
+  bmiNoteClasses(): string {
+    switch (this.getBmiBadgeAppearance(this.activeCompositionReport()?.global?.bmiClassification)) {
+      case 'positive': return 'bg-ok-soft text-ok';
+      case 'info': return 'bg-info/5 text-info';
+      case 'warning': return 'bg-warn-soft text-warn-text';
+      default: return 'bg-err-soft text-err-text';
+    }
+  }
+
+  bmiNoteIcon(): string {
+    switch (this.getBmiBadgeAppearance(this.activeCompositionReport()?.global?.bmiClassification)) {
+      case 'positive': return 'fa-solid fa-circle-check';
+      case 'info': return 'fa-solid fa-circle-info';
+      default: return 'fa-solid fa-triangle-exclamation';
     }
   }
 
