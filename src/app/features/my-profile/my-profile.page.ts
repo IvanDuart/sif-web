@@ -80,11 +80,7 @@ export default class MyProfilePage implements OnInit {
   }
 
   setLang(lang: AppLang): void {
-    const applied = this.langService.setLang(lang);
-    this.activeLang.set(applied);
-    // El backend localiza con este idioma las notificaciones push y los avisos.
-    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Madrid';
-    this.meService.updateLocale(timezone, applied).subscribe({ error: () => undefined });
+    this.activeLang.set(this.langService.chooseLang(lang));
   }
 
   langLabel(lang: AppLang): string {

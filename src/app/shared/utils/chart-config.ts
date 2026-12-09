@@ -128,6 +128,11 @@ export interface ChartBuildOptions {
    * hay varias tomas el mismo día. Sustituye a `labels`.
    */
   timestamps?: number[];
+  /**
+   * Se llama tras encender/apagar una serie desde la leyenda, con los índices
+   * de los datasets que quedan visibles (p. ej. para recordar la elección).
+   */
+  onLegendToggle?: (visibleIndexes: number[]) => void;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -190,6 +195,17 @@ export function buildChartConfig(
     plugins: {
       legend: {
         position: 'bottom',
+        ...(build.onLegendToggle
+          ? {
+              onClick(event, item, legend) {
+                Chart.defaults.plugins.legend.onClick.call(this, event, item, legend);
+                const chart = legend.chart;
+                build.onLegendToggle?.(
+                  chart.data.datasets.map((_, i) => i).filter((i) => chart.isDatasetVisible(i)),
+                );
+              },
+            }
+          : {}),
         labels: {
           usePointStyle: true,
           padding: 20,

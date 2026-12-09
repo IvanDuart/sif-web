@@ -6,11 +6,13 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { animate } from 'motion';
 import { forkJoin } from 'rxjs';
 
-import { TuiAvatar, TuiProgressBar } from '@taiga-ui/kit';
+import { TuiAvatar, TuiProgressBar, TuiSegmented } from '@taiga-ui/kit';
 import { TuiDropdown, TuiHint } from '@taiga-ui/core';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { ThemeService } from '../../core/branding/theme.service';
+import { AppLangService } from '../../core/i18n/app-lang.service';
+import { AVAILABLE_LANGS, AppLang } from '../../core/i18n/lang';
 import { ConfigService } from '../../core/config/config.service';
 import { PermissionsService } from '../../core/permissions/permissions.service';
 import { TenantMembershipDto, superAdminMembership } from '../../core/api/models/user.model';
@@ -105,6 +107,7 @@ const SUPERADMIN_TENANT_PAGE = 50;
     TranslocoModule,
     TuiProgressBar,
     TuiAvatar,
+    TuiSegmented,
     ...TuiDropdown,
     TuiHint,
     DatePipe,
@@ -130,6 +133,7 @@ export class Shell implements OnInit, OnDestroy, AfterViewInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   readonly themeService = inject(ThemeService);
+  private readonly langService = inject(AppLangService);
   private readonly configService = inject(ConfigService);
 
   proposedAppointments = signal<AppointmentDto[]>([]);
@@ -594,6 +598,19 @@ export class Shell implements OnInit, OnDestroy, AfterViewInit {
 
   toggleTheme(): void {
     this.themeService.toggleColorScheme();
+  }
+
+  // ── Idioma ──
+  readonly langs = AVAILABLE_LANGS;
+  readonly activeLang = toSignal(this.transloco.langChanges$, {
+    initialValue: this.transloco.getActiveLang(),
+  });
+  readonly activeLangIndex = computed(() =>
+    Math.max(0, (this.langs as readonly string[]).indexOf(this.activeLang())),
+  );
+
+  setLang(lang: AppLang): void {
+    if (lang !== this.activeLang()) this.langService.chooseLang(lang);
   }
 
   /** Salta al contenido y coloca el foco real en `main` (no solo el scroll). */

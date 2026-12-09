@@ -29,6 +29,7 @@ import { SelfMeasurementDialog, SelfMeasurementDialogData, SelfMeasurementDialog
 import { isNotEditableByPatient } from './self-measurement';
 import { MeasurementPoint, measurementOrigin, isPendingReview, actorName } from '../../core/api/models/body-measurement.model';
 import { buildChartConfig, METRIC_SERIES, pendingReviewColor } from '../../shared/utils/chart-config';
+import { isSeriesVisible, saveVisibleSeries } from '../../shared/utils/chart-series-prefs';
 import type { ChartConfiguration } from 'chart.js/auto';
 import { Chart, registerables } from 'chart.js';
 
@@ -391,9 +392,10 @@ export default class EvolutionPage implements OnInit, OnDestroy {
       return '';
     };
 
-    const datasets = METRIC_SERIES
+    const renderedSeries = METRIC_SERIES
       .filter((series) => selectedFields.has(series.field))
-      .filter((series) => points.some((point) => point[series.field] != null))
+      .filter((series) => points.some((point) => point[series.field] != null));
+    const datasets = renderedSeries
       .map((series) => ({
         label: this.transloco.translate(series.label),
         data: points.map((point) => point[series.field]),
@@ -402,8 +404,8 @@ export default class EvolutionPage implements OnInit, OnDestroy {
         yAxisID: (type === 'composition' && PCT_FIELDS.has(series.field) ? 'y1' : 'y') as 'y' | 'y1',
         // Sólo línea: el relleno bajo el peso dominaba la lectura.
         fill: false,
-        // Un indicador de partida (el principal); el resto se enciende desde la leyenda.
-        hidden: series.field !== primaryField,
+        // Encendidas: las elegidas en la leyenda (guardadas), o de partida sólo la principal.
+        hidden: !isSeriesVisible(type, series.field, primaryField),
         unit: unitFor(series.field),
         pointStyles: points.map((point) => (measurementOrigin(point) === 'PATIENT' ? 'rectRot' : 'circle')),
         pointBackgroundColors: points.map((point) =>
@@ -412,8 +414,11 @@ export default class EvolutionPage implements OnInit, OnDestroy {
       }));
 
     const axisTitles = type === 'composition' ? { y: 'kg', y1: '% / IMC' } : { y: 'cm' };
+    const renderedFields = renderedSeries.map((series) => series.field as string);
     const config = buildChartConfig(labels, datasets, axisTitles, {
       timestamps: points.map((point) => new Date(point.measuredAt).getTime()),
+      onLegendToggle: (visible) =>
+        saveVisibleSeries(type, renderedFields, visible.map((i) => renderedFields[i]), [primaryField]),
     });
 
     this.chartData = config.data;

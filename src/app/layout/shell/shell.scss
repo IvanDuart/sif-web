@@ -443,6 +443,24 @@
   background: var(--line);
 }
 
+/* ── Selector de idioma (menú de usuario y menú móvil) ── */
+.lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 12px;
+}
+
+.lang-row-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
 /* ── Menú de usuario ──────────────────────────────────────────────── */
 .user-menu-header {
   display: flex;

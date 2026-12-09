@@ -59,6 +59,7 @@ import { MenuFormDialog } from '../menus/menu-form.dialog';
 import { formatInstant, formatInstantShort, formatInstantWithTime } from '../../shared/utils/date';
 import { latestMeasurementWithComposition, muscleMassKg } from '../../shared/utils/body-composition';
 import { METRIC_SERIES, buildChartConfig, cssColor, hexToRgba, pendingReviewColor, themePrimary } from '../../shared/utils/chart-config';
+import { isSeriesVisible, saveVisibleSeries } from '../../shared/utils/chart-series-prefs';
 import type { ChartConfiguration } from 'chart.js/auto';
 
 import { Chart, registerables } from 'chart.js';
@@ -1593,18 +1594,20 @@ export default class UserDetailPage implements OnInit, OnDestroy {
     // Marca de origen por punto: rombo para las tomas del paciente, ámbar si
     // además están pendientes de revisión (fase 1B).
     const pointStyles = sorted.map(p => (measurementOrigin(p) === 'PATIENT' ? 'rectRot' : 'circle'));
-    const datasets = METRIC_SERIES
+    const renderedSeries = METRIC_SERIES
       .filter(series => selectedFields.has(series.field))
-      .filter(series => sorted.some(p => p[series.field] != null))
+      .filter(series => sorted.some(p => p[series.field] != null));
+    const kind = this.chartType();
+    const datasets = renderedSeries
       .map(series => ({
         label: transloco.translate(series.label),
         data: sorted.map(p => p[series.field]),
         borderColor: series.color,
         backgroundColor: series.color, // Will be transformed to gradient in buildChartConfig
         yAxisID: this.chartType() === 'composition' && pctFields.has(series.field) ? 'y1' as const : 'y' as const,
-        // Sólo línea, y de partida un indicador (peso o cintura); el resto, desde la leyenda.
+        // Sólo línea. Encendidas: las que se eligieron en la leyenda (guardadas), o de partida sólo peso o cintura.
         fill: false,
-        hidden: series.field !== primaryField,
+        hidden: !isSeriesVisible(kind, series.field, primaryField),
         unit: unitFor(series.field),
         pointStyles,
         pointBackgroundColors: sorted.map(p => (isPendingReview(p) ? pendingReviewColor() : series.color)),
@@ -1614,8 +1617,11 @@ export default class UserDetailPage implements OnInit, OnDestroy {
       ? { y: 'kg', y1: '% / IMC' }
       : { y: 'cm' };
 
+    const renderedFields = renderedSeries.map(series => series.field as string);
     const config = buildChartConfig(labels, datasets, axisTitles, {
       timestamps: sorted.map(p => new Date(p.measuredAt).getTime()),
+      onLegendToggle: visible =>
+        saveVisibleSeries(kind, renderedFields, visible.map(i => renderedFields[i]), [primaryField]),
     });
     this.chartData = config.data;
     this.chartOptions = config.options;

@@ -1762,6 +1762,10 @@
     "menu": "Menú",
     "home": "Inicio",
     "more": "Más"
+,
+    "language": "Idioma",
+    "lang_es": "Español",
+    "lang_en": "English"
   },
   "chat": {
     "title": "Mensajes",

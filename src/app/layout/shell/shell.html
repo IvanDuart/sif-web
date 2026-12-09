@@ -250,6 +250,18 @@
           </div>
         </div>
         <div class="user-menu-divider"></div>
+        <div class="lang-row">
+          <span class="lang-row-label">
+            <i class="fa-solid fa-language" aria-hidden="true"></i>
+            <span>{{ 'shell.language' | transloco }}</span>
+          </span>
+          <tui-segmented size="s" [activeItemIndex]="activeLangIndex()" (activeItemIndexChange)="setLang(langs[$event])">
+            @for (lang of langs; track lang) {
+              <button type="button" [attr.lang]="lang">{{ 'shell.lang_' + lang | transloco }}</button>
+            }
+          </tui-segmented>
+        </div>
+        <div class="user-menu-divider"></div>
         @if (isPatient()) {
           <a [routerLink]="'/my-profile'" class="user-menu-item" (click)="userMenuOpen.set(false)">
             <i class="fa-solid fa-user" aria-hidden="true"></i>
@@ -431,6 +443,18 @@
           </span>
           <span>{{ 'shell.change_theme_mobile' | transloco }}</span>
         </button>
+
+        <div class="lang-row">
+          <span class="lang-row-label">
+            <i class="fa-solid fa-language" aria-hidden="true"></i>
+            <span>{{ 'shell.language' | transloco }}</span>
+          </span>
+          <tui-segmented size="s" [activeItemIndex]="activeLangIndex()" (activeItemIndexChange)="setLang(langs[$event])">
+            @for (lang of langs; track lang) {
+              <button type="button" [attr.lang]="lang">{{ 'shell.lang_' + lang | transloco }}</button>
+            }
+          </tui-segmented>
+        </div>
 
         @if (isPatient()) {
           <a [routerLink]="'/my-profile'" class="mobile-action-btn" (click)="closeMobileMenu()">

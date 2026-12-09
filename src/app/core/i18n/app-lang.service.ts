@@ -1,10 +1,12 @@
 import { Injectable, inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
+import { MeService } from '../api/services/me.api';
 import { AppLang, DEFAULT_LANG, LANG_STORAGE_KEY, normalizeLang, storedLang } from './lang';
 
 @Injectable({ providedIn: 'root' })
 export class AppLangService {
   private readonly transloco = inject(TranslocoService);
+  private readonly meService = inject(MeService);
 
   constructor() {
     // El atributo `lang` del documento debe seguir al idioma activo: con un
@@ -28,6 +30,17 @@ export class AppLangService {
     this.transloco.setActiveLang(safe);
     this.applyDocumentLang(safe);
     return safe;
+  }
+
+  /**
+   * Cambio de idioma elegido por el usuario: lo activa, lo recuerda y lo
+   * sincroniza con el backend, que localiza con él notificaciones y avisos.
+   */
+  chooseLang(lang: string): AppLang {
+    const applied = this.setLang(lang);
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Madrid';
+    this.meService.updateLocale(timezone, applied).subscribe({ error: () => undefined });
+    return applied;
   }
 
   /** Preferencia del usuario, si no la del centro y, en último caso, la de por defecto. */
