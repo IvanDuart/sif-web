@@ -13,26 +13,7 @@ import { TenantContextService } from '../../core/tenant/tenant-context.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { NotificationService } from '../../core/ui';
 import { EmptyState } from '../../shared/ui/empty-state';
-import { muscleMassKg } from '../../shared/utils/body-composition';
-import {
-  RangeBar,
-  bodyWaterPct,
-  fatBadgeAppearance,
-  hasCarriedForwardValues,
-  rangeBar,
-  segmentRows,
-  symmetryPairs,
-  asPctOfWeight,
-} from './body-report';
-
-interface RangeRow {
-  labelKey: string;
-  value: number;
-  unit: string;
-  min: number;
-  max: number;
-  bar: RangeBar;
-}
+import { bodyCompositionReportView } from '../../shared/body-composition/body-composition-report';
 
 /**
  * Informe corporal del paciente (`/evolution/report`), como en la app: resumen,
@@ -56,86 +37,18 @@ export default class BodyReportPage implements OnInit {
   private readonly transloco = inject(TranslocoService);
 
   readonly state = signal<'loading' | 'error' | 'ready'>('loading');
-  readonly latest = signal<BodyMeasurementDto | null>(null);
+  /** La última toma y la primera página del historial: el informe sale de la más reciente que lo tenga. */
+  readonly measurements = signal<BodyMeasurementDto[]>([]);
   readonly downloading = signal(false);
+
+  /** Informe de composición corporal, el mismo que ve el nutricionista en la ficha. */
+  readonly view = computed(() => bodyCompositionReportView({ measurements: this.measurements() }));
+
   /**
-   * El botón se ofrece en cuanto hay un informe que enseñar: ahora el PDF se
-   * pide para **esa** medición concreta (`/{measurementId}/pdf`), aunque no sea
-   * la última (la última puede ser una toma del paciente sin informe).
+   * El PDF se pide para **esa** medición concreta (`/{measurementId}/pdf`), aunque
+   * no sea la última (la última puede ser una toma del paciente sin informe).
    */
-  readonly pdfAvailable = signal(false);
-
-  readonly report = computed(() => this.latest()?.bodyCompositionReport ?? null);
-  readonly measuredAt = computed(() =>
-    this.report() ? (this.latest()?.measuredAt ?? this.report()?.calculatedAt ?? null) : null
-  );
-  readonly carriedForward = computed(() => {
-    const report = this.report();
-    return report ? hasCarriedForwardValues(report) : false;
-  });
-
-  readonly weight = computed(() => this.report()?.patient?.weightKg ?? this.latest()?.weightKg ?? null);
-  readonly fatPct = computed(() => this.latest()?.bodyFatPct ?? null);
-  readonly waterPct = computed(() => {
-    const report = this.report();
-    return report ? bodyWaterPct(report, this.latest()) : null;
-  });
-  readonly fatBadge = computed(() => fatBadgeAppearance(this.report()?.global?.bodyFatClassification));
-  readonly leanMassKg = computed(() => this.report()?.global?.fatFreeMassKg ?? null);
-  readonly musclePct = computed(() => this.latest()?.muscleMassPct ?? null);
-  /** No es una lectura directa: se deriva del porcentaje de la misma medición. */
-  readonly muscleKg = computed(() => muscleMassKg(this.musclePct(), this.weight()));
-
-  readonly ranges = computed<RangeRow[]>(() => {
-    const report = this.report();
-    const ranges = report?.referenceRanges;
-    if (!report || !ranges) return [];
-    const weight = this.weight();
-    const candidates: Omit<RangeRow, 'bar'>[] = [];
-    const push = (labelKey: string, value: number | null | undefined, unit: string, min: number | null, max: number | null) => {
-      if (value == null || min == null || max == null) return;
-      candidates.push({ labelKey, value, unit, min, max });
-    };
-    push('body_report.weight', weight, 'kg', ranges.normalWeightMinKg, ranges.normalWeightMaxKg);
-    push('body_report.body_fat', this.fatPct(), '%', ranges.fatMassPctMin, ranges.fatMassPctMax);
-    push('body_report.lean_mass', this.leanMassKg(), 'kg', ranges.fatFreeMassMinKg, ranges.fatFreeMassMaxKg);
-    // El agua se enseña en %, como la da la báscula; la banda del backend (kg) se
-    // pasa a % con el mismo peso con el que él la calculó.
-    push(
-      'body_report.water',
-      this.waterPct(),
-      '%',
-      asPctOfWeight(ranges.waterMassMinKg, weight),
-      asPctOfWeight(ranges.waterMassMaxKg, weight)
-    );
-    push('body_report.bone_mass', report.global?.boneComposition?.boneMassKg, 'kg', ranges.boneMassMinKg, ranges.boneMassMaxKg);
-    return candidates.flatMap((row) => {
-      const bar = rangeBar(row.value, row.min, row.max);
-      return bar ? [{ ...row, bar }] : [];
-    });
-  });
-
-  readonly segments = computed(() => {
-    const report = this.report();
-    return report ? segmentRows(report) : [];
-  });
-
-  readonly pairs = computed(() => {
-    const report = this.report();
-    return (report ? symmetryPairs(report) : []).map((pair) => ({
-      ...pair,
-      showFat: pair.rightFatPct != null && pair.leftFatPct != null,
-      // Que la masa magra no sea comparable no silencia la alerta de grasa: son dos ejes.
-      showLean: pair.leanMassComparable && pair.rightLeanMassKg != null && pair.leftLeanMassKg != null,
-    }));
-  });
-
-  // Valores normalizados a `null` (el contrato los manda opcionales u omitidos).
-  readonly bmi = computed(() => this.report()?.global?.bmi ?? null);
-  readonly fatMassKg = computed(() => this.report()?.global?.fatMassKg ?? null);
-  readonly boneMassKg = computed(() => this.report()?.global?.boneComposition?.boneMassKg ?? null);
-  readonly visceralFat = computed(() => this.report()?.global?.visceralFatLevel ?? null);
-  readonly frameDescription = computed(() => this.report()?.bodyFrame?.localizedDescription ?? null);
+  readonly pdfAvailable = computed(() => !!this.view()?.measurement?.id);
 
   ngOnInit(): void {
     this.load();
@@ -146,26 +59,20 @@ export default class BodyReportPage implements OnInit {
     const userId = this.authService.user()?.id;
     if (!tenantId || !userId) return;
     this.state.set('loading');
-    this.pdfAvailable.set(false);
     // Las tomas que anota el paciente (aun revisadas) no traen informe: si la
-    // última es una de ellas, se enseña el de la toma más reciente que lo tenga,
-    // igual que en la ficha del staff.
+    // última es una de ellas, el informe sale de la más reciente que lo tenga.
     this.measurementService
       .getLatest(tenantId, userId)
       .pipe(
         switchMap((latest) =>
           latest?.bodyCompositionReport
-            ? of(latest)
-            : this.measurementService
-                .list(tenantId, userId, 0, 20)
-                .pipe(map((page) => page?.content?.find((m) => !!m.bodyCompositionReport) ?? latest))
+            ? of([latest])
+            : this.measurementService.list(tenantId, userId, 0, 20).pipe(map((page) => [latest, ...(page?.content ?? [])]))
         )
       )
       .subscribe({
-        next: (measurement) => {
-          this.latest.set(measurement);
-          // El PDF se pide por id de medición, así que vale cualquiera con informe.
-          this.pdfAvailable.set(!!measurement?.bodyCompositionReport);
+        next: (measurements) => {
+          this.measurements.set(measurements.filter((m): m is BodyMeasurementDto => !!m));
           this.state.set('ready');
         },
         error: () => this.state.set('error'),
@@ -181,7 +88,7 @@ export default class BodyReportPage implements OnInit {
   downloadPdf(): void {
     const tenantId = this.tenantCtx.currentTenantId();
     const userId = this.authService.user()?.id;
-    const measurement = this.latest();
+    const measurement = this.view()?.measurement;
     if (!tenantId || !userId || !measurement?.id) return;
     this.downloading.set(true);
     // PDF de la medición que se está viendo, no del «último» del backend: el

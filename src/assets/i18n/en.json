@@ -507,7 +507,7 @@
     "fat_free_mass_range": "Fat-Free Mass",
     "water_mass_range": "Body Water",
     "bone_mass_range": "Expected Bone Mass",
-    "range_status_within": "In Range",
+    "range_status_inside": "In Range",
     "range_status_below": "Below Range",
     "range_status_above": "Above Range",
     "range_status_unknown": "No Data",

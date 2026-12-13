@@ -507,7 +507,7 @@
     "fat_free_mass_range": "Masa Libre de Grasa",
     "water_mass_range": "Agua Corporal",
     "bone_mass_range": "Masa Ósea Esperada",
-    "range_status_within": "En Rango",
+    "range_status_inside": "En Rango",
     "range_status_below": "Bajo",
     "range_status_above": "Elevado",
     "range_status_unknown": "Sin Datos",

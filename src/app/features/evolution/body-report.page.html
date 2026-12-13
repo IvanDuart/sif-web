@@ -9,14 +9,14 @@
       <h1 class="font-display text-[26px] font-bold leading-tight tracking-tight text-surface-900 text-balance dark:text-surface-0 lg:text-[32px]">
         {{ t('body_report.title') }}
       </h1>
-      @if (measuredAt(); as date) {
+      @if (view()?.measuredAt; as date) {
         <p class="mt-1.5 text-[13px] tabular-nums text-surface-400">{{ t('body_report.measured_on', { date: (date | date: 'longDate') }) }}</p>
       }
-      @if (carriedForward()) {
+      @if (view()?.carriedForward) {
         <p class="mt-1 text-[13px] text-warn-text">{{ t('body_report.carried_forward_notice') }}</p>
       }
     </div>
-    @if (report() && pdfAvailable()) {
+    @if (pdfAvailable()) {
       <button type="button" tuiButton appearance="secondary" size="m" [loading]="downloading()" (click)="downloadPdf()">
         <i class="fa-solid fa-file-pdf mr-2" aria-hidden="true"></i>
         {{ t('body_report.download_pdf') }}
@@ -35,55 +35,55 @@
       </div>
     }
     @case ('ready') {
-      @if (report(); as report) {
+      @if (view(); as v) {
         <!-- Resumen -->
         <section class="data-card" aria-labelledby="report-summary">
           <h2 id="report-summary" class="font-display text-base font-bold tracking-tight text-surface-900 dark:text-surface-0">
             {{ t('body_report.summary') }}
           </h2>
-          @if (fatPct() !== null) {
+          @if (v.bodyFatPct !== null) {
             <div class="mt-4">
               <p class="text-[13px] text-surface-500 dark:text-surface-400">{{ t('body_report.body_fat') }}</p>
               <p class="mt-0.5 flex flex-wrap items-center gap-2">
                 <span class="font-display text-[32px] font-bold leading-none tracking-tight tabular-nums text-surface-900 dark:text-surface-0">
-                  {{ fatPct() | number: '1.1-1' }}<span class="ml-0.5 font-sans text-base font-normal text-surface-400">%</span>
+                  {{ v.bodyFatPct | number: '1.1-1' }}<span class="ml-0.5 font-sans text-base font-normal text-surface-400">%</span>
                 </span>
-                @if (report.global.localizedBodyFatClassification) {
-                  <span tuiBadge [appearance]="fatBadge()">{{ report.global.localizedBodyFatClassification }}</span>
+                @if (v.report.global.localizedBodyFatClassification) {
+                  <span tuiBadge [appearance]="v.bodyFatBadge">{{ v.report.global.localizedBodyFatClassification }}</span>
                 }
               </p>
             </div>
           }
           <dl class="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
-            @if (weight() !== null) {
+            @if (v.weightKg !== null) {
               <div>
                 <dt class="text-[13px] text-surface-500 dark:text-surface-400">{{ t('body_report.weight') }}</dt>
-                <dd class="mt-0.5 text-lg font-semibold tabular-nums text-surface-900 dark:text-surface-0">{{ weight() | number: '1.1-1' }} kg</dd>
+                <dd class="mt-0.5 text-lg font-semibold tabular-nums text-surface-900 dark:text-surface-0">{{ v.weightKg | number: '1.1-1' }} kg</dd>
               </div>
             }
-            @if (bmi() !== null) {
+            @if (v.bmi !== null) {
               <div>
                 <dt class="text-[13px] text-surface-500 dark:text-surface-400">{{ t('body_report.bmi') }}</dt>
-                <dd class="mt-0.5 text-lg font-semibold tabular-nums text-surface-900 dark:text-surface-0">{{ bmi() | number: '1.1-1' }}</dd>
-                @if (report.global.localizedBmiClassification) {
-                  <dd class="text-xs text-surface-400">{{ report.global.localizedBmiClassification }}</dd>
+                <dd class="mt-0.5 text-lg font-semibold tabular-nums text-surface-900 dark:text-surface-0">{{ v.bmi | number: '1.1-1' }}</dd>
+                @if (v.report.global.localizedBmiClassification) {
+                  <dd class="text-xs text-surface-400">{{ v.report.global.localizedBmiClassification }}</dd>
                 }
               </div>
             }
-            @if (fatMassKg() !== null) {
+            @if (v.fatMassKg !== null) {
               <div>
                 <dt class="text-[13px] text-surface-500 dark:text-surface-400">{{ t('body_report.fat_mass') }}</dt>
-                <dd class="mt-0.5 text-lg font-semibold tabular-nums text-surface-900 dark:text-surface-0">{{ fatMassKg() | number: '1.1-1' }} kg</dd>
+                <dd class="mt-0.5 text-lg font-semibold tabular-nums text-surface-900 dark:text-surface-0">{{ v.fatMassKg | number: '1.1-1' }} kg</dd>
               </div>
             }
-            @if (waterPct() !== null) {
+            @if (v.waterPct !== null) {
               <div>
                 <dt class="text-[13px] text-surface-500 dark:text-surface-400">{{ t('body_report.water') }}</dt>
-                <dd class="mt-0.5 text-lg font-semibold tabular-nums text-surface-900 dark:text-surface-0">{{ waterPct() | number: '1.1-1' }} %</dd>
+                <dd class="mt-0.5 text-lg font-semibold tabular-nums text-surface-900 dark:text-surface-0">{{ v.waterPct | number: '1.1-1' }} %</dd>
               </div>
             }
           </dl>
-          @if (frameDescription(); as frame) {
+          @if (v.frameDescription; as frame) {
             <p class="mt-4 flex items-start gap-2 text-[13px] text-surface-500 dark:text-surface-400">
               <i class="fa-solid fa-person mt-0.5" aria-hidden="true"></i>
               {{ frame }}
@@ -100,7 +100,7 @@
           <dl class="mt-4 grid gap-x-8 gap-y-5 sm:grid-cols-2">
             <div class="border-t border-line pt-3">
               <dt class="text-[13px] text-surface-500 dark:text-surface-400">{{ t('body_report.lean_mass') }}</dt>
-              @if (leanMassKg(); as leanKg) {
+              @if (v.leanMassKg; as leanKg) {
                 <dd class="mt-0.5 text-lg font-semibold tabular-nums text-surface-900 dark:text-surface-0">
                   {{ leanKg | number: '1.1-1' }} kg
                 </dd>
@@ -113,14 +113,14 @@
             </div>
             <div class="border-t border-line pt-3">
               <dt class="text-[13px] text-surface-500 dark:text-surface-400">{{ t('body_report.muscle_mass') }}</dt>
-              @if (musclePct() !== null) {
+              @if (v.musclePct !== null) {
                 <dd class="mt-0.5 flex flex-wrap items-baseline gap-2">
                   <span class="text-lg font-semibold tabular-nums text-surface-900 dark:text-surface-0">
-                    {{ musclePct() | number: '1.1-1' }}<span class="ml-0.5 text-xs font-normal text-surface-400">%</span>
+                    {{ v.musclePct | number: '1.1-1' }}<span class="ml-0.5 text-xs font-normal text-surface-400">%</span>
                   </span>
-                  @if (muscleKg() !== null) {
+                  @if (v.muscleKg !== null) {
                     <span class="text-[13px] tabular-nums text-surface-500 dark:text-surface-400">
-                      {{ t('body_report.muscle_kg_approx', { value: (muscleKg() | number: '1.1-1') }) }}
+                      {{ t('body_report.muscle_kg_approx', { value: (v.muscleKg | number: '1.1-1') }) }}
                     </span>
                   }
                   <span tuiBadge size="s" appearance="neutral">{{ t('body_report.muscle_source') }}</span>
@@ -137,14 +137,14 @@
         </section>
 
         <!-- Rangos de referencia -->
-        @if (ranges().length > 0) {
+        @if (v.ranges.length > 0) {
           <section class="data-card" aria-labelledby="report-ranges">
             <h2 id="report-ranges" class="font-display text-base font-bold tracking-tight text-surface-900 dark:text-surface-0">
               {{ t('body_report.reference_ranges') }}
             </h2>
             <p class="mt-1 text-[13px] text-surface-400">{{ t('body_report.reference_ranges_hint') }}</p>
             <ul class="mt-4 space-y-5">
-              @for (row of ranges(); track row.labelKey) {
+              @for (row of v.ranges; track row.labelKey) {
                 <li>
                   <div class="flex items-baseline justify-between gap-3">
                     <span class="text-sm text-surface-700 dark:text-surface-300">{{ t(row.labelKey) }}</span>
@@ -174,14 +174,14 @@
             {{ t('body_report.bone_and_visceral') }}
           </h2>
           <dl class="mt-4 grid gap-5 sm:grid-cols-2">
-            @if (boneMassKg() !== null) {
+            @if (v.boneMassKg !== null) {
               <div>
                 <dt class="text-[13px] text-surface-500 dark:text-surface-400">{{ t('body_report.bone_mass') }}</dt>
-                <dd class="mt-0.5 text-lg font-semibold tabular-nums text-surface-900 dark:text-surface-0">{{ boneMassKg() | number: '1.1-1' }} kg</dd>
-                @if (report.global.boneComposition.localizedDescription) {
-                  <dd class="mt-0.5 text-xs text-surface-500 dark:text-surface-400">{{ report.global.boneComposition.localizedDescription }}</dd>
+                <dd class="mt-0.5 text-lg font-semibold tabular-nums text-surface-900 dark:text-surface-0">{{ v.boneMassKg | number: '1.1-1' }} kg</dd>
+                @if (v.report.global.boneComposition.localizedDescription) {
+                  <dd class="mt-0.5 text-xs text-surface-500 dark:text-surface-400">{{ v.report.global.boneComposition.localizedDescription }}</dd>
                 }
-                @if (sourceNote(report.global.boneComposition.source, report.global.boneComposition.carriedFrom); as note) {
+                @if (sourceNote(v.report.global.boneComposition.source, v.report.global.boneComposition.carriedFrom); as note) {
                   <dd class="mt-0.5 text-xs text-surface-400">{{ t(note.key, { date: (note.date | date: 'mediumDate') }) }}</dd>
                 }
               </div>
@@ -189,10 +189,10 @@
             <div>
               <dt class="text-[13px] text-surface-500 dark:text-surface-400">{{ t('body_report.visceral_fat') }}</dt>
               <!-- Sin lectura no hay número: el backend ya no la estima, y un 0 diría que no hay grasa visceral. -->
-              <dd class="mt-0.5 text-lg font-semibold tabular-nums text-surface-900 dark:text-surface-0">{{ visceralFat() ?? '—' }}</dd>
-              @if (visceralFat() === null) {
+              <dd class="mt-0.5 text-lg font-semibold tabular-nums text-surface-900 dark:text-surface-0">{{ v.visceralFat ?? '—' }}</dd>
+              @if (v.visceralFat === null) {
                 <dd class="mt-0.5 text-xs text-surface-400">{{ t('body_report.visceral_missing') }}</dd>
-              } @else if (sourceNote(report.global.visceralFatSource, report.global.visceralFatCarriedFrom); as note) {
+              } @else if (sourceNote(v.report.global.visceralFatSource, v.report.global.visceralFatCarriedFrom); as note) {
                 <dd class="mt-0.5 text-xs text-surface-400">{{ t(note.key, { date: (note.date | date: 'mediumDate') }) }}</dd>
               }
             </div>
@@ -204,17 +204,17 @@
           <h2 id="report-segments" class="font-display text-base font-bold tracking-tight text-surface-900 dark:text-surface-0">
             {{ t('body_report.segmental') }}
           </h2>
-          @if (segments().length === 0) {
+          @if (v.segments.length === 0) {
             <p class="mt-3 text-sm text-surface-500 dark:text-surface-400">{{ t('body_report.segmental_empty') }}</p>
           } @else {
             <!-- Cada % es sobre la masa de su zona: sin barras, que invitarían a compararlas. -->
             <p class="mt-1 text-[13px] text-surface-400">{{ t('body_report.segmental_note') }}</p>
             <ul class="mt-3 divide-y divide-line">
-              @for (segment of segments(); track segment.segment) {
+              @for (segment of v.segments; track segment.segment) {
                 <li class="py-3">
                   <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="text-sm font-semibold text-surface-900 dark:text-surface-0">{{ segment.localizedSegmentName || segment.segment }}</span>
-                    @if (segment.pairAlert) {
+                    <span class="text-sm font-semibold text-surface-900 dark:text-surface-0">{{ segment.label }}</span>
+                    @if (segment.alert) {
                       <span tuiBadge appearance="warning">
                         <i class="fa-solid fa-triangle-exclamation mr-1" aria-hidden="true"></i>{{ t('body_report.asymmetry') }}
                       </span>
@@ -248,11 +248,11 @@
           <h2 id="report-symmetry" class="font-display text-base font-bold tracking-tight text-surface-900 dark:text-surface-0">
             {{ t('body_report.symmetry') }}
           </h2>
-          @if (pairs().length === 0) {
+          @if (v.pairs.length === 0) {
             <p class="mt-3 text-sm text-surface-500 dark:text-surface-400">{{ t('body_report.symmetry_unavailable') }}</p>
           } @else {
             <ul class="mt-3 divide-y divide-line">
-              @for (pair of pairs(); track pair.extremityType) {
+              @for (pair of v.pairs; track pair.extremityType) {
                 <li class="space-y-1 py-3">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="text-sm font-semibold text-surface-900 dark:text-surface-0">{{ pair.extremityType }}</span>

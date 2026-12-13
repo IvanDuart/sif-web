@@ -25,7 +25,7 @@ import { MenuTemplateService } from '../../core/api/services/menu-template.api';
 import { AppUserDto, ClinicalStatus, CLINICAL_STATUS_READ_ONLY, UserTenantProfileDto } from '../../core/api/models/user.model';
 import { PatientEventDto } from '../../core/api/models/patient-event.model';
 import { PermissionsService } from '../../core/permissions/permissions.service';
-import { BodyMeasurementDto, MeasurementHistoryDto, MeasurementPoint, BodyCompositionReport, SegmentalResult, BodySegment, LateralSymmetryResult, MeasurementSource, measurementOrigin, isPendingReview, actorName } from '../../core/api/models/body-measurement.model';
+import { BodyMeasurementDto, MeasurementHistoryDto, MeasurementPoint, BodySegment, MeasurementSource, measurementOrigin, isPendingReview, actorName } from '../../core/api/models/body-measurement.model';
 import { Menu } from '../../core/api/models/menu.model';
 import { AppointmentDto } from '../../core/api/models/appointment.model';
 import { Page } from '../../core/api/models/page.model';
@@ -57,7 +57,7 @@ import { ClinicalStatusChangeDto } from '../../core/api/models/user.model';
 import { MenuUploadDialog } from '../menus/menu-upload.dialog';
 import { MenuFormDialog } from '../menus/menu-form.dialog';
 import { formatInstant, formatInstantShort, formatInstantWithTime } from '../../shared/utils/date';
-import { latestMeasurementWithComposition, muscleMassKg } from '../../shared/utils/body-composition';
+import { bodyCompositionReportView, type ReportTone, type SegmentalMode, type SegmentView } from '../../shared/body-composition/body-composition-report';
 import { METRIC_SERIES, buildChartConfig, cssColor, hexToRgba, pendingReviewColor, themePrimary } from '../../shared/utils/chart-config';
 import { isSeriesVisible, saveVisibleSeries } from '../../shared/utils/chart-series-prefs';
 import type { ChartConfiguration } from 'chart.js/auto';
@@ -80,63 +80,6 @@ import { APPOINTMENT_OPENER } from '../assistant/mascot/fill/surfaces/appointmen
 
 Chart.register(...registerables);
 
-export type RangeStatus = 'below' | 'within' | 'above' | 'unknown';
-export type CompositionCellId = 'fat_mass' | 'lean_mass' | 'muscle_mass' | 'water_mass' | 'bmi' | 'body_fat' | 'visceral_fat';
-export type BadgeAppearance = 'positive' | 'warning' | 'info' | 'neutral' | 'negative';
-
-/** Celda de la cuadrícula de composición (Guía §6 / diseño `ficha-paciente`). */
-export interface CompositionCellItem {
-  id: CompositionCellId;
-  labelKey: string;
-  value: number | null;
-  unit: string;
-  /** Dato secundario, como los kilos aproximados de masa muscular. */
-  secondaryValue: string | null;
-  /** Clasificación localizada del backend (IMC / % grasa); sustituye al estado de rango. */
-  classification: string | null;
-  status: RangeStatus;
-  badgeAppearance: BadgeAppearance;
-  /** `false` en masa muscular: no existe un rango de referencia para clasificarla. */
-  hasRange: boolean;
-  bandStartPct: number;
-  bandEndPct: number;
-  markerPct: number;
-  markerClass: string;
-  refKey: string;
-  refParams: Record<string, string | number>;
-  /** Explicación breve del concepto, en lenguaje no clínico. */
-  descriptionKey: string;
-  /** Procedencia del valor (solo informada para los que el backend puede arrastrar). */
-  source: MeasurementSource | null;
-  /** Fecha de origen cuando `source === 'CARRIED_FORWARD'`. */
-  carriedFrom: string | null;
-}
-
-/** Fila del listado segmental (barra proporcional + asimetría). */
-export interface SegmentalRowItem {
-  id: BodySegment;
-  label: string;
-  /** Valor destacado: `fatPct` en la vista de grasa, `leanMassKg` en la de masa magra. */
-  primaryText: string;
-  /** Dato secundario (kg de grasa); `null` en la vista de masa magra, que no lleva %. */
-  secondaryText: string | null;
-  /** Relleno de la barra, **siempre en kg**, la misma magnitud que su número destacado.
-   *  `null` en la vista de grasa: ahí el destacado es un % y los % no son comparables
-   *  entre segmentos (el 70 % de un brazo es sobre 5 kg; el del tronco, sobre 50). */
-  barPct: number | null;
-  /** Alerta del par, igual en las dos vistas. */
-  asymmetric: boolean;
-  /** Valor que acompaña a `diffLabelKey`; `null` si la etiqueta no lleva número. */
-  diffValue: number | null;
-  /** Clave i18n del estado de simetría ya resuelto. */
-  diffLabelKey: string;
-  /** `false` en el tronco: no tiene contralateral, no es que falte el dato. */
-  symmetryApplicable: boolean;
-  /** `true` si `totalMassKg` procede del reparto anatómico, no de la báscula. */
-  estimatedMass: boolean;
-  markerClass: string;
-}
-
 /** Pieza del esquema corporal SVG. */
 export interface SegmentalFigureItem {
   id: BodySegment;
@@ -157,22 +100,20 @@ export interface SegmentalFigureItem {
   estimatedMass: boolean;
 }
 
-/** Nota clínica bajo el análisis segmental. */
-export interface SegmentalNoteItem {
-  tone: 'ok' | 'err' | 'info';
-  key: string;
-  params: Record<string, string | number>;
-}
+/** Marca de la banda de referencia de cada celda. */
+const TONE_CLASS: Record<ReportTone, string> = {
+  ok: 'bg-ok',
+  warn: 'bg-warn',
+  err: 'bg-err',
+  info: 'bg-info',
+  none: 'bg-surface-400'
+};
 
-/** Orden de presentación de los segmentos: cada extremidad junto a su contralateral. */
-const SEGMENT_ORDER: BodySegment[] = ['TRUNK', 'RIGHT_ARM', 'LEFT_ARM', 'RIGHT_LEG', 'LEFT_LEG'];
-
-/** Par bilateral de cada segmento. El tronco no tiene contralateral. */
-const SEGMENT_PAIR: Partial<Record<BodySegment, 'upper' | 'lower'>> = {
-  RIGHT_ARM: 'upper',
-  LEFT_ARM: 'upper',
-  RIGHT_LEG: 'lower',
-  LEFT_LEG: 'lower'
+/** Zona del esquema corporal: roja con alerta del par, verde evaluada sin alerta, neutra sin par. */
+const SEGMENT_COLOR: Record<SegmentView['tone'], string> = {
+  err: 'var(--err)',
+  ok: 'var(--ok)',
+  none: 'var(--ink-3)'
 };
 
 /** Geometría del esquema corporal (viewBox 0 0 140 230). El lado derecho del
@@ -584,427 +525,48 @@ export default class UserDetailPage implements OnInit, OnDestroy {
   moreActionsOpen = false;
   isSendingResetPassword = signal(false);
 
-  /** Medición que aporta el informe vigente. Es la fuente de los datos que viven en la
-   *  medición y no en el informe, como `muscleMassPct`. */
-  private readonly activeCompositionMeasurement = computed<BodyMeasurementDto | null>(() => {
-    // `measurements()` se repagina, así que `[0]` no siempre es la última toma: se elige
-    // por `measuredAt` entre todo lo cargado, incluida la medición que acompaña al usuario.
-    return latestMeasurementWithComposition([
-      ...(this.user()?.lastMeasurement ? [this.user()!.lastMeasurement!] : []),
-      ...this.measurements()
-    ]);
-  });
+  /** Vista activa del análisis segmental: masa magra (por defecto) o masa grasa. */
+  readonly segmentalMode = signal<SegmentalMode>('lean');
 
-  /** Informe vigente. El backend **recalcula** el informe en cada lectura de la medición,
-   *  mientras que `userTenantProfile.bodyCompositionReport` es una instantánea que solo se
-   *  reescribe al pulsar «Calcular»: puede ser anterior a la revisión v2 y traer simetría
-   *  fabricada o segmentos sin `massSource`. Por eso el perfil va el último. */
-  activeCompositionReport = computed<BodyCompositionReport | null>(() =>
-    this.activeCompositionMeasurement()?.bodyCompositionReport
-      || this.patientProfile()?.bodyCompositionReport
-      || null
-  );
-
-  currentBodyFatPct = computed<number | null>(() => {
-    const direct = this.activeCompositionMeasurement()?.bodyFatPct ?? null;
-    if (direct != null) return direct;
-    const report = this.activeCompositionReport();
-    if (report?.global?.fatMassKg != null && (report.patient?.weightKg ?? 0) > 0) {
-      return Math.round((report.global.fatMassKg / report.patient.weightKg) * 1000) / 10;
-    }
-    return null;
-  });
-
-  currentMuscleMassPct = computed<number | null>(() =>
-    this.activeCompositionMeasurement()?.muscleMassPct ?? null
-  );
-
-  /** La báscula guarda el porcentaje; los kg se derivan del peso del informe activo. */
-  currentMuscleMassKg = computed<number | null>(() =>
-    muscleMassKg(this.currentMuscleMassPct(), this.activeCompositionReport()?.patient?.weightKg)
-  );
-
-  /** Modo del análisis segmental: masa magra (por defecto) o masa grasa. */
-  readonly segmentalMode = signal<'lean' | 'fat'>('lean');
-
-  setSegmentalMode(mode: 'lean' | 'fat') {
+  setSegmentalMode(mode: SegmentalMode) {
     this.segmentalMode.set(mode);
   }
 
-  /** Segmentos presentes en el informe. Desde la v2 `segmentalAnalysis` solo trae
-   *  las zonas con `fatPct` propio: puede llegar vacío o con menos de 5 claves. */
-  private readonly segmentalMap = computed(() => {
-    const report = this.activeCompositionReport();
-    const present = new Map<BodySegment, SegmentalResult>();
-    Object.values(report?.segmentalAnalysis ?? {}).forEach(seg => {
-      if (seg) present.set(seg.segment, seg);
-    });
-    // Orden canónico: el de `segmentalAnalysis` depende del JSON y separaba los pares.
-    const out = new Map<BodySegment, SegmentalResult>();
-    SEGMENT_ORDER.forEach(id => {
-      const seg = present.get(id);
-      if (seg) out.set(id, seg);
-    });
-    return out;
-  });
-
-  /** `true` si el informe trae alguna zona segmental medida. */
-  readonly hasSegmentalData = computed(() => this.segmentalMap().size > 0);
-
-  /** `true` si alguna zona lleva la masa repartida por factor anatómico. */
-  readonly hasEstimatedSegmentalMass = computed(() =>
-    [...this.segmentalMap().values()].some(seg => seg.totalMassSource === 'ESTIMATED')
+  /** Informe de composición corporal vigente, el mismo que ve el paciente en «Mi informe». */
+  readonly compositionView = computed(() =>
+    bodyCompositionReportView({
+      measurements: [this.user()?.lastMeasurement, ...this.measurements()],
+      snapshot: this.patientProfile()?.bodyCompositionReport,
+      segmentalMode: this.segmentalMode(),
+    })
   );
 
-  /** `fatPct` del segmento, el único porcentaje que envía la API y que **siempre está medido**:
-   *  un segmento sin `fatPct` propio ni siquiera aparece en `segmentalAnalysis`.
-   *  No se deriva ningún "% de masa magra" como `100 − fatPct`: sería el complemento exacto
-   *  del otro modo e invertiría la lectura clínica (la pierna con el 8.8 % de grasa —la
-   *  lectura anómala— aparecería como la de mayor "% magro" de la tabla). */
-  private segmentFatPct(seg: SegmentalResult): number | null {
-    return seg.fatPct ?? (seg.totalMassKg > 0 ? seg.fatMassKg / seg.totalMassKg * 100 : null);
-  }
-
-  /** Simetría del par al que pertenece el segmento, **tal y como la calcula el backend**.
-   *  Es `null` cuando no se midió la masa de ambos lados: en ese caso la diferencia sería
-   *  solo el % de grasa reescalado y declarar simetría sería una conclusión infundada. */
-  private symmetryFor(segment: BodySegment): LateralSymmetryResult | null {
-    const pair = SEGMENT_PAIR[segment];
-    if (!pair) return null;
-    const symmetry = this.activeCompositionReport()?.symmetry;
-    return (pair === 'upper' ? symmetry?.upperLimbs : symmetry?.lowerLimbs) ?? null;
-  }
-
-  /** Alerta del par, **independiente de la vista activa**. `leanMassComparable: false` silencia
-   *  la métrica de masa magra, no el hallazgo del par: si la grasa está asimétrica el segmento
-   *  sigue marcado al cambiar de pestaña. */
-  private segmentAlert(segment: BodySegment): boolean {
-    return this.symmetryFor(segment)?.asymmetricAlert === true;
-  }
-
-  /** Texto de estado del par en el modo activo, y el valor que lo acompaña. El informe mide
-   *  **dos magnitudes distintas**: grasa en puntos porcentuales (siempre que ambos lados tengan
-   *  lectura) y masa magra en % (solo si `leanMassComparable`). Nunca se mezclan. */
-  private segmentStatus(segment: BodySegment): { key: string; value: number | null } {
-    const result = this.symmetryFor(segment);
-    if (!result) return { key: 'measurements.symmetry_not_evaluated_short', value: null };
-    const round = (v: number) => Math.round(v * 10) / 10;
-
-    if (this.segmentalMode() === 'fat') {
-      if (result.fatPctDiffPoints == null) return { key: 'measurements.symmetry_not_evaluated_short', value: null };
-      return result.fatPctAlert
-        ? { key: 'measurements.asymmetry_points', value: round(result.fatPctDiffPoints) }
-        : { key: 'measurements.range_status_within', value: null };
-    }
-
-    // Vista de masa magra: si no es comparable se dice por qué, pero sin tapar una
-    // asimetría de grasa ya detectada en el par (§8.3).
-    const fatPoints = result.fatPctDiffPoints != null ? round(result.fatPctDiffPoints) : null;
-    if (!result.leanMassComparable || result.leanMassDiffPct == null) {
-      return result.fatPctAlert && fatPoints != null
-        ? { key: 'measurements.lean_not_comparable_fat_alert', value: fatPoints }
-        : { key: 'measurements.lean_not_comparable_short', value: null };
-    }
-    if (result.leanMassAlert) return { key: 'measurements.asymmetry_pct', value: round(result.leanMassDiffPct) };
-    return result.fatPctAlert && fatPoints != null
-      ? { key: 'measurements.fat_asymmetry_points', value: fatPoints }
-      : { key: 'measurements.range_status_within', value: null };
-  }
-
-  /** Tono del segmento: rojo si el par tiene alerta, verde si se evaluó sin alerta, y
-   *  neutro si no hay comparación (tronco, o par sin % de grasa en los dos lados). */
-  private segmentToneClass(segment: BodySegment): string {
-    if (this.segmentAlert(segment)) return 'bg-err';
-    return this.symmetryFor(segment) ? 'bg-ok' : 'bg-surface-400';
-  }
-
-  private segmentToneColor(segment: BodySegment): string {
-    if (this.segmentAlert(segment)) return 'var(--err)';
-    return this.symmetryFor(segment) ? 'var(--ok)' : 'var(--ink-3)';
-  }
-
-  /** `true` si el segmento tiene contralateral: el tronco no es evaluable por simetría. */
-  private hasContralateral(segment: BodySegment): boolean {
-    return SEGMENT_PAIR[segment] !== undefined;
-  }
-
-  /** Cuadrícula de composición: 7 métricas con su banda de referencia y explicación. */
-  compositionCells = computed<CompositionCellItem[]>(() => {
-    const report = this.activeCompositionReport();
-    if (!report?.global) return [];
-
-    const ranges = report.referenceRanges;
-    const weight = report.patient?.weightKg ?? 0;
-    const fatPct = this.currentBodyFatPct();
-    const musclePct = this.currentMuscleMassPct();
-    const muscleKg = this.currentMuscleMassKg();
-
-    const fatBandLo = ranges ? ranges.fatMassPctMin / 100 * weight : weight * 0.21;
-    const fatBandHi = ranges ? ranges.fatMassPctMax / 100 * weight : weight * 0.33;
-    const fatPctLo = ranges?.fatMassPctMin ?? 21;
-    const fatPctHi = ranges?.fatMassPctMax ?? 33;
-    const leanLo = ranges?.fatFreeMassMinKg ?? weight * 0.67;
-    const leanHi = ranges?.fatFreeMassMaxKg ?? weight * 0.79;
-    const waterLo = ranges?.waterMassMinKg ?? weight * 0.45;
-    const waterHi = ranges?.waterMassMaxKg ?? weight * 0.60;
-
-    const defs: {
-      id: CompositionCellId;
-      labelKey: string;
-      value: number | null;
-      unit: string;
-      secondaryValue?: string | null;
-      bandLo: number;
-      bandHi: number;
-      classification: string | null;
-      badgeAppearance: BadgeAppearance;
-      hasRange?: boolean;
-      refKey: string;
-      refParams: Record<string, string | number>;
-      descriptionKey: string;
-      source?: MeasurementSource | null;
-      carriedFrom?: string | null;
-    }[] = [
-      {
-        id: 'fat_mass',
-        labelKey: 'measurements.fat_mass',
-        value: report.global.fatMassKg ?? null,
-        unit: 'kg',
-        bandLo: fatBandLo,
-        bandHi: fatBandHi,
-        classification: null,
-        badgeAppearance: 'neutral',
-        refKey: 'measurements.ref_fat_mass',
-        refParams: { min: fatBandLo.toFixed(1), max: fatBandHi.toFixed(1), pmin: fatPctLo, pmax: fatPctHi },
-        descriptionKey: 'measurements.definition_fat_mass'
-      },
-      {
-        id: 'lean_mass',
-        labelKey: 'measurements.lean_mass',
-        value: report.global.fatFreeMassKg ?? null,
-        unit: 'kg',
-        bandLo: leanLo,
-        bandHi: leanHi,
-        classification: null,
-        badgeAppearance: 'neutral',
-        refKey: 'measurements.ref_lean_mass',
-        refParams: { min: leanLo.toFixed(1), max: leanHi.toFixed(1) },
-        descriptionKey: 'measurements.definition_lean_mass'
-      },
-      {
-        id: 'muscle_mass',
-        labelKey: 'measurements.composition_muscle_mass',
-        value: musclePct,
-        unit: '%',
-        secondaryValue: muscleKg != null
-          ? this.transloco.translate('measurements.approx_kg', { value: muscleKg.toFixed(1) })
-          : null,
-        bandLo: 0,
-        bandHi: 0,
-        classification: this.transloco.translate('measurements.source_scale'),
-        badgeAppearance: 'neutral',
-        hasRange: false,
-        refKey: 'measurements.ref_muscle_mass',
-        refParams: {},
-        descriptionKey: 'measurements.definition_muscle_mass'
-      },
-      {
-        id: 'water_mass',
-        labelKey: 'measurements.water_mass',
-        value: report.global.waterMassKg ?? null,
-        unit: 'L',
-        bandLo: waterLo,
-        bandHi: waterHi,
-        classification: null,
-        badgeAppearance: 'neutral',
-        refKey: 'measurements.ref_water',
-        refParams: { min: waterLo.toFixed(1), max: waterHi.toFixed(1) },
-        descriptionKey: 'measurements.definition_water_mass'
-      },
-      {
-        id: 'bmi',
-        labelKey: 'measurements.bmi',
-        value: report.global.bmi ?? null,
-        unit: '',
-        bandLo: 18.5,
-        bandHi: 24.9,
-        classification: report.global.localizedBmiClassification ?? null,
-        badgeAppearance: this.getBmiBadgeAppearance(report.global.bmiClassification),
-        refKey: 'measurements.ref_bmi',
-        refParams: {},
-        descriptionKey: 'measurements.definition_bmi'
-      },
-      {
-        id: 'body_fat',
-        labelKey: 'measurements.body_fat',
-        value: fatPct,
-        unit: '%',
-        bandLo: fatPctLo,
-        bandHi: fatPctHi,
-        classification: report.global.localizedBodyFatClassification ?? null,
-        badgeAppearance: this.getBodyFatBadgeAppearance(report.global.bodyFatClassification),
-        refKey: 'measurements.ref_body_fat',
-        refParams: { min: fatPctLo, max: fatPctHi },
-        descriptionKey: 'measurements.definition_body_fat'
-      },
-      {
-        id: 'visceral_fat',
-        labelKey: 'measurements.visceral_fat',
-        // Desde la v2 el backend ya no estima el VFL: llega medido, arrastrado o `null`.
-        value: report.global.visceralFatLevel ?? null,
-        unit: '',
-        bandLo: 1,
-        bandHi: 9,
-        classification: null,
-        badgeAppearance: 'neutral',
-        refKey: 'measurements.ref_visceral',
-        refParams: {},
-        descriptionKey: 'measurements.definition_visceral_fat',
-        source: report.global.visceralFatSource ?? null,
-        carriedFrom: report.global.visceralFatCarriedFrom ?? null
-      }
-    ];
-
-    return defs.map(def => {
-      const hasRange = def.hasRange !== false;
-      const status = hasRange
-        ? this.getRangeStatus(def.value, def.bandLo, def.bandHi)
-        : 'unknown';
-      const span = Math.max(def.bandHi - def.bandLo, 0.0001);
-      const scaleLo = def.bandLo - span;
-      const scaleHi = def.bandHi + span;
-      const toPct = (v: number) => Math.max(0, Math.min(100, (v - scaleLo) / (scaleHi - scaleLo) * 100));
-      const leanAboveRange = def.id === 'lean_mass' && status === 'above';
-      const markerClass = !hasRange || status === 'unknown'
-        ? 'bg-surface-400'
-        : leanAboveRange
-          ? 'bg-info'
-          : status === 'within'
-            ? 'bg-ok'
-            : status === 'below'
-              ? 'bg-warn'
-              : 'bg-err';
-      return {
-        id: def.id,
-        labelKey: def.labelKey,
-        value: def.value,
-        unit: def.unit,
-        secondaryValue: def.secondaryValue ?? null,
-        classification: def.classification,
-        status,
-        badgeAppearance: def.classification
-          ? def.badgeAppearance
-          : leanAboveRange ? 'info' : this.getRangeBadgeAppearance(status),
-        hasRange,
-        bandStartPct: toPct(def.bandLo),
-        bandEndPct: toPct(def.bandHi),
-        markerPct: def.value != null ? toPct(def.value) : 50,
-        markerClass,
-        refKey: def.refKey,
-        refParams: def.refParams,
-        descriptionKey: def.descriptionKey,
-        source: def.source ?? null,
-        carriedFrom: def.carriedFrom ?? null
-      };
-    });
-  });
-
-  /** Filas del listado segmental (barra proporcional + reparto en % + asimetría). */
-  segmentalRows = computed<SegmentalRowItem[]>(() => {
-    const segs = [...this.segmentalMap().values()];
-    if (segs.length === 0) return [];
-    const leanMode = this.segmentalMode() === 'lean';
-    const maxLean = Math.max(...segs.map(s => s.leanMassKg), 0) || 1;
-    return segs.map(seg => {
-      const asymmetric = this.segmentAlert(seg.segment);
-      const status = this.segmentStatus(seg.segment);
-      const fatPct = this.segmentFatPct(seg);
-      return {
-        id: seg.segment,
-        label: seg.localizedSegmentName,
-        primaryText: leanMode
-          ? `${seg.leanMassKg.toFixed(2)} kg`
-          : fatPct != null ? `${fatPct.toFixed(1)} %` : '—',
-        secondaryText: leanMode ? null : `${seg.fatMassKg.toFixed(2)} kg`,
-        barPct: leanMode ? Math.max(4, Math.min(100, seg.leanMassKg / maxLean * 100)) : null,
-        asymmetric,
-        diffValue: status.value,
-        diffLabelKey: status.key,
-        symmetryApplicable: this.hasContralateral(seg.segment),
-        estimatedMass: seg.totalMassSource === 'ESTIMATED',
-        markerClass: this.segmentToneClass(seg.segment)
-      };
-    });
-  });
+  readonly activeCompositionReport = computed(() => this.compositionView()?.report ?? null);
 
   /** Piezas del esquema corporal SVG. */
-  segmentalFigure = computed<SegmentalFigureItem[]>(() => {
+  readonly segmentalFigure = computed<SegmentalFigureItem[]>(() => {
     const leanMode = this.segmentalMode() === 'lean';
-    return [...this.segmentalMap().values()].map(seg => {
+    return (this.compositionView()?.segments ?? []).map(seg => {
       const geo = SEGMENT_GEOMETRY[seg.segment];
       const lbl = SEGMENT_LABEL[seg.segment];
-      const fatPct = this.segmentFatPct(seg);
-      const fatPctText = fatPct != null ? `${fatPct.toFixed(1)} %` : '—';
+      const fatPctText = seg.fatPct != null ? `${seg.fatPct.toFixed(1)} %` : '—';
       return {
         id: seg.segment,
-        x: geo.x,
-        y: geo.y,
-        width: geo.width,
-        height: geo.height,
-        rx: geo.rx,
+        ...geo,
         labelX: lbl.x,
         labelY: lbl.y,
         labelAnchor: lbl.anchor,
         valueText: leanMode
           ? seg.leanMassKg.toFixed(1)
-          : fatPct != null ? `${fatPct.toFixed(1)}%` : '—',
+          : seg.fatPct != null ? `${seg.fatPct.toFixed(1)}%` : '—',
         onTrunk: seg.segment === 'TRUNK',
-        color: this.segmentToneColor(seg.segment),
+        color: SEGMENT_COLOR[seg.tone],
         title: leanMode
-          ? `${seg.localizedSegmentName}: ${seg.leanMassKg.toFixed(2)} kg`
-          : `${seg.localizedSegmentName}: ${fatPctText} · ${seg.fatMassKg.toFixed(2)} kg`,
-        estimatedMass: seg.totalMassSource === 'ESTIMATED'
+          ? `${seg.label}: ${seg.leanMassKg.toFixed(2)} kg`
+          : `${seg.label}: ${fatPctText} · ${seg.fatMassKg.toFixed(2)} kg`,
+        estimatedMass: seg.estimatedMass
       };
     });
-  });
-
-  /** Notas clínicas de simetría bajo el listado segmental. */
-  segmentalNotes = computed<SegmentalNoteItem[]>(() => {
-    const report = this.activeCompositionReport();
-    if (!report) return [];
-    const symmetry = report.symmetry;
-    const pairs: { part: 'arms' | 'legs'; result: LateralSymmetryResult | null | undefined }[] = [
-      { part: 'arms', result: symmetry?.upperLimbs },
-      { part: 'legs', result: symmetry?.lowerLimbs }
-    ];
-    const notes: SegmentalNoteItem[] = [];
-    // Las notas informan de **las dos magnitudes en cualquier vista**: un hallazgo de grasa
-    // no puede desaparecer al cambiar de pestaña por que la masa magra no sea comparable.
-    pairs.forEach(({ part, result }) => {
-      if (!result) {
-        // Sin % de grasa en los dos lados el backend no evalúa el par en absoluto.
-        notes.push({ tone: 'info', key: `measurements.seg_pair_unavailable_${part}`, params: {} });
-        return;
-      }
-      const points = result.fatPctDiffPoints;
-      if (points != null) {
-        notes.push({
-          tone: result.fatPctAlert ? 'err' : 'ok',
-          key: `measurements.seg_fat_${result.fatPctAlert ? 'alert' : 'ok'}_${part}`,
-          params: { points: Math.round(points * 10) / 10, threshold: symmetry?.fatPctThresholdPoints ?? 5 }
-        });
-      }
-      if (!result.leanMassComparable || result.leanMassDiffPct == null) {
-        notes.push({ tone: 'info', key: `measurements.seg_lean_not_comparable_${part}`, params: {} });
-        return;
-      }
-      notes.push({
-        tone: result.leanMassAlert ? 'err' : 'ok',
-        key: `measurements.seg_lean_${result.leanMassAlert ? 'alert' : 'ok'}_${part}`,
-        params: { pct: Math.round(result.leanMassDiffPct * 10) / 10, threshold: symmetry?.thresholdPct ?? 5 }
-      });
-    });
-    return notes;
   });
 
   editingGuidelines = signal(false);
@@ -2047,31 +1609,9 @@ export default class UserDetailPage implements OnInit, OnDestroy {
       : this.transloco.translate('measurements.source_carried_from_profile');
   }
 
-  getBodyFatBadgeAppearance(classification?: string | null): 'positive' | 'warning' | 'negative' | 'info' | 'neutral' {
-    switch (classification) {
-      case 'NORMAL': return 'positive';
-      case 'LOW': return 'info';
-      // `OVERWEIGHT` sustituye al antiguo `OBESE` como primer tramo por exceso (informe v2).
-      case 'OVERWEIGHT': return 'warning';
-      case 'OBESE_CLASS_I': return 'warning';
-      case 'OBESE_CLASS_II': return 'negative';
-      case 'OBESE_CLASS_III': return 'negative';
-      default: return 'neutral';
-    }
-  }
-
-  getBmiBadgeAppearance(classification?: string | null): 'positive' | 'warning' | 'info' | 'negative' {
-    switch (classification) {
-      case 'NORMAL': return 'positive';
-      case 'UNDERWEIGHT': return 'info';
-      case 'OVERWEIGHT': return 'warning';
-      default: return 'negative';
-    }
-  }
-
   /** El aviso del IMC no puede ir siempre en verde: sobrepeso y obesidad no son un éxito. */
   bmiNoteClasses(): string {
-    switch (this.getBmiBadgeAppearance(this.activeCompositionReport()?.global?.bmiClassification)) {
+    switch (this.compositionView()?.bmiBadge) {
       case 'positive': return 'bg-ok-soft text-ok';
       case 'info': return 'bg-info/5 text-info';
       case 'warning': return 'bg-warn-soft text-warn-text';
@@ -2080,27 +1620,16 @@ export default class UserDetailPage implements OnInit, OnDestroy {
   }
 
   bmiNoteIcon(): string {
-    switch (this.getBmiBadgeAppearance(this.activeCompositionReport()?.global?.bmiClassification)) {
+    switch (this.compositionView()?.bmiBadge) {
       case 'positive': return 'fa-solid fa-circle-check';
       case 'info': return 'fa-solid fa-circle-info';
       default: return 'fa-solid fa-triangle-exclamation';
     }
   }
 
-  getRangeStatus(current: number | null | undefined, min: number | null | undefined, max: number | null | undefined): RangeStatus {
-    if (current == null || min == null || max == null) return 'unknown';
-    if (current < min) return 'below';
-    if (current > max) return 'above';
-    return 'within';
-  }
-
-  getRangeBadgeAppearance(status: RangeStatus): 'positive' | 'warning' | 'info' | 'neutral' {
-    switch (status) {
-      case 'within': return 'positive';
-      case 'below':
-      case 'above': return 'warning';
-      default: return 'neutral';
-    }
+  /** Clase de la marca de una celda según su tono clínico. */
+  toneClass(tone: ReportTone): string {
+    return TONE_CLASS[tone];
   }
 
   showRegisterDialog() {
