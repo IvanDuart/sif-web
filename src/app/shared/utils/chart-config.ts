@@ -133,6 +133,8 @@ export interface ChartBuildOptions {
    * de los datasets que quedan visibles (p. ej. para recordar la elección).
    */
   onLegendToggle?: (visibleIndexes: number[]) => void;
+  /** Locale de las fechas del eje temporal y del tooltip. Por defecto, `es-ES`. */
+  locale?: string;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -148,9 +150,9 @@ export function timeTickStep(timestamps: readonly number[], target = 6): number 
 }
 
 /** Fecha corta de una marca del eje: «25 nov», y con año si no es el actual. */
-export function timeTickLabel(value: number, now = new Date()): string {
+export function timeTickLabel(value: number, now = new Date(), locale = 'es-ES'): string {
   const date = new Date(value);
-  return date.toLocaleDateString('es-AR', {
+  return date.toLocaleDateString(locale, {
     day: 'numeric',
     month: 'short',
     ...(date.getFullYear() !== now.getFullYear() ? { year: '2-digit' as const } : {}),
@@ -231,7 +233,7 @@ export function buildChartConfig(
                   const x = items[0]?.parsed.x;
                   return x == null
                     ? ''
-                    : new Date(x).toLocaleDateString('es-AR', {
+                    : new Date(x).toLocaleDateString(build.locale ?? 'es-ES', {
                         day: 'numeric',
                         month: 'short',
                         year: 'numeric',
@@ -260,7 +262,7 @@ export function buildChartConfig(
         grid: { display: false },
         ticks: {
           ...(timestamps
-            ? { stepSize: timeTickStep(timestamps), callback: (value: string | number) => timeTickLabel(Number(value)) }
+            ? { stepSize: timeTickStep(timestamps), callback: (value: string | number) => timeTickLabel(Number(value), new Date(), build.locale) }
             : {}),
           maxRotation: 45,
           color: textSecondary,

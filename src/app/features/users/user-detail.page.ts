@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, OnInit, ViewChild, ElementRef, OnDestroy, effect } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -7,7 +7,6 @@ import { Subject, Subscription, debounceTime, forkJoin } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { ModalService, NotificationService, ConfirmService } from '../../core/ui';
 import { AuthService } from '../../core/auth/auth.service';
-import { ThemeService } from '../../core/branding/theme.service';
 import { FullCalendarModule } from '@fullcalendar/angular';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
@@ -58,11 +57,10 @@ import { MenuUploadDialog } from '../menus/menu-upload.dialog';
 import { MenuFormDialog } from '../menus/menu-form.dialog';
 import { formatInstant, formatInstantShort, formatInstantWithTime } from '../../shared/utils/date';
 import { bodyCompositionReportView, type ReportTone, type SegmentalMode, type SegmentView } from '../../shared/body-composition/body-composition-report';
-import { METRIC_SERIES, buildChartConfig, cssColor, hexToRgba, pendingReviewColor, themePrimary } from '../../shared/utils/chart-config';
-import { isSeriesVisible, saveVisibleSeries } from '../../shared/utils/chart-series-prefs';
-import type { ChartConfiguration } from 'chart.js/auto';
+import { cssColor, hexToRgba, themePrimary } from '../../shared/utils/chart-config';
+import { MeasurementChart } from '../../shared/measurement-chart/measurement-chart';
+import type { MeasurementChartKind } from '../../shared/measurement-chart/measurement-chart-config';
 
-import { Chart, registerables } from 'chart.js';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { SkeletonComponent } from 'boneyard-js/angular';
 import { TuiButton, TuiCheckbox, TuiDataList, TuiDropdown, TuiLabel, TuiTextfield } from '@taiga-ui/core';
@@ -78,7 +76,6 @@ import { MENU_TEMPLATE_OPENER } from '../assistant/mascot/fill/surfaces/menu-tem
 import { MEASUREMENT_OPENER } from '../assistant/mascot/fill/surfaces/measurement.surface';
 import { APPOINTMENT_OPENER } from '../assistant/mascot/fill/surfaces/appointment.surface';
 
-Chart.register(...registerables);
 
 /** Pieza del esquema corporal SVG. */
 export interface SegmentalFigureItem {
@@ -175,7 +172,8 @@ export interface ProfileFigure {
     PaginationFooter,
     PatientDiaryTab,
     PatientConsentTab,
-    PatientFormsTab
+    PatientFormsTab,
+    MeasurementChart
   ],
   templateUrl: './user-detail.page.html'
 })
@@ -197,7 +195,6 @@ export default class UserDetailPage implements OnInit, OnDestroy {
   private readonly modal = inject(ModalService);
   private readonly transloco = inject(TranslocoService);
   private readonly permissionsService = inject(PermissionsService);
-  private readonly themeService = inject(ThemeService);
 
   constructor() {
     // Ni el diálogo de medidas ni el de cita están en pantalla hasta que
@@ -310,20 +307,6 @@ export default class UserDetailPage implements OnInit, OnDestroy {
       },
       },
     );
-
-    // Subscribe to theme changes and rebuild chart when theme toggles
-    effect(() => {
-      this.themeService.colorScheme(); // Reactive dependency
-      if (this.measurementHistory() && this.chartLoaded()) {
-        // Rebuild chart on next tick to allow CSS variables to update
-        requestAnimationFrame(() => {
-          const history = this.measurementHistory();
-          if (history) {
-            this.buildChart(history);
-          }
-        });
-      }
-    });
   }
 
   aiEnabled = signal(false);
@@ -827,26 +810,8 @@ export default class UserDetailPage implements OnInit, OnDestroy {
     if (tab) this.selectTab(tab.id);
   }
 
-  // Chart
-  chartData: ChartConfiguration<'line'>['data'] | null = null;
-  chartOptions: ChartConfiguration<'line'>['options'] | null = null;
-  chartLoaded = signal(false);
-  chartType = signal<'composition' | 'anthropometry'>('composition');
-  readonly chartTypeOptions = [
-    { label: 'Composición Corporal', value: 'composition' as const },
-    { label: 'Antropometría', value: 'anthropometry' as const },
-  ];
-  private readonly COMPOSITION_FIELDS = new Set<string>(['weightKg', 'bmi', 'bodyFatPct', 'muscleMassPct', 'bodyWaterPct']);
-  private readonly ANTHROPOMETRY_FIELDS = new Set<string>(['waistCm', 'chestCm', 'hipsCm', 'contourCm', 'armCm']);
-
-  private _chartCanvasEl?: ElementRef<HTMLCanvasElement>;
-
-  @ViewChild('chartCanvas') set chartCanvasEl(el: ElementRef<HTMLCanvasElement> | undefined) {
-    this._chartCanvasEl = el;
-    if (el) this.renderChartIfReady();
-  }
-
-  private chartInstance: Chart | null = null;
+  /** Vista de la gráfica de evolución. */
+  chartType = signal<MeasurementChartKind>('composition');
 
   // Table pagination
   page = signal(0);
@@ -1121,93 +1086,12 @@ export default class UserDetailPage implements OnInit, OnDestroy {
     this.measurementService.getEvolution(tenantId, this.userId).subscribe({
       next: (history) => {
         this.measurementHistory.set(history);
-        this.buildChart(history);
       }
     });
   }
 
-  private buildChart(history: MeasurementHistoryDto) {
-    const points = history.points;
-    if (!points || points.length === 0) {
-      this.chartLoaded.set(false);
-      return;
-    }
-
-    const sorted = [...points].reverse();
-    const labels = sorted.map(p => {
-      const d = new Date(p.measuredAt);
-      return d.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' });
-    });
-
-    const selectedFields = this.chartType() === 'composition' ? this.COMPOSITION_FIELDS : this.ANTHROPOMETRY_FIELDS;
-    const primaryField = this.chartType() === 'composition' ? 'weightKg' : 'waistCm';
-    const pctFields = new Set<string>(['bmi', 'bodyFatPct', 'bodyWaterPct', 'muscleMassPct']);
-    const kgFields = new Set<string>(['weightKg']);
-    const cmFields = new Set<string>(['waistCm', 'chestCm', 'hipsCm', 'contourCm', 'armCm']);
-
-    const unitFor = (field: string): string => {
-      if (kgFields.has(field)) return ' kg';
-      if (pctFields.has(field)) return field === 'bmi' ? '' : ' %';
-      if (cmFields.has(field)) return ' cm';
-      return '';
-    };
-
-    const transloco = this.transloco;
-    // Marca de origen por punto: rombo para las tomas del paciente, ámbar si
-    // además están pendientes de revisión (fase 1B).
-    const pointStyles = sorted.map(p => (measurementOrigin(p) === 'PATIENT' ? 'rectRot' : 'circle'));
-    const renderedSeries = METRIC_SERIES
-      .filter(series => selectedFields.has(series.field))
-      .filter(series => sorted.some(p => p[series.field] != null));
-    const kind = this.chartType();
-    const datasets = renderedSeries
-      .map(series => ({
-        label: transloco.translate(series.label),
-        data: sorted.map(p => p[series.field]),
-        borderColor: series.color,
-        backgroundColor: series.color, // Will be transformed to gradient in buildChartConfig
-        yAxisID: this.chartType() === 'composition' && pctFields.has(series.field) ? 'y1' as const : 'y' as const,
-        // Sólo línea. Encendidas: las que se eligieron en la leyenda (guardadas), o de partida sólo peso o cintura.
-        fill: false,
-        hidden: !isSeriesVisible(kind, series.field, primaryField),
-        unit: unitFor(series.field),
-        pointStyles,
-        pointBackgroundColors: sorted.map(p => (isPendingReview(p) ? pendingReviewColor() : series.color)),
-      }));
-
-    const axisTitles = this.chartType() === 'composition'
-      ? { y: 'kg', y1: '% / IMC' }
-      : { y: 'cm' };
-
-    const renderedFields = renderedSeries.map(series => series.field as string);
-    const config = buildChartConfig(labels, datasets, axisTitles, {
-      timestamps: sorted.map(p => new Date(p.measuredAt).getTime()),
-      onLegendToggle: visible =>
-        saveVisibleSeries(kind, renderedFields, visible.map(i => renderedFields[i]), [primaryField]),
-    });
-    this.chartData = config.data;
-    this.chartOptions = config.options;
-    this.chartLoaded.set(true);
-    this.renderChartIfReady();
-  }
-
-  
-  private renderChartIfReady() {
-    if (!this.chartData || !this._chartCanvasEl) return;
-    if (this.chartInstance) this.chartInstance.destroy();
-    this.chartInstance = new Chart(this._chartCanvasEl.nativeElement, {
-      type: 'line',
-      data: this.chartData,
-      options: this.chartOptions ?? undefined,
-    });
-  }
-
-  setChartType(type: 'composition' | 'anthropometry') {
+  setChartType(type: MeasurementChartKind) {
     this.chartType.set(type);
-    const history = this.measurementHistory();
-    if (history) {
-      this.buildChart(history);
-    }
   }
 
   private loadMenuHistory() {
@@ -1866,10 +1750,6 @@ export default class UserDetailPage implements OnInit, OnDestroy {
    }
 
   ngOnDestroy() {
-    if (this.chartInstance) {
-      this.chartInstance.destroy();
-      this.chartInstance = null;
-    }
     if (this.saveSub) {
       this.saveSub.unsubscribe();
     }
