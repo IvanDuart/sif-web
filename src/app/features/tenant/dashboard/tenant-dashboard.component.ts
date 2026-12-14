@@ -17,11 +17,12 @@ import { AppointmentService } from '../../../core/api/services/appointment.api';
 import {
   AppointmentDto,
   AppointmentStatus,
-  UpdateAppointmentStatusRequest,
 } from '../../../core/api/models/appointment.model';
 import { AppointmentFormDialog } from '../../appointments/appointment-form.dialog';
 import { isPastInstant } from '../../../shared/utils/date';
-import { ModalService, NotificationService } from '../../../core/ui';
+import { statusKey } from '../../../shared/appointments/appointment-rules';
+import { AppointmentStatusChange, AppointmentStatusChangeService } from '../../../shared/appointments/appointment-status-change';
+import { ModalService } from '../../../core/ui';
 import { PermissionsService } from '../../../core/permissions/permissions.service';
 import { TuiButton } from '@taiga-ui/core';
 import { EmptyState } from '../../../shared/ui/empty-state';
@@ -81,9 +82,9 @@ export class TenantDashboardComponent implements OnInit, OnDestroy {
   private readonly appointmentService = inject(AppointmentService);
   private readonly permissionsService = inject(PermissionsService);
   private readonly modal = inject(ModalService);
-  private readonly notify = inject(NotificationService);
   private readonly transloco = inject(TranslocoService);
   private readonly router = inject(Router);
+  private readonly statusChange = inject(AppointmentStatusChangeService);
 
   tenantName = computed(() => this.tenantCtx.currentMembership()?.tenantName || 'la clínica');
   isStaff = computed(() => this.tenantCtx.currentMembership()?.userType === 'STAFF');
@@ -99,7 +100,6 @@ export class TenantDashboardComponent implements OnInit, OnDestroy {
 
   todayAppointments = signal<AppointmentDto[]>([]);
   loadingToday = signal(false);
-  updatingStatus = signal<string | null>(null);
 
   /** Reloj interno (1 min) para la línea de "ahora" y el saludo. */
   private readonly now = signal(Date.now());
@@ -185,7 +185,7 @@ export class TenantDashboardComponent implements OnInit, OnDestroy {
       duration: durationLabel(appointment),
       initials: getInitials(appointment.patientName ?? ''),
       typeName: appointment.typeName ?? '',
-      statusLabelKey: `tenant_dashboard.flag_${appointment.status.toLowerCase()}`,
+      statusLabelKey: statusKey(appointment, new Date(now), 'staff'),
       dotClass: statusDotClass(appointment.status),
       past: isPastInstant(appointment.startTime),
       // Las citas del día son resolubles aunque aún no haya llegado su hora:
@@ -258,38 +258,22 @@ export class TenantDashboardComponent implements OnInit, OnDestroy {
   }
 
   markAttended(appointment: AppointmentDto) {
-    this.updateStatus(appointment.id, 'COMPLETED');
+    this.updateStatus(appointment, 'COMPLETED');
   }
 
   markNoShow(appointment: AppointmentDto) {
-    this.updateStatus(appointment.id, 'NO_SHOW');
+    this.updateStatus(appointment, 'NO_SHOW');
   }
 
-  private updateStatus(appointmentId: string, status: AppointmentStatus) {
-    const tenantId = this.tenantCtx.currentTenantId();
-    if (!tenantId) return;
-    this.updatingStatus.set(appointmentId);
-    this.appointmentService
-      .updateStatus(tenantId, appointmentId, {
-        status: status as UpdateAppointmentStatusRequest['status'],
-      })
-      .subscribe({
-        next: () => {
-          this.notify.success(
-            this.transloco.translate('appointments.update_success'),
-            this.transloco.translate('common.success')
-          );
-          this.loadTodayAppointments();
-          this.updatingStatus.set(null);
-        },
-        error: () => {
-          this.notify.error(
-            this.transloco.translate('appointments.update_error'),
-            this.transloco.translate('common.error')
-          );
-          this.updatingStatus.set(null);
-        },
-      });
+  /** Si la cita tiene un cambio de estado en curso. */
+  isUpdating(appointmentId: string): boolean {
+    return this.statusChange.isUpdating(appointmentId);
+  }
+
+  private updateStatus(appointment: AppointmentDto, status: AppointmentStatusChange) {
+    this.statusChange.changeStatus(appointment, status).subscribe((changed) => {
+      if (changed) this.loadTodayAppointments();
+    });
   }
 
   showNewAppointmentDialog(prefilledDate?: Date) {

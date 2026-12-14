@@ -21,6 +21,7 @@ import { PermissionsService } from '../../core/permissions/permissions.service';
 import { ScheduleAvailabilityService } from '../../core/api/services/schedule-availability.service';
 import { MascotFillService } from '../assistant/mascot/fill/mascot-fill.service';
 import { appointmentStatusSurface } from '../assistant/mascot/fill/surfaces/appointment-status.surface';
+import { AppointmentStatusChange, AppointmentStatusChangeService } from '../../shared/appointments/appointment-status-change';
 
 @Component({
   selector: 'app-appointment-action-dialog',
@@ -38,6 +39,7 @@ export class AppointmentActionDialog implements OnInit {
   private readonly transloco = inject(TranslocoService);
   private readonly permissionsService = inject(PermissionsService);
   private readonly scheduleAvailability = inject(ScheduleAvailabilityService);
+  private readonly statusChange = inject(AppointmentStatusChangeService);
 
   canManage = computed(() => this.permissionsService.has('MANAGE_APPOINTMENTS'));
 
@@ -266,31 +268,7 @@ export class AppointmentActionDialog implements OnInit {
       no: this.transloco.translate('common.no'),
     }).subscribe(confirmed => {
       if (confirmed) {
-        this.cancelAppointment();
-      }
-    });
-  }
-
-  private cancelAppointment() {
-    const tenantId = this.tenantCtx.currentTenantId();
-    if (!tenantId) return;
-
-    this.saving.set(true);
-    this.appointmentService.updateStatus(tenantId, this.appointment.id, { status: 'CANCELLED' }).subscribe({
-      next: () => {
-        this.notify.success(
-          this.transloco.translate('appointments.update_success'),
-          this.transloco.translate('common.success')
-        );
-        this.context.$implicit.next(true);
-        this.context.$implicit.complete();
-      },
-      error: () => {
-        this.saving.set(false);
-        this.notify.error(
-          this.transloco.translate('appointments.update_error'),
-          this.transloco.translate('common.error')
-        );
+        this.updateStatus('CANCELLED');
       }
     });
   }
@@ -303,27 +281,15 @@ export class AppointmentActionDialog implements OnInit {
     this.updateStatus('NO_SHOW');
   }
 
-  private updateStatus(status: 'COMPLETED' | 'NO_SHOW') {
-    const tenantId = this.tenantCtx.currentTenantId();
-    if (!tenantId) return;
-
+  private updateStatus(status: AppointmentStatusChange) {
     this.saving.set(true);
-    this.appointmentService.updateStatus(tenantId, this.appointment.id, { status }).subscribe({
-      next: () => {
-        this.notify.success(
-          this.transloco.translate('appointments.update_success'),
-          this.transloco.translate('common.success')
-        );
-        this.context.$implicit.next(true);
-        this.context.$implicit.complete();
-      },
-      error: () => {
+    this.statusChange.changeStatus(this.appointment, status).subscribe((changed) => {
+      if (!changed) {
         this.saving.set(false);
-        this.notify.error(
-          this.transloco.translate('appointments.update_error'),
-          this.transloco.translate('common.error')
-        );
+        return;
       }
+      this.context.$implicit.next(true);
+      this.context.$implicit.complete();
     });
   }
 

@@ -310,10 +310,10 @@
                             type="button"
                             [attr.title]="t('appointments.attended')"
                             [attr.aria-label]="t('appointments.attended')"
-                            [disabled]="updatingStatus() === appt.id"
+                            [disabled]="isUpdating(appt.id)"
                             (click)="markAttended(appt)"
                           >
-                            @if (updatingStatus() === appt.id) {
+                            @if (isUpdating(appt.id)) {
                               <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                             } @else {
                               <i class="fa-solid fa-check text-ok" aria-hidden="true"></i>
@@ -326,10 +326,10 @@
                             type="button"
                             [attr.title]="t('appointments.no_show')"
                             [attr.aria-label]="t('appointments.no_show')"
-                            [disabled]="updatingStatus() === appt.id"
+                            [disabled]="isUpdating(appt.id)"
                             (click)="markNoShow(appt)"
                           >
-                            @if (updatingStatus() === appt.id) {
+                            @if (isUpdating(appt.id)) {
                               <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                             } @else {
                               <i class="fa-solid fa-user-slash text-err-text" aria-hidden="true"></i>
@@ -343,10 +343,10 @@
                           type="button"
                           [attr.title]="t('appointments.cancel')"
                           [attr.aria-label]="t('appointments.cancel')"
-                          [disabled]="updatingStatus() === appt.id"
+                          [disabled]="isUpdating(appt.id)"
                           (click)="cancelAppointment(appt)"
                         >
-                          @if (updatingStatus() === appt.id) {
+                          @if (isUpdating(appt.id)) {
                             <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                           } @else {
                             <i class="fa-solid fa-ban" aria-hidden="true"></i>

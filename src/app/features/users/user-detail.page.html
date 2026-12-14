@@ -1653,7 +1653,7 @@
                         </div>
                         <div class="mt-0.5 flex flex-wrap items-center gap-2">
                           <span class="text-sm font-medium">{{ a.typeName || t('appointments.title') }}</span>
-                          <span tuiBadge [appearance]="getStatusAppearance(a.status)">{{ getStatusLabel(a.status) }}</span>
+                          <span tuiBadge [appearance]="statusAppearance(a)">{{ t(statusLabelKey(a)) }}</span>
                         </div>
                         @if (a.status === 'CANCELLED' && a.cancellationReason) {
                           <p class="mt-1 text-[13px] leading-relaxed text-surface-500 dark:text-surface-400">

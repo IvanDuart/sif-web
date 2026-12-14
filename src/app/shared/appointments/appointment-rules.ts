@@ -1,9 +1,10 @@
 import { AppointmentDto } from '../../core/api/models/appointment.model';
 
 /**
- * Reglas de las citas del paciente, las mismas que la app (`PatientEvent`).
- * En un solo sitio para que la lista, la tarjeta del panel y los botones no
- * discrepen sobre qué es una cita «activa».
+ * Reglas de las citas, las mismas que la app (`PatientEvent`), para el
+ * paciente y para el staff. En un solo sitio para que la ficha, el panel, la
+ * página de staff y «Mis citas» no discrepen sobre qué es una cita «activa»,
+ * «próxima» o «pendiente de cierre» (ver GLOSSARY.md).
  */
 
 function endOf(appointment: AppointmentDto): number {
@@ -32,8 +33,20 @@ export function canReschedule(appointment: AppointmentDto, now = new Date()): bo
   return isActiveAppointment(appointment, now) && isUpcoming(appointment, now);
 }
 
-/** Etiqueta de estado. Una agendada cuya hora ya pasó sin cerrarse se lee «pendiente de cierre». */
-export function statusKey(appointment: AppointmentDto, now = new Date()): string {
+/** Para quién se rotula la cita: el paciente lee «confirmada», el staff «agendada». */
+export type StatusAudience = 'patient' | 'staff';
+
+export type StatusAppearance = 'positive' | 'warning' | 'negative' | 'neutral' | 'info';
+
+/**
+ * Clave i18n del estado. Una agendada cuya hora ya pasó sin cerrarse se lee
+ * «pendiente de cierre» en las dos vistas.
+ */
+export function statusKey(appointment: AppointmentDto, now = new Date(), audience: StatusAudience = 'patient'): string {
+  if (audience === 'staff') {
+    if (appointment.status === 'SCHEDULED' && !isUpcoming(appointment, now)) return 'appointments.status_unclosed';
+    return `appointments.status_${appointment.status.toLowerCase()}`;
+  }
   switch (appointment.status) {
     case 'COMPLETED':
       return 'appointments.status_completed';
@@ -48,7 +61,8 @@ export function statusKey(appointment: AppointmentDto, now = new Date()): string
   }
 }
 
-export function statusAppearance(appointment: AppointmentDto): 'positive' | 'warning' | 'negative' | 'neutral' | 'info' {
+/** Apariencia de `tuiBadge`. Una no presentada es siempre negativa. */
+export function statusAppearance(appointment: AppointmentDto): StatusAppearance {
   switch (appointment.status) {
     case 'COMPLETED':
       return 'positive';
@@ -61,6 +75,12 @@ export function statusAppearance(appointment: AppointmentDto): 'positive' | 'war
     default:
       return 'neutral';
   }
+}
+
+/** La cita próxima y activa más cercana: la que se enseña como «próxima cita». */
+export function nextAppointment(list: AppointmentDto[], now = new Date()): AppointmentDto | null {
+  const time = (a: AppointmentDto) => new Date(a.startTime).getTime();
+  return list.filter((a) => canReschedule(a, now)).sort((a, b) => time(a) - time(b))[0] ?? null;
 }
 
 export interface PatientAppointmentGroups {

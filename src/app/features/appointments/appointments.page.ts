@@ -40,7 +40,6 @@ import { AppointmentService } from '../../core/api/services/appointment.api';
 import {
   AppointmentDto,
   AppointmentStatus,
-  UpdateAppointmentStatusRequest,
 } from '../../core/api/models/appointment.model';
 import { AppointmentFormDialog } from './appointment-form.dialog';
 import { AppointmentActionDialog } from './appointment-action.dialog';
@@ -52,6 +51,7 @@ import { CalendarNoteDto } from '../../core/api/models/calendar-note.model';
 import { clipToRange, isPointInTime, noteColor } from '../../shared/utils/calendar-notes';
 import { PermissionsService } from '../../core/permissions/permissions.service';
 import { isPastInstant } from '../../shared/utils/date';
+import { AppointmentStatusChange, AppointmentStatusChangeService } from '../../shared/appointments/appointment-status-change';
 import {
   ACTIVE_HOURS_COLOR,
   CLOSED_COLOR,
@@ -320,7 +320,7 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
   }
   loadingToday = signal(false);
   loadingWeek = signal(false);
-  updatingStatus = signal<string | null>(null);
+  private readonly statusChange = inject(AppointmentStatusChangeService);
   todayScheduleText = signal('');
 
   /** Etiqueta del periodo visible ("21 – 26 de septiembre de 2026"). */
@@ -1063,38 +1063,27 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
   }
 
   markAttended(appointment: AppointmentDto) {
-    this.updateStatus(appointment.id, 'COMPLETED');
+    this.updateStatus(appointment, 'COMPLETED');
   }
 
   markNoShow(appointment: AppointmentDto) {
-    this.updateStatus(appointment.id, 'NO_SHOW');
+    this.updateStatus(appointment, 'NO_SHOW');
   }
 
   cancelAppointment(appointment: AppointmentDto) {
-    this.updateStatus(appointment.id, 'CANCELLED');
+    this.updateStatus(appointment, 'CANCELLED');
   }
 
-  private updateStatus(appointmentId: string, status: AppointmentStatus) {
-    const tenantId = this.tenantCtx.currentTenantId();
-    if (!tenantId) return;
-    this.updatingStatus.set(appointmentId);
-    this.appointmentService.updateStatus(tenantId, appointmentId, { status: status as UpdateAppointmentStatusRequest['status'] }).subscribe({
-      next: () => {
-        this.notify.success(
-          this.transloco.translate('appointments.update_success'),
-          this.transloco.translate('common.success')
-        );
-        this.loadTodayAppointments();
-        this.loadWeekAppointments();
-        this.updatingStatus.set(null);
-      },
-      error: () => {
-        this.notify.error(
-          this.transloco.translate('appointments.update_error'),
-          this.transloco.translate('common.error')
-        );
-        this.updatingStatus.set(null);
-      }
+  /** Si la cita tiene un cambio de estado en curso. */
+  isUpdating(appointmentId: string): boolean {
+    return this.statusChange.isUpdating(appointmentId);
+  }
+
+  private updateStatus(appointment: AppointmentDto, status: AppointmentStatusChange) {
+    this.statusChange.changeStatus(appointment, status).subscribe((changed) => {
+      if (!changed) return;
+      this.loadTodayAppointments();
+      this.loadWeekAppointments();
     });
   }
 

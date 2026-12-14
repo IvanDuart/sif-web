@@ -8,6 +8,7 @@ import { TenantContextService } from '../../../../core/tenant/tenant-context.ser
 import { AuthService } from '../../../../core/auth/auth.service';
 import { AppointmentDto } from '../../../../core/api/models/appointment.model';
 import { ModalService } from '../../../../core/ui';
+import { nextAppointment as findNextAppointment } from '../../../../shared/appointments/appointment-rules';
 import { NotificationStreamService } from '../../../../core/api/services/notification-stream.service';
 import {
   QuickScheduleDialog,
@@ -68,12 +69,7 @@ export class PatientNextAppointment implements OnInit {
     this.loading.set(true);
     this.appointmentService.getByPatient(tenantId, userId).subscribe({
       next: (result) => {
-        const now = new Date();
-        const future = (result?.content ?? [])
-          .filter(a => (a.status === 'SCHEDULED' || a.status === 'PROPOSED') && new Date(a.startTime) > now)
-          .sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
-
-        this.nextAppointment.set(future.length > 0 ? future[0] : null);
+        this.nextAppointment.set(findNextAppointment(result?.content ?? []));
         this.loading.set(false);
       },
       error: () => this.loading.set(false)

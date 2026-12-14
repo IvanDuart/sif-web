@@ -22,6 +22,7 @@ import { EmptyState } from '../../shared/ui/empty-state';
 import { EditUserDialog, EditUserDialogInput } from '../users/edit-user.dialog';
 import { QuickScheduleDialog, QuickScheduleDialogData } from '../appointments/quick-schedule.dialog';
 import { formatInstant, formatInstantWithTime } from '../../shared/utils/date';
+import { statusAppearance, statusKey } from '../../shared/appointments/appointment-rules';
 
 const DAY_MS = 86_400_000;
 /** Window used to compute the attendance rate. */
@@ -241,19 +242,12 @@ export default class StaffDetailPage implements OnInit {
     return (`${first.charAt(0)}${last.charAt(0)}` || '?').toUpperCase();
   }
 
-  getStatusLabel(status: string): string {
-    return this.transloco.translate(`appointments.status_${status.toLowerCase()}`);
+  /** Clave i18n del estado de la cita, con el vocabulario del staff. */
+  statusLabelKey(appointment: AppointmentDto): string {
+    return statusKey(appointment, new Date(), 'staff');
   }
 
-  getStatusSeverity(status: string): 'positive' | 'info' | 'warning' | 'neutral' {
-    switch (status) {
-      case 'COMPLETED': return 'positive';
-      case 'CANCELLED': return 'neutral';
-      case 'NO_SHOW': return 'warning';
-      case 'PROPOSED': return 'warning';
-      default: return 'info';
-    }
-  }
+  protected readonly statusAppearance = statusAppearance;
 
   // ------------------------------------------------------------------ Actions
 

@@ -182,7 +182,7 @@
                           appearance="secondary"
                           size="s"
                           type="button"
-                          [disabled]="updatingStatus() === appt.id"
+                          [disabled]="isUpdating(appt.id)"
                           (click)="markAttended(appt)"
                         >
                           <i class="fa-solid fa-check mr-1 text-ok" aria-hidden="true"></i>
@@ -193,7 +193,7 @@
                           appearance="secondary"
                           size="s"
                           type="button"
-                          [disabled]="updatingStatus() === appt.id"
+                          [disabled]="isUpdating(appt.id)"
                           (click)="markNoShow(appt)"
                         >
                           <i class="fa-solid fa-user-slash mr-1 text-err-text" aria-hidden="true"></i>

@@ -57,6 +57,7 @@ import { MenuUploadDialog } from '../menus/menu-upload.dialog';
 import { MenuFormDialog } from '../menus/menu-form.dialog';
 import { formatInstant, formatInstantShort, formatInstantWithTime } from '../../shared/utils/date';
 import { bodyCompositionReportView, type ReportTone, type SegmentalMode, type SegmentView } from '../../shared/body-composition/body-composition-report';
+import { nextAppointment as findNextAppointment, statusAppearance, statusKey } from '../../shared/appointments/appointment-rules';
 import { cssColor, hexToRgba, themePrimary } from '../../shared/utils/chart-config';
 import { MeasurementChart } from '../../shared/measurement-chart/measurement-chart';
 import type { MeasurementChartKind } from '../../shared/measurement-chart/measurement-chart-config';
@@ -491,12 +492,7 @@ export default class UserDetailPage implements OnInit, OnDestroy {
 
   readonly symmetryAlert = computed(() => this.activeCompositionReport()?.symmetry?.hasAnyAsymmetryAlert === true);
 
-  readonly nextAppointment = computed<AppointmentDto | null>(() => {
-    const now = Date.now();
-    return this.appointments()
-      .filter(a => (a.status === 'SCHEDULED' || a.status === 'PROPOSED') && new Date(a.startTime).getTime() >= now)
-      .sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime())[0] ?? null;
-  });
+  readonly nextAppointment = computed<AppointmentDto | null>(() => findNextAppointment(this.appointments()));
 
   patientProfile = signal<UserTenantProfileDto | null>(null);
   loadingProfile = signal(false);
@@ -1250,33 +1246,12 @@ export default class UserDetailPage implements OnInit, OnDestroy {
     });
   }
 
-  getStatusLabel(status: string): string {
-    const key = `appointments.status_${status.toLowerCase()}`;
-    return this.transloco.translate(key);
+  /** Clave i18n del estado de la cita, con el vocabulario del staff. */
+  statusLabelKey(appointment: AppointmentDto): string {
+    return statusKey(appointment, new Date(), 'staff');
   }
 
-  getStatusSeverity(status: string): 'success' | 'info' | 'warn' | 'secondary' {
-    switch (status) {
-      case 'SCHEDULED': return 'info';
-      case 'COMPLETED': return 'success';
-      case 'CANCELLED': return 'secondary';
-      case 'NO_SHOW': return 'warn';
-      case 'PROPOSED': return 'warn';
-      default: return 'info';
-    }
-  }
-
-  /** Apariencia de `tuiBadge` para el estado de una cita. */
-  getStatusAppearance(status: string): 'info' | 'positive' | 'neutral' | 'warning' {
-    switch (status) {
-      case 'COMPLETED': return 'positive';
-      case 'CANCELLED': return 'neutral';
-      case 'NO_SHOW': return 'warning';
-      case 'PROPOSED': return 'warning';
-      case 'SCHEDULED': return 'info';
-      default: return 'info';
-    }
-  }
+  protected readonly statusAppearance = statusAppearance;
 
   /** Color del punto de la línea de tiempo del historial de citas. */
   timelineDotClass(status: string): string {

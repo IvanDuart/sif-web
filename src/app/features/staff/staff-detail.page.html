@@ -322,8 +322,8 @@
                             }
                           </p>
                         </div>
-                        <span tuiBadge [appearance]="getStatusSeverity(appointment.status)">
-                          {{ getStatusLabel(appointment.status) }}
+                        <span tuiBadge [appearance]="statusAppearance(appointment)">
+                          {{ t(statusLabelKey(appointment)) }}
                         </span>
                       </li>
                     }

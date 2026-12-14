@@ -25,7 +25,7 @@ import {
   knownNutritionistId,
   statusAppearance,
   statusKey,
-} from './patient-appointments';
+} from '../../shared/appointments/appointment-rules';
 
 /**
  * «Mis citas» (`/my-appointments`), como en la app: próximas e historial,
