@@ -9,6 +9,7 @@ import {
 } from '../models/recipe.model';
 import { DEFAULT_PAGE_SIZE, Page } from '../models/page.model';
 import { ConfigService } from '../../config/config.service';
+import { aiRequestContext } from '../../http/http-context.tokens';
 
 /**
  * Recetario del centro (`/tenant/{tenantId}/recipes`).
@@ -99,7 +100,7 @@ export class RecipeService {
   importRecipes(tenantId: string, file: Blob): Observable<RecipeDto[]> {
     const form = new FormData();
     form.append('file', file, file instanceof File ? file.name : 'recipes.csv');
-    return this.http.post<RecipeDto[]>(`${this.endpoint(tenantId)}/import`, form);
+    return this.http.post<RecipeDto[]>(`${this.endpoint(tenantId)}/import`, form, { context: aiRequestContext() });
   }
 
   /** Solo las recetas propias del centro (sin las públicas). */

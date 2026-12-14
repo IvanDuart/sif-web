@@ -1,4 +1,6 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { aiErrorDetail } from '../../core/http/ai-errors';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -183,9 +185,9 @@ export default class RecipesListPage implements OnInit {
         this.page.set(0);
         this.loadRecipes();
       },
-      error: () => {
+      error: (err: HttpErrorResponse) => {
         this.importing.set(false);
-        this.notify.error(this.transloco.translate('recipes.import_error'));
+        this.notify.error(aiErrorDetail(err) ?? this.transloco.translate('recipes.import_error'));
       },
     });
   }

@@ -9,6 +9,7 @@ import { normalizeMenu, normalizeMenuTemplate, normalizeMealTemplate } from '../
 import { toApiDayOfWeek, toApiMealType } from '../models/meal-enums';
 import { MealItemRequest, toMealItemRequests } from './meal.api';
 import {ConfigService} from '../../config/config.service';
+import { aiRequestContext } from '../../http/http-context.tokens';
 
 export interface CreateMealTemplateRequest {
   dayOfWeek?: string;
@@ -165,7 +166,7 @@ export class MenuTemplateService {
     return this.http.post<MenuTemplate>(
       `${this.baseUrl}/tenant/${tenantId}/menu-template/upload`,
       formData,
-      { params }
+      { params, context: aiRequestContext() }
     ).pipe(map(normalizeMenuTemplate));
   }
 

@@ -1,4 +1,6 @@
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { aiErrorDetail } from '../../core/http/ai-errors';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -248,9 +250,9 @@ export default class MyDietPage implements OnInit, OnDestroy {
         this.generatingList.set(false);
         this.router.navigate(['/shopping-lists']);
       },
-      error: () => {
+      error: (err: HttpErrorResponse) => {
         this.generatingList.set(false);
-        this.notify.error(this.transloco.translate('shopping_list.generation_error'));
+        this.notify.error(aiErrorDetail(err) ?? this.transloco.translate('shopping_list.generation_error'));
       },
     });
   }

@@ -1,7 +1,7 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { problemDetailMessage } from '../../core/http/error.interceptor';
+import { aiErrorDetail } from '../../core/http/ai-errors';
 import { injectContext } from '@taiga-ui/polymorpheus';
 import { TuiButton, TuiDialogContext, TuiInput } from '@taiga-ui/core';
 import { TuiTextarea, TuiFiles } from '@taiga-ui/kit';
@@ -98,23 +98,9 @@ export class TemplateUploadDialog implements OnInit {
       },
       error: (error: HttpErrorResponse) => {
         this.isUploading.set(false);
-
-        if (error.status === 403) {
-          const backendMessage = problemDetailMessage(error) ?? '';
-          if (backendMessage.includes('AI functionality') || backendMessage.includes('IA')) {
-            this.notify.error('La funcionalidad de IA no está habilitada para tu cuenta.', 8000);
-          } else if (backendMessage.includes('Gemini API key')) {
-            this.notify.error('La API Key de Gemini no está configurada. Contactá al administrador.', 8000);
-          } else {
-            this.notify.error('No tenés permisos para realizar esta acción.');
-          }
-        } else if (error.status === 400) {
-          this.notify.error('Archivo inválido. Subí un PDF, imagen, DOC o DOCX válido.');
-        } else if (error.status === 500) {
-          this.notify.error('Error del servidor al procesar el archivo. Intentá de nuevo.');
-        } else {
-          this.notify.error('Error desconocido. Intentá nuevamente.');
-        }
+        // El backend explica el 4xx y el 503 de la IA (IA desactivada, clave sin
+        // configurar o rechazada, Gemini caído o con una respuesta ilegible).
+        this.notify.error(aiErrorDetail(error) ?? 'Error del servidor al procesar el archivo. Intentá de nuevo.', 8000);
       }
     });
   }

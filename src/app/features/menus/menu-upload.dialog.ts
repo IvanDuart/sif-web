@@ -6,7 +6,7 @@ import {TuiButton, TuiDialogContext, TuiTextfield, TuiDropdown, TuiInput} from '
 import {TuiComboBox, TuiDataListWrapper, TuiChevron, TuiTextarea, TuiFiles} from '@taiga-ui/kit';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { HttpErrorResponse } from '@angular/common/http';
-import { problemDetailMessage } from '../../core/http/error.interceptor';
+import { aiErrorDetail } from '../../core/http/ai-errors';
 import { MenuUploadService } from '../../core/api/services/menu-upload.api';
 import { UserTenantRoleService } from '../../core/api/services/user-tenant-role.api';
 import { TenantContextService } from '../../core/tenant/tenant-context.service';
@@ -14,16 +14,6 @@ import { AppUserDto } from '../../core/api/models/user.model';
 import { NotificationService } from '../../core/ui';
 import { Menu } from '../../core/api/models/menu.model';
 
-/**
- * Motivo del backend que merece verse en el diálogo, o `null` para el texto genérico.
- * Un 4xx trae un motivo útil (p. ej. `422 error.ai_api_key_invalid`), y también el
- * `503 error.ai_unavailable`, que dice que Gemini falló y se puede reintentar. Un 500
- * o un corte de red no traen nada que ayude a quien sube el archivo.
- */
-export function uploadErrorDetail(error: HttpErrorResponse): string | null {
-  const useful = (error.status >= 400 && error.status < 500) || error.status === 503;
-  return useful ? problemDetailMessage(error) : null;
-}
 
 @Component({
   selector: 'app-menu-upload',
@@ -174,7 +164,7 @@ export class MenuUploadDialog implements OnInit, OnDestroy {
       },
       error: (error: HttpErrorResponse) => {
         this.uploading.set(false);
-        this.uploadError.set(uploadErrorDetail(error) ?? this.transloco.translate('diets.upload_failed'));
+        this.uploadError.set(aiErrorDetail(error) ?? this.transloco.translate('diets.upload_failed'));
       }
     });
   }

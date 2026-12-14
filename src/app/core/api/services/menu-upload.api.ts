@@ -5,6 +5,7 @@ import { Menu } from '../models/menu.model';
 import { normalizeMenu } from '../models/meal-normalizers';
 import { map } from 'rxjs/operators';
 import {ConfigService} from '../../config/config.service';
+import { aiRequestContext } from '../../http/http-context.tokens';
 
 @Injectable({ providedIn: 'root' })
 export class MenuUploadService {
@@ -27,7 +28,7 @@ export class MenuUploadService {
 
     const params = new HttpParams().set('userId', userId);
 
-    return this.http.post<Menu>(`${this.baseUrl}/tenant/${tenantId}/menu/upload`, formData, { params }).pipe(
+    return this.http.post<Menu>(`${this.baseUrl}/tenant/${tenantId}/menu/upload`, formData, { params, context: aiRequestContext() }).pipe(
       map(normalizeMenu)
     );
   }

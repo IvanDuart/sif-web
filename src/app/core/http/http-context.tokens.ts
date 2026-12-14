@@ -1,4 +1,4 @@
-import { HttpContextToken } from '@angular/common/http';
+import { HttpContext, HttpContextToken } from '@angular/common/http';
 
 /**
  * Tokens de contexto con los que una petición concreta se sale del tratamiento
@@ -26,3 +26,14 @@ export const SILENT_ERROR = new HttpContextToken<boolean>(() => false);
  * consentimiento») y no deben expulsar al usuario de la pantalla.
  */
 export const IGNORE_FORBIDDEN = new HttpContextToken<boolean>(() => false);
+
+/**
+ * Contexto de las peticiones que llaman a la IA del centro (subir una dieta o una
+ * plantilla, importar recetas, generar la lista de la compra). Sus errores
+ * —`403 error.ai_not_enabled_for_tenant`, `422 error.ai_api_key_*`, `503
+ * error.ai_*`— los enseña la pantalla con `aiErrorDetail`, en un solo mensaje:
+ * sin el toast genérico y sin mandar a "No autorizado" por la IA desactivada.
+ */
+export function aiRequestContext(): HttpContext {
+  return new HttpContext().set(SILENT_ERROR, true).set(IGNORE_FORBIDDEN, true);
+}
