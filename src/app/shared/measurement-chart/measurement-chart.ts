@@ -5,7 +5,8 @@ import { Chart, registerables } from 'chart.js';
 
 import { MeasurementPoint } from '../../core/api/models/body-measurement.model';
 import { ThemeService } from '../../core/branding/theme.service';
-import { MeasurementChartKind, buildMeasurementChart, chartLocale } from './measurement-chart-config';
+import { localeFor } from '../utils/date';
+import { MeasurementChartKind, buildMeasurementChart } from './measurement-chart-config';
 
 Chart.register(...registerables);
 
@@ -47,7 +48,7 @@ export class MeasurementChart {
       this.frame = requestAnimationFrame(() => {
         const config = buildMeasurementChart(points, kind, {
           translate: (key) => this.transloco.translate(key),
-          locale: chartLocale(this.transloco.getActiveLang()),
+          locale: localeFor(this.transloco.getActiveLang()),
         });
         this.chart?.destroy();
         this.chart = config ? new Chart(canvas, config) : null;

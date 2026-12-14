@@ -1,7 +1,7 @@
 import { MeasurementPoint } from '../../core/api/models/body-measurement.model';
 import { CHART_SERIES_PREFS_KEY } from '../utils/chart-series-prefs';
 import { pendingReviewColor } from '../utils/chart-config';
-import { MEASUREMENT_METRICS, buildMeasurementChart, chartLocale, primaryMetric } from './measurement-chart-config';
+import { MEASUREMENT_METRICS, buildMeasurementChart, primaryMetric } from './measurement-chart-config';
 
 function point(measuredAt: string, values: Partial<MeasurementPoint> = {}): MeasurementPoint {
   return {
@@ -92,12 +92,6 @@ describe('buildMeasurementChart', () => {
 });
 
 describe('measurement chart helpers', () => {
-  it('maps the interface language to a date locale', () => {
-    expect(chartLocale('es')).toBe('es-ES');
-    expect(chartLocale('en')).toBe('en-GB');
-    expect(chartLocale(undefined)).toBe('es-ES');
-  });
-
   it('has one primary metric per view', () => {
     expect(primaryMetric('composition').field).toBe('weightKg');
     expect(primaryMetric('anthropometry').field).toBe('waistCm');

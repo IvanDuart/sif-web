@@ -1,7 +1,20 @@
+/**
+ * Locale de las fechas según el idioma de la interfaz: `es-ES` en español y
+ * `en-GB` en inglés. Nunca `es-AR`.
+ */
+export function localeFor(lang: string | null | undefined): string {
+  return lang?.startsWith('en') ? 'en-GB' : 'es-ES';
+}
+
+/** Locale del idioma activo. `AppLangService` mantiene `<html lang>` al día. */
+export function currentDateLocale(): string {
+  return localeFor(typeof document === 'undefined' ? null : document.documentElement.lang);
+}
+
 export function formatInstant(isoString: string | null | undefined, options?: Intl.DateTimeFormatOptions): string {
   if (!isoString) return '—';
   const date = new Date(isoString);
-  return date.toLocaleDateString('es-AR', {
+  return date.toLocaleDateString(currentDateLocale(), {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -12,7 +25,7 @@ export function formatInstant(isoString: string | null | undefined, options?: In
 export function formatInstantWithTime(isoString: string | null | undefined): string {
   if (!isoString) return '—';
   const date = new Date(isoString);
-  return date.toLocaleDateString('es-AR', {
+  return date.toLocaleDateString(currentDateLocale(), {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -27,7 +40,7 @@ export function formatInstantWithTime(isoString: string | null | undefined): str
  */
 export function formatInstantShort(isoString: string | null | undefined): string {
   if (!isoString) return '—';
-  return new Date(isoString).toLocaleString('es-AR', {
+  return new Date(isoString).toLocaleString(currentDateLocale(), {
     year: '2-digit',
     month: '2-digit',
     day: '2-digit',

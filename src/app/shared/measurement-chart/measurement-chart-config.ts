@@ -49,11 +49,6 @@ export function primaryMetric(kind: MeasurementChartKind): MeasurementMetric {
   return metrics.find((metric) => metric.primary) ?? metrics[0];
 }
 
-/** Locale de las fechas según el idioma de la interfaz. */
-export function chartLocale(lang: string | null | undefined): string {
-  return lang?.startsWith('en') ? 'en-GB' : 'es-ES';
-}
-
 export interface MeasurementChartOptions {
   translate: (key: string) => string;
   locale: string;

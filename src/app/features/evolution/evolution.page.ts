@@ -19,11 +19,11 @@ import { isNotEditableByPatient } from './self-measurement';
 import { MeasurementPoint, measurementOrigin, isPendingReview, actorName } from '../../core/api/models/body-measurement.model';
 import { METRIC_SERIES } from '../../shared/utils/chart-config';
 import { MeasurementChart } from '../../shared/measurement-chart/measurement-chart';
+import { localeFor } from '../../shared/utils/date';
 import {
   MEASUREMENT_METRICS,
   MeasurementChartKind,
   MeasurementMetric,
-  chartLocale,
   primaryMetric,
 } from '../../shared/measurement-chart/measurement-chart-config';
 
@@ -286,7 +286,7 @@ export default class EvolutionPage implements OnInit {
   }
 
   private formatLongDate(iso: string): string {
-    return new Date(iso).toLocaleDateString(chartLocale(this.transloco.getActiveLang()), {
+    return new Date(iso).toLocaleDateString(localeFor(this.transloco.getActiveLang()), {
       day: 'numeric',
       month: 'short',
       year: 'numeric',

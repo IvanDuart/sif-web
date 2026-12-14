@@ -1,4 +1,4 @@
-import { formatInstant, formatInstantShort, formatLocalDate } from './date';
+import { currentDateLocale, formatInstant, formatInstantShort, formatLocalDate, localeFor } from './date';
 
 describe('formatLocalDate', () => {
   it('pinta el mismo día que indica la fecha, sin desplazarse por la zona horaria', () => {
@@ -21,5 +21,26 @@ describe('formatInstantShort', () => {
 
   it('sin fecha, una raya', () => {
     expect(formatInstantShort(null)).toBe('—');
+  });
+});
+
+describe('date locale', () => {
+  const original = document.documentElement.lang;
+  afterEach(() => (document.documentElement.lang = original));
+
+  it('maps the interface language to es-ES or en-GB, never es-AR', () => {
+    expect(localeFor('es')).toBe('es-ES');
+    expect(localeFor('en')).toBe('en-GB');
+    expect(localeFor(undefined)).toBe('es-ES');
+  });
+
+  it('follows the document language', () => {
+    document.documentElement.lang = 'en';
+    expect(currentDateLocale()).toBe('en-GB');
+    expect(formatInstant(new Date(2026, 10, 27).toISOString())).toBe('27 Nov 2026');
+
+    document.documentElement.lang = 'es';
+    expect(currentDateLocale()).toBe('es-ES');
+    expect(formatInstant(new Date(2026, 10, 27).toISOString())).toBe('27 nov 2026');
   });
 });
