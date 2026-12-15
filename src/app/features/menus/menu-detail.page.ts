@@ -1,4 +1,7 @@
 import { Component, OnDestroy, computed, inject, OnInit, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { problemDetailCode } from '../../core/http/error.interceptor';
+import { aiErrorDetail } from '../../core/http/ai-errors';
 import { EMPTY, Observable, Subscription, forkJoin, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { CdkDrag, CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
@@ -805,11 +808,11 @@ export default class MenuDetailPage implements OnInit, OnDestroy {
           data: { shoppingList: result },
         }).subscribe();
       },
-      error: (err) => {
+      error: (err: HttpErrorResponse) => {
         this.generatingList.set(false);
-        const msg = err.status === 403
+        const msg: string = problemDetailCode(err) === 'error.ai_not_enabled_for_tenant'
           ? this.transloco.translate('shopping_list.ai_not_enabled')
-          : this.transloco.translate('shopping_list.generation_error');
+          : (aiErrorDetail(err) ?? this.transloco.translate('shopping_list.generation_error'));
         this.notify.error(msg);
       },
     });

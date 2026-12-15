@@ -6,6 +6,7 @@ import { DEFAULT_PAGE_SIZE, Page } from '../models/page.model';
 import { idempotencyHeaders } from '../idempotency';
 import { ConfigService } from '../../config/config.service';
 import { IGNORE_NOT_FOUND } from '../../http/error.interceptor';
+import { aiRequestContext } from '../../http/http-context.tokens';
 
 @Injectable({ providedIn: 'root' })
 export class ShoppingListService {
@@ -29,7 +30,7 @@ export class ShoppingListService {
     return this.http.post<ShoppingListDto>(
       `${this.baseUrl}/tenant/${tenantId}/menu/${menuId}/shopping-list/generate`,
       request,
-      { headers: idempotencyHeaders(idempotencyKey) }
+      { headers: idempotencyHeaders(idempotencyKey), context: aiRequestContext() }
     );
   }
 
