@@ -22,6 +22,7 @@ import { ScheduleAvailabilityService } from '../../core/api/services/schedule-av
 import { MascotFillService } from '../assistant/mascot/fill/mascot-fill.service';
 import { appointmentStatusSurface } from '../assistant/mascot/fill/surfaces/appointment-status.surface';
 import { AppointmentStatusChange, AppointmentStatusChangeService } from '../../shared/appointments/appointment-status-change';
+import { currentDateLocale } from '../../shared/utils/date';
 
 @Component({
   selector: 'app-appointment-action-dialog',
@@ -296,7 +297,7 @@ export class AppointmentActionDialog implements OnInit {
   formatDateTime(isoString: string): string {
     if (!isoString) return '—';
     const date = new Date(isoString);
-    return date.toLocaleDateString('es-AR', {
+    return date.toLocaleDateString(currentDateLocale(), {
       year: 'numeric',
       month: 'long',
       day: 'numeric',

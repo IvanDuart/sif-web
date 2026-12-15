@@ -50,7 +50,7 @@ import { NotificationStreamService } from '../../core/api/services/notification-
 import { CalendarNoteDto } from '../../core/api/models/calendar-note.model';
 import { clipToRange, isPointInTime, noteColor } from '../../shared/utils/calendar-notes';
 import { PermissionsService } from '../../core/permissions/permissions.service';
-import { isPastInstant } from '../../shared/utils/date';
+import { currentDateLocale, isPastInstant } from '../../shared/utils/date';
 import { AppointmentStatusChange, AppointmentStatusChangeService } from '../../shared/appointments/appointment-status-change';
 import {
   ACTIVE_HOURS_COLOR,
@@ -1145,6 +1145,6 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
   formatTime(isoString: string): string {
     if (!isoString) return '';
     const date = new Date(isoString);
-    return date.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+    return date.toLocaleTimeString(currentDateLocale(), { hour: '2-digit', minute: '2-digit' });
   }
 }

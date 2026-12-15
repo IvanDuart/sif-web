@@ -40,6 +40,7 @@ import {
   resolveAppointmentError,
 } from '../../../../core/api/appointment-errors';
 import { ConfirmService, NotificationService } from '../../../../core/ui';
+import { currentDateLocale } from '../../../../shared/utils/date';
 
 /** Opción de paciente del buscador. */
 interface PatientRow {
@@ -230,7 +231,7 @@ export class QuickScheduleWidget implements OnInit, OnDestroy {
 
   /** Fecha seleccionada en formato largo para el resumen y la confirmación. */
   readonly selectedDateLong = computed(() =>
-    new Date(`${this.selectedDate()}T00:00:00`).toLocaleDateString('es-AR', {
+    new Date(`${this.selectedDate()}T00:00:00`).toLocaleDateString(currentDateLocale(), {
       weekday: 'long',
       day: 'numeric',
       month: 'long',
@@ -245,12 +246,12 @@ export class QuickScheduleWidget implements OnInit, OnDestroy {
     const date = new Date(current.startTime);
     if (Number.isNaN(date.getTime())) return '';
 
-    const day = date.toLocaleDateString('es-AR', {
+    const day = date.toLocaleDateString(currentDateLocale(), {
       weekday: 'long',
       day: 'numeric',
       month: 'long',
     });
-    const time = date.toLocaleTimeString('es-AR', {
+    const time = date.toLocaleTimeString(currentDateLocale(), {
       hour: '2-digit',
       minute: '2-digit',
       hour12: false,
@@ -866,7 +867,7 @@ function toIsoDate(date: Date): string {
 
 function shortWeekday(date: Date): string {
   return date
-    .toLocaleDateString('es-AR', { weekday: 'short' })
+    .toLocaleDateString(currentDateLocale(), { weekday: 'short' })
     .replace('.', '');
 }
 

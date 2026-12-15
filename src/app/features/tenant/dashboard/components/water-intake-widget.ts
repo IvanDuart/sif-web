@@ -10,6 +10,7 @@ import { WaterIntakeDto } from '../../../../core/api/models/water-intake.model';
 import { NotificationService } from '../../../../core/ui';
 import { TuiButton, TuiInput, TuiTextfield } from '@taiga-ui/core';
 import { TuiBadge } from '@taiga-ui/kit';
+import { currentDateLocale } from '../../../../shared/utils/date';
 
 @Component({
   selector: 'app-water-intake-widget',
@@ -165,6 +166,6 @@ export class WaterIntakeWidget implements OnInit {
       return this.transloco.translate('water_intake.yesterday');
     }
 
-    return d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric' });
+    return d.toLocaleDateString(currentDateLocale(), { weekday: 'long', day: 'numeric' });
   }
 }

@@ -33,6 +33,7 @@ import { ClinicalStatusBanner } from './clinical-status-banner';
 import { notificationDestination } from './notification-destination';
 import { globalLoadingSignal } from '../../core/http/loading.interceptor';
 import { OverlayLayerService } from '../overlay-layer.service';
+import { currentDateLocale } from '../../shared/utils/date';
 
 interface NavItem {
   labelKey: string;
@@ -425,7 +426,7 @@ export class Shell implements OnInit, OnDestroy, AfterViewInit {
 
   formatDate(dateStr: string): string {
     const d = new Date(dateStr);
-    return d.toLocaleDateString('es-AR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' hs';
+    return d.toLocaleDateString(currentDateLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   }
 
   readonly navTranslations = toSignal(

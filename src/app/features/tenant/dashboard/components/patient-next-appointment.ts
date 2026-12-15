@@ -15,6 +15,7 @@ import {
   QuickScheduleDialogData,
 } from '../../../appointments/quick-schedule.dialog';
 import { TuiButton } from '@taiga-ui/core';
+import { currentDateLocale } from '../../../../shared/utils/date';
 
 @Component({
   selector: 'app-patient-next-appointment',
@@ -96,16 +97,16 @@ export class PatientNextAppointment implements OnInit {
 
   formatMonth(isoString: string): string {
     const d = new Date(isoString);
-    return d.toLocaleDateString('es-AR', { month: 'short' }).replace('.', '');
+    return d.toLocaleDateString(currentDateLocale(), { month: 'short' }).replace('.', '');
   }
 
   formatDay(isoString: string): string {
     const d = new Date(isoString);
-    return d.toLocaleDateString('es-AR', { day: 'numeric' });
+    return d.toLocaleDateString(currentDateLocale(), { day: 'numeric' });
   }
 
   formatTime(isoString: string): string {
     const d = new Date(isoString);
-    return d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
+    return d.toLocaleTimeString(currentDateLocale(), { hour: '2-digit', minute: '2-digit', hour12: false });
   }
 }

@@ -19,7 +19,7 @@ import {
   AppointmentStatus,
 } from '../../../core/api/models/appointment.model';
 import { AppointmentFormDialog } from '../../appointments/appointment-form.dialog';
-import { isPastInstant } from '../../../shared/utils/date';
+import { currentDateLocale, isPastInstant } from '../../../shared/utils/date';
 import { statusKey } from '../../../shared/appointments/appointment-rules';
 import { AppointmentStatusChange, AppointmentStatusChangeService } from '../../../shared/appointments/appointment-status-change';
 import { ModalService } from '../../../core/ui';
@@ -121,7 +121,7 @@ export class TenantDashboardComponent implements OnInit, OnDestroy {
 
   readonly todayLongLabel = computed(() =>
     capitalize(
-      new Date(this.now()).toLocaleDateString('es-AR', {
+      new Date(this.now()).toLocaleDateString(currentDateLocale(), {
         weekday: 'long',
         day: 'numeric',
         month: 'long',
@@ -217,7 +217,7 @@ export class TenantDashboardComponent implements OnInit, OnDestroy {
   });
 
   readonly nowLabel = computed(() =>
-    new Date(this.now()).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
+    new Date(this.now()).toLocaleTimeString(currentDateLocale(), { hour: '2-digit', minute: '2-digit' })
   );
 
   ngOnInit() {
@@ -295,7 +295,7 @@ export class TenantDashboardComponent implements OnInit, OnDestroy {
 
 function formatTime(isoString: string): string {
   if (!isoString) return '';
-  return new Date(isoString).toLocaleTimeString('es-AR', {
+  return new Date(isoString).toLocaleTimeString(currentDateLocale(), {
     hour: '2-digit',
     minute: '2-digit',
   });
