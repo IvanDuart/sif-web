@@ -35,6 +35,11 @@ const ERROR_KEYS: readonly (readonly [pattern: string, key: string])[] = [
   ['cancel_window_expired', 'appointments.cancel_window_expired'],
   ['appointment_not_cancellable', 'appointments.not_cancellable'],
   ['appointment_patient_has_active', 'appointments.patient_has_active'],
+  // Citas recurrentes (P9).
+  ['appointment_active_limit_reached', 'appointments.active_limit_reached'],
+  ['appointment_series_conflict', 'appointments.series_conflict'],
+  ['appointment_series_duplicate_dates', 'appointments.series_duplicate_dates'],
+  ['appointment_not_in_series', 'appointments.not_in_series'],
   ['patient already has an upcoming appointment', 'appointments.patient_has_active'],
   ['appointment_no_nutritionist_assigned', 'appointments.no_nutritionist_assigned'],
   ["you don't have an assigned nutritionist yet", 'appointments.no_nutritionist_assigned'],
@@ -100,6 +105,7 @@ export function isPatientBusyConflict(err: ApiErrorLike | null | undefined): boo
   const text = normalize(apiErrorText(err));
   return (
     text.includes('appointment_patient_has_active') ||
+    text.includes('appointment_active_limit_reached') ||
     text.includes('patient already has an upcoming appointment')
   );
 }

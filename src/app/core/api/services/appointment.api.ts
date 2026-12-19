@@ -1,7 +1,19 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { AppointmentDto, CreateAppointmentRequest, UpdateAppointmentStatusRequest, RescheduleAppointmentRequest, NutritionistPatientDto, AppointmentMetricsDto, AppointmentMetricsQuery } from '../models/appointment.model';
+import {
+  AppointmentDto,
+  CreateAppointmentRequest,
+  UpdateAppointmentStatusRequest,
+  RescheduleAppointmentRequest,
+  NutritionistPatientDto,
+  AppointmentMetricsDto,
+  AppointmentMetricsQuery,
+  AppointmentSeriesPreviewRequest,
+  AppointmentSeriesPreviewDto,
+  CreateAppointmentSeriesRequest,
+  AppointmentSeriesDto,
+} from '../models/appointment.model';
 import { DEFAULT_PAGE_SIZE, Page } from '../models/page.model';
 import { idempotencyHeaders } from '../idempotency';
 import { ConfigService } from '../../config/config.service';
@@ -33,6 +45,36 @@ export class AppointmentService {
       // Errors are surfaced inline (and may trigger the overlap confirm dialog).
       context: new HttpContext().set(SILENT_ERROR, true),
       headers: idempotencyHeaders(idempotencyKey),
+    });
+  }
+
+  /** Calcula una serie de citas recurrentes y marca qué fechas no caben. No crea nada (P9). */
+  previewSeries(tenantId: string, request: AppointmentSeriesPreviewRequest): Observable<AppointmentSeriesPreviewDto> {
+    return this.http.post<AppointmentSeriesPreviewDto>(`${this.endpoint(tenantId)}/series/preview`, request, {
+      context: new HttpContext().set(SILENT_ERROR, true),
+    });
+  }
+
+  /**
+   * Crea la serie con las fechas elegidas. El backend las revalida todas: si
+   * alguna ya no cabe (`409 appointment_series_conflict`) o se supera el límite
+   * de citas activas, no crea ninguna.
+   */
+  createSeries(
+    tenantId: string,
+    request: CreateAppointmentSeriesRequest,
+    idempotencyKey?: string
+  ): Observable<AppointmentSeriesDto> {
+    return this.http.post<AppointmentSeriesDto>(`${this.endpoint(tenantId)}/series`, request, {
+      context: new HttpContext().set(SILENT_ERROR, true),
+      headers: idempotencyHeaders(idempotencyKey),
+    });
+  }
+
+  /** Cancela la cita y las siguientes de su serie que sigan activas. */
+  cancelFollowing(tenantId: string, appointmentId: string): Observable<AppointmentDto[]> {
+    return this.http.post<AppointmentDto[]>(`${this.endpoint(tenantId)}/${appointmentId}/cancel-following`, null, {
+      context: new HttpContext().set(SILENT_ERROR, true),
     });
   }
 

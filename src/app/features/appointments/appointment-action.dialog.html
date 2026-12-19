@@ -21,6 +21,14 @@
           {{ t('appointments.status_scheduled') }}
         </span>
       </div>
+      @if (appointment.seriesId) {
+        <div class="flex justify-between items-center">
+          <span class="text-sm text-surface-500">{{ t('appointments.series_label') }}</span>
+          <span class="text-sm font-medium text-surface-900 dark:text-surface-0">
+            <i class="fa-solid fa-repeat mr-1 text-surface-400" aria-hidden="true"></i>{{ t('appointments.series_member') }}
+          </span>
+        </div>
+      }
     </div>
   </div>
 
@@ -101,6 +109,12 @@
           }
           {{ t('appointments.cancel') }}
         </button>
+        @if (canCancelFollowing()) {
+          <button type="button" tuiButton appearance="secondary-destructive" size="m" [disabled]="saving()" (click)="confirmCancelFollowing()">
+            <i class="fa-solid fa-forward mr-1"></i>
+            {{ t('appointments.series_cancel_following') }}
+          </button>
+        }
       }
 
       <div class="flex flex-wrap justify-end gap-2 sm:ml-auto">
@@ -115,7 +129,7 @@
           </button>
         }
 
-        @if (appointment.status === 'SCHEDULED' && canManage()) {
+        @if (canClose()) {
           <button type="button" tuiButton appearance="secondary" size="m" [disabled]="saving()" data-mascot-point="appointment-attended" data-mascot-submit="appointment-status" (click)="markCompleted()">
             @if (saving()) {
               <i class="fa-solid fa-spinner fa-spin mr-1"></i>

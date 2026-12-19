@@ -55,6 +55,11 @@ export interface TenantPreferences {
    * Por defecto `false`; se cambia con `PATCH /tenant/{id}/preferences`.
    */
   consent_required?: boolean;
+  /**
+   * Máximo de citas activas por paciente (1-52, P9). El `GET` devuelve el valor
+   * efectivo (1 si no está configurado).
+   */
+  max_active_appointments_per_patient?: number;
 }
 
 /**

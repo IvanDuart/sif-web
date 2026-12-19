@@ -29,6 +29,59 @@ export interface AppointmentDto {
   cancellationNoticeHours?: number | null;
   /** Motivo que escribió el paciente al cancelar desde la app (null si no lo dio o canceló el staff). */
   cancellationReason?: string | null;
+  /** Serie recurrente de la cita (P9). `null` en las citas sueltas. */
+  seriesId?: string | null;
+}
+
+/** Motivo por el que una fecha de una serie no cabe (P9). */
+export type AppointmentConflict =
+  | 'IN_PAST'
+  | 'OVERLAP'
+  | 'SLOT_BLOCKED'
+  | 'HOLIDAY'
+  | 'OUTSIDE_HOURS'
+  | 'DUPLICATE';
+
+/** `POST /appointments/series/preview`: calcula la serie sin crear nada. */
+export interface AppointmentSeriesPreviewRequest {
+  nutritionistId: string;
+  patientId: string;
+  typeId?: string;
+  startTime: string;
+  endTime?: string;
+  /** Cada cuántas semanas (1-4). */
+  intervalWeeks: number;
+  /** Cuántas citas (2-52). */
+  count: number;
+}
+
+export interface AppointmentSeriesOccurrence {
+  startTime: string;
+  endTime: string;
+}
+
+export interface AppointmentSeriesPreviewDto {
+  occurrences: (AppointmentSeriesOccurrence & { conflict: AppointmentConflict | null })[];
+  /** Límite de citas activas por paciente del centro. */
+  maxActiveAppointments: number;
+  /** Citas activas que ya tiene el paciente. */
+  activeAppointments: number;
+}
+
+/** `POST /appointments/series`: las fechas finales elegidas tras la previsualización. */
+export interface CreateAppointmentSeriesRequest {
+  nutritionistId: string;
+  patientId: string;
+  typeId?: string;
+  intervalWeeks: number;
+  notes?: string;
+  occurrences: AppointmentSeriesOccurrence[];
+}
+
+export interface AppointmentSeriesDto {
+  id: string;
+  intervalWeeks: number;
+  appointments: AppointmentDto[];
 }
 
 /** Granularidad de la serie temporal del panel de métricas. */

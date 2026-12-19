@@ -149,4 +149,28 @@ describe('appointment-errors', () => {
       ).toBe('t:appointments.conflict');
     });
   });
+
+  describe('citas recurrentes (P9)', () => {
+    const translate = (key: string) => `t:${key}`;
+
+    it('traduce los códigos de la serie', () => {
+      const cases: [string, string][] = [
+        ['error.appointment_active_limit_reached', 't:appointments.active_limit_reached'],
+        ['error.appointment_series_conflict', 't:appointments.series_conflict'],
+        ['error.appointment_series_duplicate_dates', 't:appointments.series_duplicate_dates'],
+        ['error.appointment_not_in_series', 't:appointments.not_in_series'],
+      ];
+      for (const [code, expected] of cases) {
+        expect(
+          resolveAppointmentError(httpError(409, { code }), 'appointments.create_error', translate)
+        ).toBe(expected);
+      }
+    });
+
+    it('el límite de citas activas no se ofrece como solape', () => {
+      const err = httpError(409, { code: 'error.appointment_active_limit_reached' });
+      expect(isPatientBusyConflict(err)).toBe(true);
+      expect(isOverlapConflict(err)).toBe(false);
+    });
+  });
 });

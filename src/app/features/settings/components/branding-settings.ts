@@ -45,6 +45,7 @@ const DEFAULT_PREFERENCES: TenantPreferences = {
   cancellation_notice_threshold_hours: 24,
   appointment_time_bands: [],
   default_water_goal_ml: 2000,
+  max_active_appointments_per_patient: 1,
   exchange_groups_enabled: false,
   patient_exchanges_enabled: false,
 };
@@ -139,6 +140,16 @@ export class BrandingSettings implements OnInit, OnDestroy {
     if (!Number.isFinite(n)) return;
     const safe = Math.round(Math.min(10000, Math.max(250, n)));
     this.preferences.update(p => ({ ...p, default_water_goal_ml: safe }));
+  }
+
+  /** Citas activas por paciente (1-52). Mientras se escribe se conserva el último valor válido. */
+  setMaxActiveAppointments(value: number | string | null): void {
+    const raw = typeof value === 'string' ? value.trim() : value;
+    if (raw === '' || raw == null) return;
+    const n = typeof raw === 'string' ? Number(raw) : raw;
+    if (!Number.isFinite(n)) return;
+    const safe = Math.round(Math.min(52, Math.max(1, n)));
+    this.preferences.update(p => ({ ...p, max_active_appointments_per_patient: safe }));
   }
 
   addTimeBand(): void {
@@ -247,6 +258,9 @@ export class BrandingSettings implements OnInit, OnDestroy {
         if (prefs.default_water_goal_ml === undefined || prefs.default_water_goal_ml === null) {
           prefs.default_water_goal_ml = DEFAULT_PREFERENCES.default_water_goal_ml;
         }
+        if (prefs.max_active_appointments_per_patient === undefined || prefs.max_active_appointments_per_patient === null) {
+          prefs.max_active_appointments_per_patient = DEFAULT_PREFERENCES.max_active_appointments_per_patient;
+        }
         this.preferences.set(prefs);
         this.loadedPreferences.set({ ...prefs });
         // Un valor guardado fuera de la lista (`esES`, `es-ES`…) se muestra como
@@ -312,6 +326,7 @@ export class BrandingSettings implements OnInit, OnDestroy {
       'appointment_time_bands',
       'nutrient_display_mode',
       'default_water_goal_ml',
+      'max_active_appointments_per_patient',
       'exchange_groups_enabled',
       'patient_exchanges_enabled',
     ];

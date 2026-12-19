@@ -23,6 +23,7 @@ import { MascotFillService } from '../assistant/mascot/fill/mascot-fill.service'
 import { appointmentStatusSurface } from '../assistant/mascot/fill/surfaces/appointment-status.surface';
 import { AppointmentStatusChange, AppointmentStatusChangeService } from '../../shared/appointments/appointment-status-change';
 import { currentDateLocale } from '../../shared/utils/date';
+import { canClose } from '../../shared/appointments/appointment-rules';
 
 @Component({
   selector: 'app-appointment-action-dialog',
@@ -43,6 +44,14 @@ export class AppointmentActionDialog implements OnInit {
   private readonly statusChange = inject(AppointmentStatusChangeService);
 
   canManage = computed(() => this.permissionsService.has('MANAGE_APPOINTMENTS'));
+  /** Cancelar esta y las siguientes: solo citas activas de una serie (P9). */
+  canCancelFollowing = computed(() =>
+    this.canManage()
+    && !!this.appointment.seriesId
+    && (this.appointment.status === 'SCHEDULED' || this.appointment.status === 'PROPOSED')
+  );
+  /** Atendida / no asistió solo cuando la cita ya empezó. */
+  canClose = computed(() => this.canManage() && canClose(this.appointment));
 
   readonly context = injectContext<TuiDialogContext<boolean, { appointment: AppointmentDto }>>();
 
@@ -270,6 +279,39 @@ export class AppointmentActionDialog implements OnInit {
     }).subscribe(confirmed => {
       if (confirmed) {
         this.updateStatus('CANCELLED');
+      }
+    });
+  }
+
+  confirmCancelFollowing() {
+    this.confirm.confirm({
+      label: this.transloco.translate('appointments.series_cancel_following'),
+      content: this.transloco.translate('appointments.series_cancel_following_confirm'),
+      yes: this.transloco.translate('common.yes'),
+      no: this.transloco.translate('common.no'),
+    }).subscribe(confirmed => {
+      if (confirmed) this.cancelFollowing();
+    });
+  }
+
+  private cancelFollowing() {
+    const tenantId = this.tenantCtx.currentTenantId();
+    if (!tenantId) return;
+    this.saving.set(true);
+    this.error.set('');
+    this.appointmentService.cancelFollowing(tenantId, this.appointment.id).subscribe({
+      next: (cancelled) => {
+        this.notify.success(
+          this.transloco.translate('appointments.series_cancel_following_success', { n: cancelled.length }),
+          this.transloco.translate('common.success')
+        );
+        this.context.$implicit.next(true);
+        this.context.$implicit.complete();
+      },
+      error: (err) => {
+        this.saving.set(false);
+        this.error.set(resolveAppointmentError(err, 'appointments.series_cancel_following_error', (key) =>
+          this.transloco.translate(key)));
       }
     });
   }

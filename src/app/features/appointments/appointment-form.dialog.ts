@@ -27,7 +27,14 @@ import { AppointmentTypeService } from '../../core/api/services/appointment-type
 import { UserTenantRoleService } from '../../core/api/services/user-tenant-role.api';
 import { TenantContextService } from '../../core/tenant/tenant-context.service';
 import { AuthService } from '../../core/auth/auth.service';
-import { AppointmentDto, CreateAppointmentRequest, RescheduleAppointmentRequest } from '../../core/api/models/appointment.model';
+import {
+  AppointmentConflict,
+  AppointmentDto,
+  AppointmentSeriesPreviewRequest,
+  CreateAppointmentRequest,
+  RescheduleAppointmentRequest,
+} from '../../core/api/models/appointment.model';
+import { currentDateLocale } from '../../shared/utils/date';
 import {
   ApiErrorLike,
   isOverlapConflict,
@@ -52,6 +59,29 @@ interface PatientOption {
 interface NutritionistOption {
   label: string;
   value: string;
+}
+
+/**
+ * Fecha de una serie recurrente en la previsualización (P9). El nutricionista
+ * puede quitarla (`included`) o moverla; una fecha movida ya no trae el
+ * conflicto calculado: la valida el backend al confirmar.
+ */
+interface SeriesRow {
+  startTime: string;
+  endTime: string;
+  conflict: AppointmentConflict | null;
+  included: boolean;
+  moved: boolean;
+  editing: boolean;
+}
+
+/** Parámetros con los que se pidió la previsualización, para confirmar con los mismos. */
+interface SeriesRequestBase {
+  nutritionistId: string;
+  patientId: string;
+  typeId: string;
+  intervalWeeks: number;
+  notes?: string;
 }
 
 @Component({
@@ -143,6 +173,37 @@ export class AppointmentFormDialog implements OnInit, AfterViewInit, OnDestroy {
 
   isFirstConsultation = signal(false);
 
+  // ── Citas recurrentes (P9) ───────────────────────────────────────────────
+  /** Opción «Repetir»: solo al crear, solo staff y solo con paciente registrado. */
+  readonly canRepeat = computed(() =>
+    !this.isRescheduleMode() && this.canManageAppointments() && !this.isFirstConsultation()
+  );
+  repeat = signal(false);
+  readonly intervalOptions = [1, 2, 3, 4];
+  intervalStringify = (value: number): string =>
+    value === 1
+      ? this.transloco.translate('appointments.series_every_week')
+      : this.transloco.translate('appointments.series_every_n_weeks', { n: value });
+
+  seriesRows = signal<SeriesRow[] | null>(null);
+  seriesLimit = signal<{ max: number; active: number } | null>(null);
+  previewing = signal(false);
+  private seriesBase: SeriesRequestBase | null = null;
+  private seriesIdempotencyKey = '';
+
+  readonly selectedSeriesCount = computed(() => (this.seriesRows() ?? []).filter(r => r.included).length);
+  readonly seriesConflictCount = computed(() =>
+    (this.seriesRows() ?? []).filter(r => r.included && r.conflict).length
+  );
+  /** Las citas activas del paciente más las elegidas superan el límite del centro. */
+  readonly seriesOverLimit = computed(() => {
+    const limit = this.seriesLimit();
+    return !!limit && limit.active + this.selectedSeriesCount() > limit.max;
+  });
+  readonly canConfirmSeries = computed(() =>
+    this.selectedSeriesCount() >= 2 && this.seriesConflictCount() === 0 && !this.seriesOverLimit()
+  );
+
   constructor() {
     // Mientras el diálogo esté abierto, la mascota puede rellenarlo. Las
     // listas van por referencia: cuando rellena ya están cargadas.
@@ -164,7 +225,10 @@ export class AppointmentFormDialog implements OnInit, AfterViewInit, OnDestroy {
     typeId: ['', Validators.required],
     date: [null as TuiDay | null, Validators.required],
     time: [null as TuiTime | null, Validators.required],
-    notes: ['']
+    notes: [''],
+    repeat: [false],
+    intervalWeeks: [1],
+    count: [4 as number | null]
   });
 
   // ── Agenda del día (panel de la derecha) ─────────────────────────────────
@@ -266,6 +330,14 @@ export class AppointmentFormDialog implements OnInit, AfterViewInit, OnDestroy {
     // El panel de agenda sigue al nutricionista elegido.
     this.form.get('nutritionistId')?.valueChanges.subscribe(() => {
       if (this.viewReady) this.reloadDayAgenda();
+    });
+
+    this.form.get('repeat')?.valueChanges.subscribe((checked) => this.repeat.set(!!checked));
+
+    // Cualquier cambio en el formulario invalida la serie calculada: hay que
+    // volver a previsualizar con los datos nuevos.
+    this.form.valueChanges.subscribe(() => {
+      if (this.seriesRows()) this.clearSeries();
     });
 
     this.form.get('isFirstConsultation')?.valueChanges.subscribe((checked) => {
@@ -645,6 +717,34 @@ export class AppointmentFormDialog implements OnInit, AfterViewInit, OnDestroy {
     const isFirstConsultation = !!raw.isFirstConsultation;
     const newPatientName = (raw.newPatientName || '').trim();
 
+    if (raw.repeat && this.canRepeat()) {
+      if (!selectedPatient) {
+        this.error.set(this.transloco.translate('appointments.patient_required'));
+        return;
+      }
+      const count = Number(raw.count);
+      if (!Number.isInteger(count) || count < 2 || count > 52) {
+        this.error.set(this.transloco.translate('appointments.series_count_invalid'));
+        return;
+      }
+      this.seriesBase = {
+        nutritionistId,
+        patientId: selectedPatient.value,
+        typeId: selectedType.value,
+        intervalWeeks: Number(raw.intervalWeeks) || 1,
+        notes: raw.notes || undefined,
+      };
+      this.previewSeries(tenantId, {
+        nutritionistId,
+        patientId: selectedPatient.value,
+        typeId: selectedType.value,
+        startTime: startDate.toISOString(),
+        intervalWeeks: this.seriesBase.intervalWeeks,
+        count,
+      });
+      return;
+    }
+
     if (isFirstConsultation && !newPatientName) {
       this.error.set(this.transloco.translate('appointments.new_patient_name_required'));
       return;
@@ -669,6 +769,117 @@ export class AppointmentFormDialog implements OnInit, AfterViewInit, OnDestroy {
     }
 
     this.executeCreate(tenantId, request);
+  }
+
+  // ── Citas recurrentes (P9) ───────────────────────────────────────────────
+
+  private previewSeries(tenantId: string, request: AppointmentSeriesPreviewRequest): void {
+    this.previewing.set(true);
+    this.error.set('');
+    this.appointmentService.previewSeries(tenantId, request).subscribe({
+      next: (preview) => {
+        this.previewing.set(false);
+        this.seriesIdempotencyKey = crypto.randomUUID();
+        this.seriesLimit.set({ max: preview.maxActiveAppointments, active: preview.activeAppointments });
+        this.seriesRows.set(preview.occurrences.map(o => ({
+          startTime: o.startTime,
+          endTime: o.endTime,
+          conflict: o.conflict,
+          // Las fechas que chocan empiezan fuera: el nutricionista decide si moverlas.
+          included: !o.conflict,
+          moved: false,
+          editing: false,
+        })));
+      },
+      error: (err) => {
+        this.previewing.set(false);
+        this.error.set(this.resolveCreateError(err));
+      }
+    });
+  }
+
+  private clearSeries(): void {
+    this.seriesRows.set(null);
+    this.seriesLimit.set(null);
+    this.seriesBase = null;
+  }
+
+  toggleSeriesRow(index: number): void {
+    this.seriesRows.update(rows => rows?.map((r, i) => i === index ? { ...r, included: !r.included } : r) ?? null);
+  }
+
+  editSeriesRow(index: number): void {
+    this.seriesRows.update(rows => rows?.map((r, i) => i === index ? { ...r, editing: true } : r) ?? null);
+  }
+
+  /** Mueve una fecha conservando la duración. Ya no lleva conflicto calculado. */
+  moveSeriesRow(index: number, localValue: string): void {
+    if (!localValue) return;
+    const start = new Date(localValue);
+    if (Number.isNaN(start.getTime())) return;
+    this.seriesRows.update(rows => rows?.map((r, i) => {
+      if (i !== index) return r;
+      const duration = new Date(r.endTime).getTime() - new Date(r.startTime).getTime();
+      return {
+        ...r,
+        startTime: start.toISOString(),
+        endTime: new Date(start.getTime() + duration).toISOString(),
+        conflict: null,
+        included: true,
+        moved: true,
+        editing: false,
+      };
+    }) ?? null);
+  }
+
+  /** Valor para un `<input type="datetime-local">` en hora local. */
+  toLocalInput(iso: string): string {
+    const d = new Date(iso);
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  formatSeriesDate(iso: string): string {
+    return new Date(iso).toLocaleString(currentDateLocale(), {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }
+
+  conflictLabel(conflict: AppointmentConflict): string {
+    return this.transloco.translate(`appointments.series_conflict_${conflict.toLowerCase()}`);
+  }
+
+  confirmSeries(): void {
+    const tenantId = this.tenantCtx.currentTenantId();
+    const base = this.seriesBase;
+    const rows = this.seriesRows();
+    if (!tenantId || !base || !rows || !this.canConfirmSeries()) return;
+
+    this.saving.set(true);
+    this.error.set('');
+    const occurrences = rows
+      .filter(r => r.included)
+      .map(r => ({ startTime: r.startTime, endTime: r.endTime }));
+
+    this.appointmentService.createSeries(tenantId, { ...base, occurrences }, this.seriesIdempotencyKey).subscribe({
+      next: (series) => {
+        this.notify.success(
+          this.transloco.translate('appointments.series_create_success', { n: series.appointments.length }),
+          this.transloco.translate('common.success')
+        );
+        this.context.$implicit.next(true);
+        this.context.$implicit.complete();
+      },
+      error: (err) => {
+        this.saving.set(false);
+        this.error.set(this.resolveCreateError(err));
+      }
+    });
   }
 
   /**

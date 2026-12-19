@@ -238,6 +238,23 @@
             </tui-textfield>
             <p class="text-xs text-surface-400">{{ t('settings.default_water_goal_hint') }}</p>
           </div>
+
+          <div class="flex flex-col gap-1.5">
+            <tui-textfield class="w-full">
+              <label tuiLabel for="maxActiveAppointments">{{ t('settings.max_active_appointments') }}</label>
+              <input
+                id="maxActiveAppointments"
+                tuiInput
+                type="number"
+                min="1"
+                max="52"
+                step="1"
+                class="tabular-nums"
+                [ngModel]="preferences().max_active_appointments_per_patient"
+                (ngModelChange)="setMaxActiveAppointments($event)" />
+            </tui-textfield>
+            <p class="text-xs text-surface-400">{{ t('settings.max_active_appointments_hint') }}</p>
+          </div>
         </div>
 
         <div class="mt-6">
