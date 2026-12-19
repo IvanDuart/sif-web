@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal, OnInit } from '@angular/core';
+import { RevokedMembersDialog, RevokedMembersDialogData } from '../../shared/users/revoked-members.dialog';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterModule } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -215,6 +216,15 @@ export default class StaffListPage implements OnInit {
       size: 'm',
       data: { user }
     }).subscribe(() => this.loadUsers());
+  }
+
+  /** «Dados de baja» (T15/T16): la baja es reversible; al cerrar se recarga por si se reactivó a alguien. */
+  openRevoked() {
+    this.modal.open<boolean, RevokedMembersDialogData>(RevokedMembersDialog, {
+      label: this.transloco.translate('users.revoked_title'),
+      size: 'm',
+      data: { roleType: 'STAFF' },
+    }).subscribe({ complete: () => this.loadUsers() });
   }
 
   revokeAccess(user: AppUserDto) {

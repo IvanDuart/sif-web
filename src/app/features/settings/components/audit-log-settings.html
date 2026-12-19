@@ -1,0 +1,121 @@
+<div *transloco="let t" class="space-y-5">
+  <header class="min-w-0">
+    <h2 class="font-display text-[18px] font-bold tracking-tight text-surface-900 dark:text-surface-0">
+      {{ t('audit.title') }}
+    </h2>
+    <p class="mt-1 text-[13px] text-surface-400">{{ t('audit.subtitle') }}</p>
+  </header>
+
+  <!-- Filtros -->
+  <form class="data-card grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" (ngSubmit)="search()">
+    <label class="flex flex-col gap-1 text-xs font-medium text-surface-500">
+      {{ t('audit.filter_entity') }}
+      <select name="entity" [(ngModel)]="entity"
+        class="rounded-sm border border-line bg-surface-0 px-2 py-2 text-sm text-surface-900 dark:bg-surface-800 dark:text-surface-0">
+        <option value="">{{ t('audit.all') }}</option>
+        @for (e of entities; track e) {
+          <option [value]="e">{{ entityLabel(e) }}</option>
+        }
+      </select>
+    </label>
+    <label class="flex flex-col gap-1 text-xs font-medium text-surface-500">
+      {{ t('audit.filter_action') }}
+      <select name="action" [(ngModel)]="action"
+        class="rounded-sm border border-line bg-surface-0 px-2 py-2 text-sm text-surface-900 dark:bg-surface-800 dark:text-surface-0">
+        <option value="">{{ t('audit.all') }}</option>
+        @for (a of actions; track a) {
+          <option [value]="a">{{ t('audit.action_' + a.toLowerCase()) }}</option>
+        }
+      </select>
+    </label>
+    <label class="flex flex-col gap-1 text-xs font-medium text-surface-500">
+      {{ t('audit.filter_actor') }}
+      <input name="actor" type="search" [(ngModel)]="actor" [placeholder]="t('audit.filter_actor_placeholder')"
+        class="rounded-sm border border-line bg-surface-0 px-2 py-2 text-sm text-surface-900 dark:bg-surface-800 dark:text-surface-0" />
+    </label>
+    <label class="flex flex-col gap-1 text-xs font-medium text-surface-500">
+      {{ t('audit.filter_from') }}
+      <input name="from" type="date" [(ngModel)]="from"
+        class="rounded-sm border border-line bg-surface-0 px-2 py-2 text-sm text-surface-900 dark:bg-surface-800 dark:text-surface-0" />
+    </label>
+    <label class="flex flex-col gap-1 text-xs font-medium text-surface-500">
+      {{ t('audit.filter_to') }}
+      <input name="to" type="date" [(ngModel)]="to"
+        class="rounded-sm border border-line bg-surface-0 px-2 py-2 text-sm text-surface-900 dark:bg-surface-800 dark:text-surface-0" />
+    </label>
+    <div class="flex items-end gap-2">
+      <button type="submit" tuiButton appearance="primary" size="m">
+        <i class="fa-solid fa-magnifying-glass mr-1" aria-hidden="true"></i>{{ t('audit.search') }}
+      </button>
+      <button type="button" tuiButton appearance="flat" size="m" (click)="clearFilters()">{{ t('audit.clear') }}</button>
+    </div>
+  </form>
+
+  @if (loading()) {
+    <div class="flex justify-center py-10"><div class="loading-spinner"></div></div>
+  } @else if (loadError()) {
+    <div class="data-card flex flex-col items-start gap-3">
+      <p class="text-sm text-surface-600 dark:text-surface-300">{{ t('audit.load_error') }}</p>
+      <button type="button" tuiButton appearance="secondary" size="m" (click)="search()">
+        <i class="fa-solid fa-rotate-right mr-1" aria-hidden="true"></i>{{ t('common.retry') }}
+      </button>
+    </div>
+  } @else if (entries().length === 0) {
+    <div class="data-card">
+      <app-empty-state icon="fa-solid fa-clipboard-list" [title]="t('audit.empty_title')" [description]="t('audit.empty_desc')" />
+    </div>
+  } @else {
+    <p class="text-xs text-surface-400 tabular-nums">{{ t('audit.count', { shown: entries().length, total: total() }) }}</p>
+    <ul class="data-card flex flex-col divide-y divide-line p-0">
+      @for (entry of entries(); track entry.id) {
+        <li class="flex flex-col gap-2 px-4 py-3">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium" [class]="actionClass(entry.action)">
+              <i [class]="actionIcon(entry.action)" aria-hidden="true"></i>{{ t('audit.action_' + entry.action.toLowerCase()) }}
+            </span>
+            <span class="text-sm font-medium text-surface-900 dark:text-surface-0">{{ entityLabel(entry.entity) }}</span>
+            <code class="text-xs text-surface-400" [attr.title]="entry.entityId">{{ entry.entityId.slice(0, 8) }}</code>
+            <span class="ml-auto text-xs text-surface-500 tabular-nums">{{ formatDate(entry.createdAt) }}</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-3 text-xs text-surface-500">
+            <span><i class="fa-solid fa-user mr-1 opacity-70" aria-hidden="true"></i>{{ entry.actorEmail || t('audit.system') }}</span>
+            @if (entry.ip) {
+              <span><i class="fa-solid fa-network-wired mr-1 opacity-70" aria-hidden="true"></i>{{ entry.ip }}</span>
+            }
+            @if (changeRows(entry).length > 0) {
+              <button type="button" class="ml-auto text-primary-700 hover:underline dark:text-primary-300"
+                [attr.aria-expanded]="isExpanded(entry.id)" (click)="toggle(entry.id)">
+                {{ isExpanded(entry.id) ? t('audit.hide_changes') : t('audit.show_changes', { n: changeRows(entry).length }) }}
+              </button>
+            }
+          </div>
+          @if (isExpanded(entry.id)) {
+            <table class="w-full text-left text-xs">
+              <thead class="text-surface-400">
+                <tr>
+                  <th class="py-1 pr-3 font-medium">{{ t('audit.field') }}</th>
+                  <th class="py-1 pr-3 font-medium">{{ t('audit.before') }}</th>
+                  <th class="py-1 font-medium">{{ t('audit.after') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of changeRows(entry); track row.field) {
+                  <tr class="align-top">
+                    <td class="py-1 pr-3 font-mono text-surface-600 dark:text-surface-300">{{ row.field }}</td>
+                    <td class="py-1 pr-3 break-all text-surface-500">{{ row.before }}</td>
+                    <td class="py-1 break-all text-surface-900 dark:text-surface-0">{{ row.after }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </li>
+      }
+    </ul>
+    @if (hasMore()) {
+      <button type="button" tuiButton appearance="secondary" size="m" class="w-full" [disabled]="loadingMore()" (click)="loadMore()">
+        {{ loadingMore() ? t('common.loading') : t('audit.load_more') }}
+      </button>
+    }
+  }
+</div>

@@ -1,4 +1,5 @@
 import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { RevokedMembersDialog, RevokedMembersDialogData } from '../../shared/users/revoked-members.dialog';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -461,6 +462,15 @@ export default class PatientsListPage implements OnInit {
         data: { user: fullUser }
       }).subscribe(() => this.loadUsers());
     });
+  }
+
+  /** «Dados de baja» (T15/T16): la baja es reversible; al cerrar se recarga por si se reactivó a alguien. */
+  openRevoked() {
+    this.modal.open<boolean, RevokedMembersDialogData>(RevokedMembersDialog, {
+      label: this.transloco.translate('users.revoked_title'),
+      size: 'm',
+      data: { roleType: 'PATIENT' },
+    }).subscribe({ complete: () => this.reload() });
   }
 
   revokeAccess(user: AppUserDto) {

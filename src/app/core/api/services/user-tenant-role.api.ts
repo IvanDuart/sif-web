@@ -16,6 +16,18 @@ export interface UserSearchParams {
   sort?: string[];
 }
 
+/** Usuario dado de baja de un centro (soft delete, T15/T16). */
+export interface RevokedMemberDto {
+  userId: string;
+  firstName: string | null;
+  lastName: string | null;
+  email: string;
+  roleCode: string;
+  /** `PATIENT` o `STAFF`. */
+  roleType: string;
+  revokedAt: string;
+}
+
 /** Resumen de una operación masiva de cambio de estado. */
 export interface BulkOperationResult {
   requested: number;
@@ -122,8 +134,23 @@ export class UserTenantRoleService {
     return this.http.put<AppUserDto>(`${this.baseUrl}/tenant/${tenantId}/users/${userId}`, request);
   }
 
+  /**
+   * Da de baja al usuario del centro. Desde T15/T16 es soft delete: pierde el
+   * acceso y sale de las listas, pero sus datos se conservan y se puede
+   * reactivar (`listRevoked` / `reactivate`).
+   */
   revokeAccess(tenantId: string, userId: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/tenant/${tenantId}/users/${userId}`);
+  }
+
+  /** Usuarios dados de baja del centro, el más reciente primero (T15/T16). */
+  listRevoked(tenantId: string): Observable<RevokedMemberDto[]> {
+    return this.http.get<RevokedMemberDto[]>(`${this.baseUrl}/tenant/${tenantId}/users/revoked`);
+  }
+
+  /** Reactiva a un usuario dado de baja con el rol que tenía (T15/T16). */
+  reactivate(tenantId: string, userId: string): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/tenant/${tenantId}/users/${userId}/reactivate`, null);
   }
 
   setUserEnabled(tenantId: string, userId: string, enabled: boolean): Observable<AppUserDto> {

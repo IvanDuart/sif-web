@@ -118,6 +118,20 @@
         <i class="fa-solid fa-file-signature w-4 text-center opacity-80" aria-hidden="true"></i>
         <span class="whitespace-nowrap">{{ t('consent.title') }}</span>
       </button>
+
+      <button
+        *appIfPermission="'VIEW_AUDIT_LOG'"
+        type="button"
+        class="flex shrink-0 items-center gap-3 rounded-sm px-3 py-2.5 min-h-11 text-[14px] transition-colors lg:w-full"
+        [class]="activeTab === 7
+          ? 'bg-brand-tint-10 font-medium text-primary-700 dark:text-primary-300'
+          : 'text-surface-600 hover:bg-surface-100 dark:text-surface-300 dark:hover:bg-surface-800'"
+        [attr.aria-current]="activeTab === 7 ? 'true' : null"
+        (click)="activeTab = 7"
+      >
+        <i class="fa-solid fa-clipboard-list w-4 text-center opacity-80" aria-hidden="true"></i>
+        <span class="whitespace-nowrap">{{ t('audit.title') }}</span>
+      </button>
     </nav>
 
     <div class="min-w-0">
@@ -128,6 +142,7 @@
       @if (activeTab === 4) { <app-assistant-settings /> }
       @if (activeTab === 5 && exchangeEnabled()) { <app-exchange-groups-settings /> }
       @if (activeTab === 6 && canManageConsent()) { <app-consent-settings /> }
+      @if (activeTab === 7 && canViewAudit()) { <app-audit-log-settings /> }
     </div>
   </div>
 </div>

@@ -23,6 +23,17 @@
 
     <div class="flex flex-wrap items-center gap-2.5 lg:ml-auto">
       <button
+        *appIfPermission="'MANAGE_USER'"
+        tuiButton
+        appearance="secondary"
+        size="m"
+        type="button"
+        (click)="openRevoked()"
+      >
+        <i class="fa-solid fa-user-slash mr-1" aria-hidden="true"></i>
+        {{ t('users.revoked_button') }}
+      </button>
+      <button
         *appIfPermission="'INVITE_USER'"
         tuiButton
         appearance="primary"
