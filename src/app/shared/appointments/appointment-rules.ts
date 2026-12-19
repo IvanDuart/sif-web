@@ -33,6 +33,14 @@ export function canReschedule(appointment: AppointmentDto, now = new Date()): bo
   return isActiveAppointment(appointment, now) && isUpcoming(appointment, now);
 }
 
+/**
+ * Marcar atendida o no presentada: solo una agendada que ya empezó. Lo que
+ * aún no ha llegado no puede haber ocurrido.
+ */
+export function canClose(appointment: AppointmentDto, now = new Date()): boolean {
+  return appointment.status === 'SCHEDULED' && !isUpcoming(appointment, now);
+}
+
 /** Para quién se rotula la cita: el paciente lee «confirmada», el staff «agendada». */
 export type StatusAudience = 'patient' | 'staff';
 

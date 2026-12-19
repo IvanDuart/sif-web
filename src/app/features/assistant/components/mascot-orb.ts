@@ -19,10 +19,23 @@ import { personalityOf } from '../mascot/skins/personalities';
 import { MascotLifeService, type MascotLife, type MascotMode } from '../mascot/mascot-life.service';
 import { AWAY_AFTER_MS, WELCOME_AFTER_MS } from '../mascot/mascot-life.service';
 import { MascotMoodService } from '../mascot/mascot-mood.service';
-import { ARCH, EYE_CX, EYE_CY, EYE_H, EYE_W, FACES, K, OPEN, SHUT, type EyeState } from '../mascot/skins/faces';
+import {
+  ARCH,
+  EYE_CX,
+  EYE_CY,
+  EYE_H,
+  EYE_W,
+  FACES,
+  K,
+  OPEN,
+  SHUT,
+  marksOf,
+  type EyeState,
+} from '../mascot/skins/faces';
 import {
   chefOf,
   earsOf,
+  flowerOf,
   geometryOf,
   mixGeometry,
   outlinePath,
@@ -31,6 +44,7 @@ import {
   type Geometry,
   type MeasuringTape,
 } from '../mascot/skins/outlines';
+import { currentSeason } from '../mascot/skins/season';
 import { DEFAULT_SKIN, type AccessoryId, type SkinId } from '../mascot/skins/types';
 
 type Eyes = readonly [EyeState, EyeState];
@@ -61,9 +75,9 @@ let nextId = 0;
   host: {
     '[style.width.px]': 'sizePx()',
     '[style.height.px]': 'sizePx()',
-    '[class.is-decorative]': 'decorative() || mirror()',
+    '[class.is-decorative]': 'decorative()',
     '[class.is-still]': 'still()',
-    '[attr.aria-hidden]': 'decorative() || mirror() ? "true" : null',
+    '[attr.aria-hidden]': 'decorative() ? "true" : null',
     '(pointerenter)': 'awake.set(true)',
     '(pointerleave)': 'onLeave()',
     '(pointermove)': 'onMove($event)',
@@ -82,12 +96,6 @@ export class MascotOrb implements OnInit {
   readonly still = input(false);
   /** Sin vida propia ni interacción: para avatares de mensajes. */
   readonly decorative = input(false);
-  /**
-   * Refleja la vida del orb principal (el del launcher) sin controlarla:
-   * para el orb del header del panel, que así se marea, se duerme o saca el
-   * teléfono igual que el FAB.
-   */
-  readonly mirror = input(false);
 
   /** La persona pulsó el orb y no estaba mareada: el launcher decide qué hacer. */
   readonly activated = output<void>();
@@ -97,6 +105,12 @@ export class MascotOrb implements OnInit {
    * pinta también en un orb decorativo, que no tiene vida propia.
    */
   readonly previewScene = input<Scene | null>(null);
+
+  /**
+   * Lo que hace mientras trabaja (`acting`): manda sobre la vida y el humor,
+   * pero no sobre los ojos, que siguen mirando el campo que rellena.
+   */
+  readonly task = input<'notes' | null>(null);
 
   /** Hacia dónde mirar mientras escribe o señala: -1 izquierda, 1 derecha. */
   readonly lookX = input<-1 | 0 | 1>(0);
@@ -121,12 +135,12 @@ export class MascotOrb implements OnInit {
   readonly dark = signal('#2f6b3a');
   readonly light = signal('#3f8a4d');
   readonly spot = signal<readonly number[]>([56, 38, -30, 50, 62, 0.9]);
-  readonly halo = signal(0);
   /** Las orejas, medidas sobre el contorno de la skin que se esté dibujando. */
   readonly ears = signal<readonly Ear[]>([]);
   /** El gorro de chef y la cinta métrica, también medidos sobre el contorno. */
   readonly chefTransform = signal('');
   readonly tape = signal<MeasuringTape>({ d: '', ticks: [] });
+  readonly flowerTransform = signal('');
 
   private readonly orb = viewChild<ElementRef<HTMLElement>>('orb');
   private current: Geometry | null = null;
@@ -147,6 +161,17 @@ export class MascotOrb implements OnInit {
 
   readonly hasEars = computed(() => this.accessories().includes('orejas'));
 
+  /**
+   * El gorro de temporada, si toca y la cabeza está libre: con el de chef o
+   * las orejas puestas, lo elegido manda sobre lo de temporada.
+   */
+  private readonly season = currentSeason();
+  readonly seasonHat = computed(
+    () => this.season === 'navidad' && !this.accessories().includes('chef') && !this.hasEars(),
+  );
+  /** Algo en la cabeza: el rabillo o el penacho no deben asomar por debajo. */
+  readonly hatOn = computed(() => this.accessories().includes('chef') || this.seasonHat());
+
   readonly life = computed(() => (this.decorative() ? null : this.lifeService.life()));
   readonly mood = computed<MoodKind | null>(() => this.moodService.mood()?.kind ?? null);
   readonly conditions = this.moodService.conditions;
@@ -166,6 +191,8 @@ export class MascotOrb implements OnInit {
   readonly scene = computed<Scene | null>(() => {
     const preview = this.previewScene();
     if (preview) return preview;
+    const task = this.task();
+    if (task && this.mode() === 'acting') return task;
     const life = this.life();
     // `peek` sólo cambia los ojos; no tiene animación propia.
     if (life && life.kind !== 'peek') return life.kind;
@@ -197,7 +224,7 @@ export class MascotOrb implements OnInit {
 
   constructor() {
     effect(() => {
-      if (this.decorative() || this.mirror()) return;
+      if (this.decorative()) return;
       this.lifeService.mode.set(this.mode());
       this.lifeService.awake.set(this.awake());
       this.lifeService.still.set(this.still());
@@ -254,7 +281,7 @@ export class MascotOrb implements OnInit {
   ngOnInit(): void {
     // Un orbe quieto (armario, avatares) no necesita reloj de ausencia: y un
     // temporizador de 120 s en un test deja `whenStable()` esperando.
-    if (this.decorative() || this.mirror() || this.still()) return;
+    if (this.decorative() || this.still()) return;
 
     const markAway = () => {
       if (this.away()) return;
@@ -298,19 +325,19 @@ export class MascotOrb implements OnInit {
   }
 
   onClick(): void {
-    if (this.decorative() || this.mirror()) return;
+    if (this.decorative()) return;
     if (this.lifeService.press()) return;
     this.activated.emit();
   }
 
   onMove(event: PointerEvent): void {
-    if (this.decorative() || this.mirror()) return;
+    if (this.decorative()) return;
     this.lifeService.move(event.clientX, event.clientY);
   }
 
   onLeave(): void {
     this.awake.set(false);
-    if (this.decorative() || this.mirror()) return;
+    if (this.decorative()) return;
     this.lifeService.leave();
   }
 
@@ -343,9 +370,9 @@ export class MascotOrb implements OnInit {
     this.dark.set(geometry.dark);
     this.light.set(geometry.light);
     this.spot.set(geometry.spot);
-    this.halo.set(geometry.halo);
     this.ears.set(earsOf(geometry));
     this.chefTransform.set(chefOf(geometry).transform);
+    this.flowerTransform.set(flowerOf(geometry).transform);
     this.tape.set(tapeOf(geometry, FACES[this.skin()].eyes[0][1]));
   }
 
@@ -450,6 +477,8 @@ export class MascotOrb implements OnInit {
       case 'welcome':
       case 'proud':
         return pair(ARCH);
+      case 'water':
+        return pair({ s: 1, x: 1.5, y: 1, look: 'arch' });
       case 'notes':
         return pair(bar(0.9, -2.5, 2.5));
       default:
@@ -471,6 +500,11 @@ export class MascotOrb implements OnInit {
 
   readonly eyePositions = computed(() => FACES[this.skin()].eyes);
   readonly eyeColour = computed(() => FACES[this.skin()].colour);
+
+  /** La seña que lleva siempre (pecas, mofletes), en las coordenadas del dibujo. */
+  readonly marks = computed(() => marksOf(FACES[this.skin()]));
+  readonly marksColour = computed(() => (FACES[this.skin()].marks === 'cheeks' ? '#ff8fab' : '#9a3f0c'));
+  readonly marksOpacity = computed(() => (FACES[this.skin()].marks === 'cheeks' ? 0.5 : 0.6));
 
   /**
    * Las gafas siguen la altura de los ojos de cada fruta (`FACES[skin]`) y una

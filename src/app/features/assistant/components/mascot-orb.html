@@ -1,3 +1,6 @@
+<!-- La sombra en el suelo: fuera del vaivén, para que al subir el cuerpo se
+     quede abajo y encoja. Es lo que hace leer el salto como un salto. -->
+<span class="mascot-shadow" [attr.data-mode]="mode()" aria-hidden="true"></span>
 <span class="mascot-bob" [style.--mascot-scale]="scale()">
   <span #orb class="mascot-orb" [attr.data-mode]="mode()" [attr.data-skin]="skin()">
     @for (pulse of bursts(); track pulse) {
@@ -11,13 +14,13 @@
           <path d="M83 34 Q94 28 104 25" stroke="#3d7336" stroke-width="2" fill="none" stroke-linecap="round" />
         </svg>
       }
-      @if (skin() === 'naranja' && !accessories().includes('chef')) {
+      @if (skin() === 'naranja' && !hatOn()) {
         <svg class="mascot-detail mascot-detail--behind" viewBox="0 0 160 160" aria-hidden="true">
           <path d="M80 40 Q80 26 84 18" stroke="#6b4a2b" stroke-width="7" fill="none" stroke-linecap="round" />
           <path d="M86 26 Q100 14 114 20 Q106 34 90 31 Z" fill="#4f8f45" />
         </svg>
       }
-      @if (skin() === 'pina' && !accessories().includes('chef')) {
+      @if (skin() === 'pina' && !hatOn()) {
         <!-- Corona: hojas con cintura, cada una curvada hacia fuera, y dos tonos
              alternos para que se lean una a una y no como un abanico plano. -->
         <svg class="mascot-detail mascot-detail--behind" viewBox="0 0 160 160" aria-hidden="true">
@@ -70,32 +73,12 @@
           <path d="M78 41 Q68 36 60 36" stroke="#4a7f37" stroke-width="1.8" fill="none" stroke-linecap="round" />
         </svg>
       }
-      @if (skin() === 'aguacate') {
-        <!-- Tallo corto y una hojita lateral: lo que distingue un aguacate de
-             una pera verde. -->
+      @if (skin() === 'aguacate' && !hatOn()) {
+        <!-- Sólo el muñón del rabillo: con tallo largo y hoja era una pera. -->
         <svg class="mascot-detail mascot-detail--behind" viewBox="0 0 160 160" aria-hidden="true">
-          <path d="M80 52 Q78 34 80 22" stroke="#6b4a2b" stroke-width="6" fill="none" stroke-linecap="round" />
-          <path d="M81 30 Q94 16 112 20 Q104 36 84 36 Z" fill="#4f8f45" />
-          <path d="M85 33 Q96 27 106 24" stroke="#3d7336" stroke-width="2" fill="none" stroke-linecap="round" />
+          <path d="M80 34 Q79 26 82 21" stroke="#5b3d22" stroke-width="7" fill="none" stroke-linecap="round" />
         </svg>
       }
-      @if (skin() === 'arandano') {
-        <!-- La coronita estrellada de cinco puntas de la baya. -->
-        <svg class="mascot-detail mascot-detail--behind" viewBox="0 0 160 160" aria-hidden="true">
-          <path
-            d="M80 34 L82.4 39.8 L88.6 40.2 L83.8 44.2 L85.3 50.3 L80 47 L74.7 50.3 L76.2 44.2 L71.4 40.2 L77.6 39.8 Z"
-            fill="#2e3875"
-          />
-        </svg>
-      }
-      @if (skin() === 'gota') {
-        <!-- El pico de la gota: se dibuja delante porque el contorno, medido,
-             ya llega arriba y si no quedaría tapado por el cuerpo. -->
-        <svg class="mascot-detail" viewBox="0 0 160 160" aria-hidden="true" style="z-index: 1.5">
-          <path d="M64 52 Q80 28 80 28 Q80 28 96 52 Z" fill="#38bdf8" />
-        </svg>
-      }
-
       <svg class="mascot-agent" viewBox="0 0 160 160" aria-hidden="true">
         <defs>
           <clipPath [attr.id]="clipId">
@@ -115,17 +98,6 @@
             </pattern>
           }
         </defs>
-        @if (halo() > 0.01) {
-          <circle
-            cx="80"
-            cy="80"
-            [attr.r]="56 + 16 * halo()"
-            fill="#fde3b0"
-            stroke="#f0c072"
-            stroke-width="3"
-            [attr.opacity]="halo()"
-          />
-        }
         @if (hasEars()) {
           <g data-ears stroke-linejoin="round">
             @for (ear of ears(); track $index) {
@@ -136,7 +108,7 @@
             }
           </g>
         }
-        <path [attr.d]="bodyD()" [attr.fill]="dark()" />
+        <path class="mascot-body" [attr.d]="bodyD()" [attr.fill]="dark()" />
         <path [attr.d]="litD()" [attr.fill]="light()" [attr.clip-path]="clipUrl()" />
         @if (skin() === 'pina') {
           <rect
@@ -225,15 +197,25 @@
           </g>
         }
         @if (skin() === 'aguacate') {
+          <!-- La piel granulada: motas claras en la luz y oscuras en la sombra. -->
           <g [attr.clip-path]="clipUrl()">
-            <!-- La pulpa cremosa alrededor del hueso. -->
-            <ellipse cx="80" cy="88" rx="34" ry="38" fill="#dce8a0" opacity="0.28" />
-            <g fill="#c2d47a" opacity="0.45">
-              <circle cx="62" cy="106" r="2.2" />
-              <circle cx="72" cy="122" r="1.8" />
-              <circle cx="96" cy="112" r="2" />
-              <circle cx="104" cy="92" r="1.7" />
-              <circle cx="88" cy="126" r="1.6" />
+            <g fill="#6f9a3c" opacity="0.55">
+              <circle cx="60" cy="112" r="1.8" />
+              <circle cx="70" cy="96" r="1.4" />
+              <circle cx="66" cy="128" r="1.6" />
+              <circle cx="96" cy="120" r="1.7" />
+              <circle cx="104" cy="100" r="1.4" />
+              <circle cx="88" cy="136" r="1.5" />
+              <circle cx="78" cy="118" r="1.2" />
+              <circle cx="112" cy="126" r="1.3" />
+              <circle cx="54" cy="92" r="1.3" />
+              <circle cx="92" cy="64" r="1.2" />
+            </g>
+            <g fill="#22391a" opacity="0.5">
+              <circle cx="74" cy="140" r="1.6" />
+              <circle cx="102" cy="138" r="1.5" />
+              <circle cx="116" cy="110" r="1.4" />
+              <circle cx="98" cy="54" r="1.2" />
             </g>
           </g>
         }
@@ -242,12 +224,31 @@
             <path d="M56 78 Q62 62 78 58" stroke="#e3e9ff" stroke-width="5" opacity="0.4" />
             <path d="M98 112 Q108 104 110 92" stroke="#c7d2f7" stroke-width="3" opacity="0.28" />
           </g>
+          <!-- La corona de la baya: un hueco hundido con los sépalos asomando.
+               Dentro del cuerpo y no en un detalle aparte, porque se apoya
+               sobre él: un detalle detrás quedaba tapado casi entero. -->
+          <ellipse cx="80" cy="50" rx="11" ry="5.5" fill="#2a3370" />
+          <g fill="#3a4690">
+            <path d="M70 50 L66 41 L75 47 Z" />
+            <path d="M77 47 L80 38 L83 47 Z" />
+            <path d="M85 47 L94 41 L90 50 Z" />
+          </g>
         }
         @if (skin() === 'gota') {
-          <g [attr.clip-path]="clipUrl()" fill="#ffffff" opacity="0.35">
-            <circle cx="66" cy="104" r="5" />
-            <circle cx="98" cy="116" r="3.4" />
-            <circle cx="90" cy="94" r="2.2" />
+          <!-- Agua: un reflejo largo que sigue el flanco y dos burbujas. -->
+          <g [attr.clip-path]="clipUrl()">
+            <path
+              d="M52 104 Q53 124 68 137"
+              stroke="#ffffff"
+              stroke-width="5"
+              fill="none"
+              stroke-linecap="round"
+              opacity="0.5"
+            />
+            <g fill="#ffffff" opacity="0.55">
+              <circle cx="106" cy="118" r="3.6" />
+              <circle cx="98" cy="132" r="2" />
+            </g>
           </g>
         }
         <ellipse
@@ -263,6 +264,13 @@
       </svg>
 
       <svg class="mascot-face" viewBox="0 0 160 160" aria-hidden="true">
+        @if (marks().length) {
+          <g data-marks [attr.fill]="marksColour()" [attr.opacity]="marksOpacity()">
+            @for (mark of marks(); track $index) {
+              <ellipse [attr.cx]="mark.cx" [attr.cy]="mark.cy" [attr.rx]="mark.rx" [attr.ry]="mark.ry" />
+            }
+          </g>
+        }
         @for (eye of eyes()[0]; track $index) {
           <g class="mascot-face-place" [style.transform]="eyeTransform($index)">
             <g class="mascot-face-eye" data-eye [attr.data-look]="eye.look" [style.transform]="lookTransform(eye)">
@@ -330,7 +338,13 @@
         }
       </svg>
 
-      @if (accessories().includes('chef') || accessories().includes('gafas') || accessories().includes('cinta') || accessories().includes('flor')) {
+      @if (
+        accessories().includes('chef') ||
+        accessories().includes('gafas') ||
+        accessories().includes('cinta') ||
+        accessories().includes('flor') ||
+        seasonHat()
+      ) {
         <!-- Accesorios que van por delante del cuerpo y de la cara. La clase
              `mascot-detail` los deja detrás, así que aquí se sube el z-index. -->
         <svg class="mascot-detail" viewBox="0 0 160 160" aria-hidden="true" style="z-index: 3">
@@ -354,6 +368,21 @@
                 stroke-linejoin="round"
               />
               <path d="M-11 -24 V-10 M0 -27 V-10 M11 -24 V-10" stroke="#c8c0b4" stroke-width="1.8" stroke-linecap="round" />
+            </g>
+          }
+          @if (seasonHat()) {
+            <!-- El gorro de temporada (`skins/season.ts`): se apoya donde el
+                 de chef, medido sobre la coronilla, con la punta caída. -->
+            <g data-season="navidad" [attr.transform]="chefTransform()">
+              <path
+                d="M-21 -6 C-17 -30 2 -43 21 -36 C28 -33 31 -25 28 -18 C21 -25 11 -24 19 -6 Z"
+                fill="#cf3434"
+                stroke="#9e2424"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+              <rect x="-25" y="-9" width="50" height="10" rx="5" fill="#fffdf9" stroke="#d9d2c7" stroke-width="1.6" />
+              <circle cx="28" cy="-17" r="6" fill="#fffdf9" stroke="#d9d2c7" stroke-width="1.6" />
             </g>
           }
           @if (accessories().includes('cinta')) {
@@ -389,7 +418,7 @@
             </g>
           }
           @if (accessories().includes('flor')) {
-            <g transform="translate(104 36)">
+            <g data-flower [attr.transform]="flowerTransform()">
               <g fill="#ffffff" stroke="#e7e5e0" stroke-width="1.5">
                 <ellipse cx="0" cy="-7" rx="4.5" ry="7" />
                 <ellipse cx="0" cy="-7" rx="4.5" ry="7" transform="rotate(72)" />

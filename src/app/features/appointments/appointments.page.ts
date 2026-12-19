@@ -50,8 +50,9 @@ import { NotificationStreamService } from '../../core/api/services/notification-
 import { CalendarNoteDto } from '../../core/api/models/calendar-note.model';
 import { clipToRange, isPointInTime, noteColor } from '../../shared/utils/calendar-notes';
 import { PermissionsService } from '../../core/permissions/permissions.service';
-import { currentDateLocale, isPastInstant } from '../../shared/utils/date';
+import { currentDateLocale } from '../../shared/utils/date';
 import { AppointmentStatusChange, AppointmentStatusChangeService } from '../../shared/appointments/appointment-status-change';
+import { canClose } from '../../shared/appointments/appointment-rules';
 import {
   ACTIVE_HOURS_COLOR,
   CLOSED_COLOR,
@@ -336,7 +337,7 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
   weekStart = '';
   weekEnd = '';
 
-  protected readonly isPastInstant = isPastInstant;
+  protected readonly canClose = canClose;
   protected readonly statusColor = statusColor;
   protected readonly holidayColor = HOLIDAY_COLOR;
   protected readonly closedColor = CLOSED_COLOR;

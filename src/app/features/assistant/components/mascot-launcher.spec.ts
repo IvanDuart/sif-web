@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
 import { TenantContextService } from '../../../core/tenant/tenant-context.service';
+import { MascotDayEndService } from '../mascot/mascot-day-end.service';
 import { MascotFillService } from '../mascot/fill/mascot-fill.service';
 import { MascotMoodService } from '../mascot/mascot-mood.service';
 import { MascotStateService } from '../mascot-state.service';
@@ -83,6 +84,8 @@ describe('las acciones de la nota', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
+        // Pide horario y agenda al backend con la sesión: aquí no pinta nada.
+        { provide: MascotDayEndService, useValue: { start: () => undefined } },
         {
           provide: TenantContextService,
           useValue: {
@@ -315,6 +318,8 @@ describe('la mascota no vuelve a su esquina a mitad de turno', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
+        // Pide horario y agenda al backend con la sesión: aquí no pinta nada.
+        { provide: MascotDayEndService, useValue: { start: () => undefined } },
         {
           provide: TenantContextService,
           useValue: {

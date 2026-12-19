@@ -1,6 +1,7 @@
 import { BELOW_FEET, FEET, Motion, inf, rise, swing } from './motionCore';
 import { personalityOf, type AngryMove, type HappyBits, type HappyMove, type Personality } from './skins/personalities';
 import type { SkinId } from './skins/types';
+import type { Condition, MoodKind } from './mascot-mood.service';
 
 /**
  * El movimiento de la mascota. `MascotOrb` dibuja qué ojos tiene en cada
@@ -8,8 +9,7 @@ import type { SkinId } from './skins/types';
  * Sin movimiento (`still`) solo se aplica la pose quieta de la escena.
  */
 export type LifeScene = 'spin' | 'dizzy' | 'blush' | 'angry' | 'phone' | 'sleep';
-export type MoodKind = 'worried' | 'cheer' | 'highfive' | 'welcome' | 'proud' | 'water' | 'notes';
-export type Condition = 'offline' | 'tired';
+export type { Condition, MoodKind };
 export type Scene = LifeScene | MoodKind | Condition;
 
 const LIFE_SCENES: readonly string[] = ['spin', 'dizzy', 'blush', 'angry', 'phone', 'sleep'];

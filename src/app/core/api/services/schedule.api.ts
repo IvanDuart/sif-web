@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
   ScheduleDto,
@@ -42,8 +42,9 @@ export class ScheduleService {
     return this.http.delete<void>(`${this.endpoint(tenantId)}/${scheduleId}`);
   }
 
-  getAssignments(tenantId: string): Observable<TenantScheduleAssignmentDto[]> {
-    return this.http.get<TenantScheduleAssignmentDto[]>(`${this.endpoint(tenantId)}/assignments`);
+  /** `context`: para quien lo pide de fondo y no quiere toasts si falla (la mascota). */
+  getAssignments(tenantId: string, context?: HttpContext): Observable<TenantScheduleAssignmentDto[]> {
+    return this.http.get<TenantScheduleAssignmentDto[]>(`${this.endpoint(tenantId)}/assignments`, { context });
   }
 
   createAssignment(tenantId: string, request: CreateScheduleAssignmentRequest): Observable<TenantScheduleAssignmentDto> {

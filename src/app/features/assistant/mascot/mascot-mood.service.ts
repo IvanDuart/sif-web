@@ -9,12 +9,14 @@ import { Injectable, signal } from '@angular/core';
  * - `highfive`: la persona le chocó los cinco tras un trabajo bien hecho.
  * - `welcome`: la persona volvió después de estar fuera.
  * - `proud`: trae algo que terminó mientras la persona estaba en otra cosa.
+ * - `water`: bebe agua, para recordar a la persona que beba ella también.
+ * - `notes`: toma apuntes en su tablilla (se ha guardado una medición).
  *
  * Y dos condiciones que duran lo que dure su causa:
  * - `offline`: sin conexión.
  * - `tired`: sin créditos.
  */
-export type MoodKind = 'worried' | 'cheer' | 'highfive' | 'welcome' | 'proud';
+export type MoodKind = 'worried' | 'cheer' | 'highfive' | 'welcome' | 'proud' | 'water' | 'notes';
 export type Condition = 'offline' | 'tired';
 
 export const MOOD_MS: Record<MoodKind, number> = {
@@ -23,6 +25,8 @@ export const MOOD_MS: Record<MoodKind, number> = {
   highfive: 1200,
   welcome: 2400,
   proud: 2600,
+  water: 4200,
+  notes: 2600,
 };
 
 /**

@@ -28,6 +28,8 @@ import type { SkinId } from '../mascot/skins/types';
 export { ORB };
 import type { NoteAction } from '../mascot/mascot-mood.service';
 import { StuckFormOfferService } from '../stuck-form-offer.service';
+import { MascotHydrationService } from '../mascot/mascot-hydration.service';
+import { MascotDayEndService } from '../mascot/mascot-day-end.service';
 import { MascotStateService } from '../mascot-state.service';
 import { MascotBar } from '../bar/mascot-bar';
 import { RouteVeil } from '../copilot/route-veil.component';
@@ -227,6 +229,7 @@ export function measureRest(fab: HTMLElement): { lift: number; tucked: boolean }
           [accessories]="state.accessories()"
           [lookX]="lookX()"
           [gaze]="gaze()"
+          [task]="task()"
           size="m"
           (activated)="state.toggle()"
         />
@@ -630,6 +633,10 @@ export class MascotLauncher implements OnInit {
 
   readonly fill = inject(MascotFillService);
   private readonly stuck = inject(StuckFormOfferService);
+  /** Cada hora bebe agua y te recuerda que bebas tú. */
+  private readonly hydration = inject(MascotHydrationService);
+  /** Al cierre del centro, con la agenda limpia, saca pecho y te despide. */
+  private readonly dayEnd = inject(MascotDayEndService);
   private readonly life = inject(MascotLifeService);
 
   /** Dónde está la mascota ahora mismo respecto de su esquina, px. */
@@ -640,6 +647,14 @@ export class MascotLauncher implements OnInit {
   private readonly field = signal<Box | null>(null);
   /** Hacia dónde mira mientras escribe o señala: -1 izquierda, 1 derecha. */
   protected readonly lookX = signal<-1 | 0 | 1>(0);
+  /**
+   * Lo que hace con las manos mientras trabaja. Escribiendo en un texto largo
+   * (una anamnesis, los pasos de una receta) saca la tablilla y toma apuntes:
+   * se lee como "está redactando", no como "está saltando de campo".
+   */
+  protected readonly task = computed(() =>
+    this.fill.filling() && this.fill.target()?.tagName === 'TEXTAREA' ? ('notes' as const) : null,
+  );
   /** La mirada 2D hacia el campo (0,0 cuando descansa). */
   protected readonly gaze = computed(() => {
     const spot = this.spot();
@@ -936,6 +951,8 @@ export class MascotLauncher implements OnInit {
     // Mira desde aquí, que es donde vive la mascota: si el centro la tiene
     // apagada, `isBusy` lo ve en `visible()` y no se ofrece nada.
     this.stuck.start();
+    this.hydration.start();
+    this.dayEnd.start();
   }
 
   /** Le están acercando un archivo: abre los brazos. */

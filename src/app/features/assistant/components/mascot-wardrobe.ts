@@ -134,10 +134,10 @@ const FOCUSABLE =
                 type="button"
                 tabindex="-1"
                 class="wd-mood"
-                [class.wd-mood--on]="previewScene() === $any('notes')"
+                [class.wd-mood--on]="previewScene() === 'notes'"
                 [attr.aria-label]="t('assistant.wardrobe.moods.notes')"
                 [attr.title]="t('assistant.wardrobe.moods.notes')"
-                (click)="previewMood($any('notes'))"
+                (click)="previewMood('notes')"
               >
                 <span aria-hidden="true">📋</span>
               </button>
@@ -217,10 +217,21 @@ const FOCUSABLE =
                   [tabIndex]="pick() === id ? 0 : -1"
                   (click)="choose(id)"
                   (keydown)="onShelfKey($event)"
+                  (pointerenter)="hovered.set(id)"
+                  (pointerleave)="hovered.set(null)"
                 >
                   <span class="wd-thumb__box" aria-hidden="true">
                     <span class="wd-thumb__art">
-                      <app-mascot-orb [skin]="id" [accessories]="draft()" size="m" [decorative]="true" [still]="true" />
+                      <!-- Al pasar por encima enseña su carácter: cómo se alegra
+                           esta fruta (skins/personalities.ts), no sólo su forma. -->
+                      <app-mascot-orb
+                        [skin]="id"
+                        [accessories]="draft()"
+                        size="m"
+                        [decorative]="true"
+                        [still]="hovered() !== id"
+                        [previewScene]="hovered() === id ? 'blush' : null"
+                      />
                     </span>
                   </span>
                   <span class="wd-thumb__name">{{ t('assistant.skin_' + id) }}</span>
@@ -283,6 +294,8 @@ export class MascotWardrobe {
   readonly previewScene = signal<Scene | null>(null);
   /** La fruta se hunde un instante al probarla: peso físico, no sólo un destello. */
   readonly dip = signal(false);
+  /** La fruta del estante bajo el puntero: es la única que se mueve. */
+  readonly hovered = signal<SkinId | null>(null);
   /** El orbe del escenario celebra el look confirmado antes de que se cierre. */
   readonly stageMode = signal<'wardrobe' | 'done'>('wardrobe');
 

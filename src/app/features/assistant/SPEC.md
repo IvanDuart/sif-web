@@ -207,6 +207,30 @@ walk a form, carry its notes and catch dropped files, exactly as before.
   opened the conversation the mascot would dock to the card on the first click and the other two
   would land on empty space, which is exactly why it never used to fly. Off with
   `localStorage['mascot-hero'] = '0'`; a backend column to hide a joke would be out of proportion.
+- `mascot/mascot-hydration.service.ts` has it drink water **once an hour** and remind the person to
+  do the same (the `water` scene, which until then only the wardrobe could show). It waits for a
+  free moment instead of talking over a turn, never drinks for an empty room (tab hidden or person
+  away), and keeps the last time in `localStorage` so two tabs do not both say it. "Don't remind
+  me" is `silencedTips: ['hydration.reminder']`, so it travels with the person without backend
+  changes, and the general proactive switch also turns it off.
+- `mascot/mascot-reactions.service.ts` gives it **gestures, never notes**, for what happens in the
+  clinic: an appointment marked `COMPLETED` cheers it up, a new body measurement makes it take
+  notes. It hangs off `mascotWritesInterceptor`, respects `celebrations`, and never covers a
+  mood that is already playing.
+- `mascot/mascot-day-end.service.ts` sees the person off when **the clinic's working day ends**,
+  which comes from the clinic's own schedules: the assignment in force today, and the last slot of
+  this weekday (17:00 if the afternoon slot closes then). It looks at the person's own appointments
+  for today and only if none is still `SCHEDULED` or `PROPOSED` does it play `proud` with a note
+  counting what was completed. It never scolds, says it at most once a day, not more than three
+  hours after closing, and asks the backend silently (a 403 on schedules just means no
+  celebration).
+- While it types into a `textarea` it brings out the clipboard (`task` input of the orb): it reads
+  as writing, not as hopping from field to field.
+- `mascot/skins/season.ts` puts a Christmas hat on it from 1 December to 6 January. It is not a
+  wardrobe accessory, because the backend rejects accessories it does not know; a chosen hat or
+  ears win over it. Off with `localStorage['mascot-season'] = '0'`.
+- Hovering a fruit on the wardrobe shelf plays its happy gesture, so you choose a character and
+  not only a shape.
 - `mascot/mascot-secrets.ts` installs `window.nuti` **only** in dev mode, so setting a skin or
   opening the wardrobe costs one line instead of reproducing a state by hand.
 

@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 
 import { MascotMilestonesService } from './mascot-milestones.service';
+import { MascotReactionsService } from './mascot-reactions.service';
 import { MascotTipsService } from './mascot-tips.service';
 import { mascotWritesInterceptor } from './mascot-writes.interceptor';
 
@@ -29,6 +30,10 @@ describe('el aviso de que algo se ha guardado', () => {
         provideHttpClientTesting(),
         { provide: MascotMilestonesService, useValue: milestones },
         { provide: MascotTipsService, useValue: tips },
+        {
+          provide: MascotReactionsService,
+          useValue: jasmine.createSpyObj<MascotReactionsService>('MascotReactionsService', ['noticeWrite']),
+        },
       ],
     });
     http = TestBed.inject(HttpClient);

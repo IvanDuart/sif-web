@@ -1,6 +1,7 @@
 import { AppointmentDto, AppointmentStatus } from '../../core/api/models/appointment.model';
 import {
   canCancel,
+  canClose,
   canReschedule,
   groupAppointments,
   isActiveAppointment,
@@ -25,6 +26,15 @@ describe('appointment rules', () => {
     expect(isActiveAppointment(appt('c', '2026-12-06T11:50:00Z', 'SCHEDULED'), NOW)).toBeTrue();
     expect(isActiveAppointment(appt('d', '2026-12-01T09:00:00Z', 'SCHEDULED'), NOW)).toBeFalse();
     expect(isActiveAppointment(appt('e', '2026-12-10T09:00:00Z', 'CANCELLED'), NOW)).toBeFalse();
+  });
+
+  it('only a scheduled appointment that already started can be closed', () => {
+    expect(canClose(appt('a', '2026-12-06T11:50:00Z', 'SCHEDULED'), NOW)).toBeTrue();
+    expect(canClose(appt('b', '2026-12-01T09:00:00Z', 'SCHEDULED'), NOW)).toBeTrue();
+    expect(canClose(appt('c', '2026-12-06T12:30:00Z', 'SCHEDULED'), NOW)).toBeFalse();
+    expect(canClose(appt('d', '2026-12-10T09:00:00Z', 'SCHEDULED'), NOW)).toBeFalse();
+    expect(canClose(appt('e', '2026-12-01T09:00:00Z', 'PROPOSED'), NOW)).toBeFalse();
+    expect(canClose(appt('f', '2026-12-01T09:00:00Z', 'COMPLETED'), NOW)).toBeFalse();
   });
 
   it('cancel and reschedule only on upcoming open appointments', () => {

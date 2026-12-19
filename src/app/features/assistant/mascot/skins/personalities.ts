@@ -65,17 +65,17 @@ export const PERSONALITIES: Record<SkinId, Personality> = {
     angry: { move: 'pout', mark: false },
   },
   aguacate: {
-    who: 'Cremoso y equilibrado, siempre de buen humor.',
+    who: 'Bonachón: tarda en alegrarse y en enfadarse, y cuando se enfada sólo resopla.',
     happy: { bits: 'heart', move: 'sway' },
     angry: { move: 'huff', mark: false },
   },
   arandano: {
-    who: 'Pequeño antioxidante lleno de chispa.',
+    who: 'Pequeñajo con genio: salta por todo y se enfada igual de rápido.',
     happy: { bits: 'star', move: 'hop' },
     angry: { move: 'shake', mark: true },
   },
   gota: {
-    who: 'Fresca y cristalina, te recuerda beber agua.',
+    who: 'Inquieta: se contonea cuando está contenta y da pisotones cuando no; es la que más te recuerda beber agua.',
     happy: { bits: 'both', move: 'wiggle' },
     angry: { move: 'stomp', mark: false },
   },

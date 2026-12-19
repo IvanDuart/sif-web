@@ -66,7 +66,8 @@ export class AppointmentService {
     status?: string,
     page = 0,
     size = DEFAULT_PAGE_SIZE,
-    sort: string[] = ['startTime,ASC']
+    sort: string[] = ['startTime,ASC'],
+    context?: HttpContext,
   ): Observable<Page<AppointmentDto>> {
     let params = new HttpParams()
       .set('page', page.toString())
@@ -77,7 +78,7 @@ export class AppointmentService {
     if (status) params = params.set('status', status);
     return this.http.get<Page<AppointmentDto>>(
       `${this.endpoint(tenantId)}/nutritionist/${nutritionistId}`,
-      { params }
+      { params, context }
     );
   }
 

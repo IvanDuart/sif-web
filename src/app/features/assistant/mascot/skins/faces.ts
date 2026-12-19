@@ -7,7 +7,14 @@ import type { SkinId } from './types';
  */
 export interface Face {
   eyes: readonly [readonly [number, number], readonly [number, number]];
+  /**
+   * El color de los ojos. Blanco sobre los cuerpos oscuros y oscuro sobre los
+   * claros (piña, melón, gota): el blanco sobre amarillo o celeste no llegaba
+   * a 2:1 de contraste y en el FAB de 56px los ojos se perdían.
+   */
   colour: string;
+  /** Una seña que la distingue y que lleva siempre puesta, no sólo al sonrojarse. */
+  marks?: 'freckles' | 'cheeks';
 }
 
 export const FACES: Record<SkinId, Face> = {
@@ -30,14 +37,14 @@ export const FACES: Record<SkinId, Face> = {
       [53, 68],
       [90, 68],
     ],
-    colour: '#ffffff',
+    colour: '#5a3a06',
   },
   melon: {
     eyes: [
       [53, 66],
       [90, 66],
     ],
-    colour: '#ffffff',
+    colour: '#2f4a14',
   },
   brocoli: {
     eyes: [
@@ -52,6 +59,8 @@ export const FACES: Record<SkinId, Face> = {
       [90, 62],
     ],
     colour: '#ffffff',
+    // Nerviosa y pecosa.
+    marks: 'freckles',
   },
   semilla: {
     eyes: [
@@ -59,11 +68,13 @@ export const FACES: Record<SkinId, Face> = {
       [90, 86],
     ],
     colour: '#ffffff',
+    // La cría: los mofletes siempre un poco colorados.
+    marks: 'cheeks',
   },
   aguacate: {
     eyes: [
-      [53, 72],
-      [90, 72],
+      [53, 80],
+      [90, 80],
     ],
     colour: '#ffffff',
   },
@@ -76,10 +87,10 @@ export const FACES: Record<SkinId, Face> = {
   },
   gota: {
     eyes: [
-      [53, 74],
-      [90, 74],
+      [53, 86],
+      [90, 86],
     ],
-    colour: '#ffffff',
+    colour: '#0b3954',
   },
 };
 
@@ -106,3 +117,31 @@ export interface EyeState {
 export const OPEN: EyeState = { s: 1, x: 0, y: 0, look: 'bar' };
 export const SHUT: EyeState = { s: 0.25, x: 0, y: 2, look: 'bar' };
 export const ARCH: EyeState = { s: 1, x: 0, y: -1, look: 'arch' };
+
+/** Una pieza de la seña de una cara, en la caja de dibujo 160×160. */
+export interface FaceMark {
+  cx: number;
+  cy: number;
+  rx: number;
+  ry: number;
+}
+
+/**
+ * Dónde van las señas, medidas desde los ojos de cada skin para que caigan
+ * bajo ellos sea cual sea la fruta: tres pecas debajo y hacia fuera de cada
+ * ojo, o un moflete.
+ */
+export function marksOf(face: Face): readonly FaceMark[] {
+  if (!face.marks) return [];
+  return face.eyes.flatMap(([left, top], index) => {
+    const out = index === 0 ? -1 : 1;
+    const cx = left + EYE_CX + out * 6;
+    const cy = top + EYE_H + 7;
+    if (face.marks === 'cheeks') return [{ cx: cx + out * 4, cy: cy - 2, rx: 8, ry: 4.5 }];
+    return [
+      { cx: cx - out * 3, cy, rx: 2.4, ry: 2.4 },
+      { cx: cx + out * 3, cy: cy - 1, rx: 2.4, ry: 2.4 },
+      { cx, cy: cy + 4.5, rx: 2.4, ry: 2.4 },
+    ];
+  });
+}

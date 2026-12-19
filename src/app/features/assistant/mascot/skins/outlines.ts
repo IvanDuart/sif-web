@@ -25,8 +25,6 @@ interface Drawing {
   light: string;
   /** El brillo: [x de la elipse, y, inclinación, x del punto, y, escala]. */
   spot: readonly [number, number, number, number, number, number];
-  /** El disco pálido detrás del cuerpo (ninguno por ahora). */
-  halo: boolean;
 }
 
 export interface Geometry {
@@ -37,8 +35,6 @@ export interface Geometry {
   dark: string;
   light: string;
   spot: readonly number[];
-  /** 0 (ninguno) a 1. */
-  halo: number;
 }
 
 const circle =
@@ -78,11 +74,19 @@ const blob =
  * vecinos), la cintura engordaba y la raíz parecía una patata.
  */
 const cone =
-  (cx: number, yTop: number, rTop: number, yBot: number, rBot: number): Inside =>
+  (
+    cx: number,
+    yTop: number,
+    rTop: number,
+    yBot: number,
+    rBot: number,
+    /** Cómo crece el radio a lo largo del tramo: recto, o abombado si `< 1`. */
+    bulge = 1,
+  ): Inside =>
   (x, y) => {
     const span = yBot - yTop;
     const t = Math.max(0, Math.min(1, (y - yTop) / span));
-    const r = rTop + (rBot - rTop) * t;
+    const r = rTop + (rBot - rTop) * t ** bulge;
     const cy = yTop + t * span;
     return (x - cx) ** 2 + (y - cy) ** 2 <= r * r;
   };
@@ -136,18 +140,25 @@ const CARROT_LIT = cone(75, 65, 33, 124, 10);
 const SEED = blob([80, 66, 22], [80, 102, 40]);
 
 /**
- * Aguacate: pera ancha por la mitad y estrechada arriba, con el hueso y la
- * pulpa como detalle (se recortan al contorno en la plantilla).
+ * Aguacate entero: estrecho arriba y lleno abajo, con los flancos casi rectos
+ * entre una cabeza pequeña y un culo ancho. Antes eran tres `blob` sumados y
+ * pasaba lo de la zanahoria: la suma hinchaba el centro, el contorno llenaba
+ * la caja entera y se leía como una bola, no como un aguacate.
  */
-const AVOCADO = blob([80, 62, 34], [80, 82, 41], [80, 98, 48]);
-const AVOCADO_LIT = blob([74, 58, 25], [74, 78, 32], [74, 94, 38]);
+const AVOCADO = cone(80, 56, 30, 108, 45, 0.9);
+const AVOCADO_LIT = cone(75, 52, 22, 102, 35, 0.9);
 
 /** Arándano: una baya casi redonda, con la coronita estrellada de detalle. */
 const BLUEBERRY = ellipse(80, 90, 50, 46);
 
-/** Gota de agua: estrecha en el pico de arriba y llena abajo. */
-const DROP = blob([80, 60, 32], [80, 78, 40], [80, 96, 48]);
-const DROP_LIT = blob([74, 58, 24], [74, 74, 31], [74, 92, 38]);
+/**
+ * Gota de agua: un pico de verdad arriba y una panza redonda abajo. El radio
+ * crece abombado (`bulge < 1`), así que los flancos salen curvos como los de
+ * una gota y no rectos como los de un cucurucho. Con tres `blob` era un
+ * círculo, y el pico que se pintaba encima quedaba dentro del propio cuerpo.
+ */
+const DROP = cone(80, 30, 1.5, 106, 46, 0.55);
+const DROP_LIT = cone(75, 36, 1, 100, 36, 0.55);
 
 const DRAWINGS: Record<SkinId, Drawing> = {
   manzana: {
@@ -157,7 +168,6 @@ const DRAWINGS: Record<SkinId, Drawing> = {
     dark: '#a82f36',
     light: '#d04048',
     spot: [56, 66, -30, 44, 76, 1],
-    halo: false,
   },
   naranja: {
     centre: [80, 86],
@@ -166,7 +176,6 @@ const DRAWINGS: Record<SkinId, Drawing> = {
     dark: '#d9701a',
     light: '#f3901f',
     spot: [48, 50, -30, 38, 68, 1],
-    halo: false,
   },
   pina: {
     centre: [80, 92],
@@ -175,7 +184,6 @@ const DRAWINGS: Record<SkinId, Drawing> = {
     dark: '#c8921c',
     light: '#edb63a',
     spot: [48, 60, -30, 38, 78, 1],
-    halo: false,
   },
   melon: {
     centre: [80, 90],
@@ -184,7 +192,6 @@ const DRAWINGS: Record<SkinId, Drawing> = {
     dark: '#6f9a3a',
     light: '#9bc45f',
     spot: [46, 58, -30, 36, 76, 1],
-    halo: false,
   },
   brocoli: {
     centre: [80, 88],
@@ -193,7 +200,6 @@ const DRAWINGS: Record<SkinId, Drawing> = {
     dark: '#36713a',
     light: '#54954d',
     spot: [50, 50, -30, 40, 70, 1],
-    halo: false,
   },
   zanahoria: {
     centre: [80, 86],
@@ -202,7 +208,6 @@ const DRAWINGS: Record<SkinId, Drawing> = {
     dark: '#cf5f18',
     light: '#ef8726',
     spot: [44, 52, -30, 38, 62, 1],
-    halo: false,
   },
   semilla: {
     centre: [80, 96],
@@ -211,16 +216,16 @@ const DRAWINGS: Record<SkinId, Drawing> = {
     dark: '#8a6334',
     light: '#b1854c',
     spot: [44, 54, -30, 38, 84, 1],
-    halo: false,
   },
   aguacate: {
     centre: [80, 90],
     inside: AVOCADO,
     lit: AVOCADO_LIT,
-    dark: '#3b6e38',
-    light: '#599852',
-    spot: [48, 56, -30, 38, 74, 1],
-    halo: false,
+    // Verde oliva oscuro: la piel de un aguacate maduro, no el verde del
+    // brócoli, que con la misma silueta redonda los confundía.
+    dark: '#30501f',
+    light: '#527c2e',
+    spot: [64, 48, -40, 54, 70, 0.9],
   },
   arandano: {
     centre: [80, 90],
@@ -229,16 +234,15 @@ const DRAWINGS: Record<SkinId, Drawing> = {
     dark: '#3f4c96',
     light: '#5b6abf',
     spot: [46, 54, -30, 36, 72, 1],
-    halo: false,
   },
   gota: {
     centre: [80, 90],
     inside: DROP,
     lit: DROP_LIT,
-    dark: '#0284c7',
-    light: '#38bdf8',
-    spot: [48, 58, -30, 38, 76, 1],
-    halo: false,
+    dark: '#1680c4',
+    light: '#4cc0f0',
+    // El brillo sube por el flanco hacia el pico, como la luz en el agua.
+    spot: [70, 66, -62, 58, 104, 0.9],
   },
 };
 
@@ -275,7 +279,6 @@ export function geometryOf(id: SkinId): Geometry {
       dark: drawing.dark,
       light: drawing.light,
       spot: drawing.spot,
-      halo: drawing.halo ? 1 : 0,
     };
     measured.set(id, geometry);
   }
@@ -306,7 +309,6 @@ export function mixGeometry(a: Geometry, b: Geometry, t: number): Geometry {
     dark: mixColour(a.dark, b.dark, t),
     light: mixColour(a.light, b.light, t),
     spot: a.spot.map((value, index) => mix(value, b.spot[index], t)),
-    halo: mix(a.halo, b.halo, t),
   };
 }
 
@@ -358,27 +360,57 @@ export function earsOf(geometry: Geometry): readonly Ear[] {
   return [-1, 1].map((side) => {
     const angle = -Math.PI / 2 + side * EAR_SPREAD;
     const radius = radiusAt(geometry.body, angle);
-    const [nx, ny] = [Math.cos(angle), Math.sin(angle)];
-    // La base se apoya en el contorno y se hunde un poco bajo él.
-    const bx = geometry.cx + radius * (1 - EAR_SINK) * nx;
-    const by = geometry.cy + radius * (1 - EAR_SINK) * ny;
-    // La punta se inclina hacia fuera, no recta hacia arriba.
-    const lean = angle + side * EAR_LEAN;
-    const [ux, uy] = [Math.cos(lean), Math.sin(lean)];
-    const [tx, ty] = [-uy, ux];
-    const rise = radius * EAR_RISE;
-    const half = radius * EAR_HALF;
-
-    const point = (along: number, across: number) =>
-      `${(bx + ux * rise * along + tx * across).toFixed(2)} ${(by + uy * rise * along + ty * across).toFixed(2)}`;
-    const triangle = (from: number, to: number, width: number) =>
-      `M${point(from, -width)}L${point(to, 0)}L${point(from, width)}Z`;
-
-    return {
-      outer: triangle(0, 1, half),
-      inner: triangle(0.28, 0.72, half * 0.48),
-    };
+    // Las esquinas de la base tienen que quedar dentro del cuerpo. En una
+    // cabeza ancha basta con el hundimiento de siempre; en una estrecha y muy
+    // curvada (el aguacate) el borde cae enseguida y las esquinas asomarían
+    // por fuera, así que se hunde un poco más hasta que entren.
+    let ear = earAt(geometry, side, angle, radius, EAR_SINK);
+    for (let sink = EAR_SINK + 0.03; !ear.seated && sink <= 0.4; sink += 0.03) {
+      ear = earAt(geometry, side, angle, radius, sink);
+    }
+    return { outer: ear.outer, inner: ear.inner };
   });
+}
+
+/** `true` si el punto cae dentro del contorno medido. */
+function insideBody(geometry: Geometry, x: number, y: number): boolean {
+  const angle = Math.atan2(y - geometry.cy, x - geometry.cx);
+  return Math.hypot(x - geometry.cx, y - geometry.cy) < radiusAt(geometry.body, angle) - 0.5;
+}
+
+function earAt(
+  geometry: Geometry,
+  side: number,
+  angle: number,
+  radius: number,
+  sink: number,
+): Ear & { seated: boolean } {
+  const [nx, ny] = [Math.cos(angle), Math.sin(angle)];
+  // La base se apoya en el contorno y se hunde un poco bajo él.
+  const bx = geometry.cx + radius * (1 - sink) * nx;
+  const by = geometry.cy + radius * (1 - sink) * ny;
+  // La punta se inclina hacia fuera, no recta hacia arriba.
+  const lean = angle + side * EAR_LEAN;
+  const [ux, uy] = [Math.cos(lean), Math.sin(lean)];
+  const [tx, ty] = [-uy, ux];
+  // La punta sale lo mismo por encima del borde, se hunda lo que se hunda.
+  const rise = radius * (EAR_RISE + sink - EAR_SINK);
+  const half = radius * EAR_HALF;
+
+  const at = (along: number, across: number) =>
+    [bx + ux * rise * along + tx * across, by + uy * rise * along + ty * across] as const;
+  const point = (along: number, across: number) => {
+    const [x, y] = at(along, across);
+    return `${x.toFixed(2)} ${y.toFixed(2)}`;
+  };
+  const triangle = (from: number, to: number, width: number) =>
+    `M${point(from, -width)}L${point(to, 0)}L${point(from, width)}Z`;
+
+  return {
+    outer: triangle(0, 1, half),
+    inner: triangle(0.28, 0.72, half * 0.48),
+    seated: [at(0, -half), at(0, half)].every(([x, y]) => insideBody(geometry, x, y)),
+  };
 }
 
 /**
@@ -446,4 +478,21 @@ export function tapeOf(geometry: Geometry, eyeTop: number): MeasuringTape {
     return `M${x.toFixed(1)} ${(y - 3).toFixed(1)} V${(y + 3).toFixed(1)}`;
   });
   return { d, ticks };
+}
+
+/**
+ * La flor, prendida en el contorno de cada skin como las orejas.
+ *
+ * Iba en un punto fijo de la caja (`translate(104 36)`): sobre la manzana caía
+ * bien, pero flotaba en el aire junto a la zanahoria y se hundía en el cuerpo
+ * del aguacate. Aquí se mide el contorno arriba a la derecha —fuera del tallo
+ * y del penacho— y el centro de la flor se apoya justo en el borde.
+ */
+const FLOWER_ANGLE = -Math.PI / 2 + 0.78;
+
+export function flowerOf(geometry: Geometry): { transform: string } {
+  const radius = radiusAt(geometry.body, FLOWER_ANGLE);
+  const x = geometry.cx + radius * 0.96 * Math.cos(FLOWER_ANGLE);
+  const y = geometry.cy + radius * 0.96 * Math.sin(FLOWER_ANGLE);
+  return { transform: `translate(${x.toFixed(2)} ${y.toFixed(2)})` };
 }
