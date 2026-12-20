@@ -18,10 +18,18 @@ import { PageHeader } from '../../shared/ui/page-header';
 import { EmptyState } from '../../shared/ui/empty-state';
 import { QuickScheduleDialog, QuickScheduleDialogData } from '../appointments/quick-schedule.dialog';
 import { CancelAppointmentDialog } from './cancel-appointment.dialog';
+import { WaitlistService } from '../../core/api/services/waitlist.api';
+import { WaitlistEntryDto, WaitlistOfferDto } from '../../core/api/models/waitlist.model';
+import { isOfferGone, resolveWaitlistError } from '../../core/api/waitlist-errors';
+import { ConfirmService } from '../../core/ui';
+import { WaitlistEntryDialog, WaitlistEntryDialogData } from '../../shared/waitlist/waitlist-entry.dialog';
+import { summarizeEntry } from '../../shared/waitlist/waitlist-format';
+import { currentDateLocale } from '../../shared/utils/date';
 import {
   canCancel,
   canReschedule,
   groupAppointments,
+  isActiveAppointment,
   knownNutritionistId,
   statusAppearance,
   statusKey,
@@ -51,6 +59,15 @@ export default class MyAppointmentsPage implements OnInit {
   private readonly branding = inject(BrandingStore);
   private readonly notificationStream = inject(NotificationStreamService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly waitlist = inject(WaitlistService);
+  private readonly confirm = inject(ConfirmService);
+
+  // ── Lista de espera (P10) ─────────────────────────────────────────────
+  /** Su entrada en espera, si la tiene (solo puede haber una por centro). */
+  readonly waitlistEntry = signal<WaitlistEntryDto | null>(null);
+  /** Huecos que le han ofrecido y aún no ha contestado. */
+  readonly offers = signal<WaitlistOfferDto[]>([]);
+  readonly respondingId = signal<string | null>(null);
 
   readonly state = signal<'loading' | 'error' | 'ready'>('loading');
   readonly appointments = signal<AppointmentDto[]>([]);
@@ -73,9 +90,15 @@ export default class MyAppointmentsPage implements OnInit {
     this.notificationStream.notifications$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((notification) => {
-        if (notification.data?.type?.startsWith('APPOINTMENT_')) this.load(false);
+        const type = notification.data?.type ?? '';
+        if (type.startsWith('APPOINTMENT_')) this.load(false);
+        if (type.startsWith('WAITLIST_')) this.loadWaitlist();
       });
-    this.notificationStream.reconnected$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.load(false));
+    this.notificationStream.reconnected$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.load(false);
+      this.loadWaitlist();
+    });
+    this.loadWaitlist();
   }
 
   load(showSpinner = true): void {
@@ -148,5 +171,125 @@ export default class MyAppointmentsPage implements OnInit {
           },
         });
       });
+  }
+
+  // ── Lista de espera (P10) ─────────────────────────────────────────────
+
+  loadWaitlist(): void {
+    const tenantId = this.tenantCtx.currentTenantId();
+    if (!tenantId) return;
+    this.waitlist.list(tenantId).subscribe({
+      next: (entries) => this.waitlistEntry.set(entries[0] ?? null),
+      error: () => this.waitlistEntry.set(null),
+    });
+    this.waitlist.myOffers(tenantId).subscribe({
+      next: (offers) => this.offers.set(offers),
+      error: () => this.offers.set([]),
+    });
+  }
+
+  /** Apuntarse o cambiar sus preferencias. */
+  openWaitlistEntry(): void {
+    const appointments = this.appointments();
+    const known = knownNutritionistId(appointments);
+    const knownName = known ? appointments.find((a) => a.nutritionistId === known)?.nutritionistName : null;
+    const entry = this.waitlistEntry();
+    this.modal
+      .open<WaitlistEntryDto | undefined, WaitlistEntryDialogData>(WaitlistEntryDialog, {
+        label: this.transloco.translate(entry ? 'waitlist.edit_mine_title' : 'waitlist.join_title'),
+        size: 'm',
+        data: {
+          entry,
+          staff: false,
+          activeAppointments: appointments.filter((a) => isActiveAppointment(a)),
+          knownNutritionist: known && knownName ? { id: known, name: knownName } : null,
+        },
+      })
+      .subscribe((saved) => {
+        if (saved) this.waitlistEntry.set(saved);
+      });
+  }
+
+  leaveWaitlist(): void {
+    const tenantId = this.tenantCtx.currentTenantId();
+    const entry = this.waitlistEntry();
+    if (!tenantId || !entry) return;
+    this.confirm
+      .confirm({
+        label: this.transloco.translate('waitlist.leave'),
+        content: this.transloco.translate('waitlist.leave_confirm'),
+        yes: this.transloco.translate('waitlist.leave'),
+        no: this.transloco.translate('common.cancel'),
+      })
+      .subscribe((confirmed) => {
+        if (!confirmed) return;
+        this.waitlist.remove(tenantId, entry.id).subscribe({
+          next: () => {
+            this.notify.success(this.transloco.translate('waitlist.left'));
+            this.loadWaitlist();
+          },
+          error: (err) =>
+            this.notify.error(resolveWaitlistError(err, 'waitlist.save_error', (key) => this.transloco.translate(key))),
+        });
+      });
+  }
+
+  /** Aceptar un hueco: gana el primero. Si otro fue antes, se avisa y se recarga. */
+  acceptOffer(offer: WaitlistOfferDto): void {
+    const tenantId = this.tenantCtx.currentTenantId();
+    if (!tenantId) return;
+    this.respondingId.set(offer.id);
+    this.waitlist.accept(tenantId, offer.id).subscribe({
+      next: () => {
+        this.respondingId.set(null);
+        this.notify.success(this.transloco.translate('waitlist.accepted', { date: this.formatOfferSlot(offer) }));
+        this.load(false);
+        this.loadWaitlist();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.respondingId.set(null);
+        this.loadWaitlist();
+        this.notify.error(
+          isOfferGone(err)
+            ? this.transloco.translate('waitlist.error_offer_not_available')
+            : resolveWaitlistError(err, 'waitlist.accept_error', (key) => this.transloco.translate(key))
+        );
+      },
+    });
+  }
+
+  declineOffer(offer: WaitlistOfferDto): void {
+    const tenantId = this.tenantCtx.currentTenantId();
+    if (!tenantId) return;
+    this.respondingId.set(offer.id);
+    this.waitlist.decline(tenantId, offer.id).subscribe({
+      next: () => {
+        this.respondingId.set(null);
+        this.loadWaitlist();
+      },
+      error: (err) => {
+        this.respondingId.set(null);
+        this.loadWaitlist();
+        this.notify.error(resolveWaitlistError(err, 'waitlist.accept_error', (key) => this.transloco.translate(key)));
+      },
+    });
+  }
+
+  waitlistSummary(entry: WaitlistEntryDto): string {
+    return summarizeEntry(entry, (key, params) => this.transloco.translate(key, params), currentDateLocale());
+  }
+
+  formatOfferSlot(offer: WaitlistOfferDto): string {
+    const start = new Date(offer.startTime);
+    const end = new Date(offer.endTime);
+    const day = start.toLocaleDateString(currentDateLocale(), { weekday: 'long', day: 'numeric', month: 'long' });
+    const hour = (d: Date) => d.toLocaleTimeString(currentDateLocale(), { hour: '2-digit', minute: '2-digit' });
+    return `${day}, ${hour(start)}–${hour(end)}`;
+  }
+
+  formatShortDate(iso: string): string {
+    return new Date(iso).toLocaleString(currentDateLocale(), {
+      day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
+    });
   }
 }

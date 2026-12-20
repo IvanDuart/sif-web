@@ -110,6 +110,12 @@
         Punto de entrada único: con permiso para gestionar notas el diálogo
         ofrece cita, recordatorio o bloqueo; sin él va directo a la cita.
       -->
+      @if (canManageAppointments()) {
+        <button tuiButton appearance="secondary" size="m" type="button" (click)="openWaitlist()">
+          <i class="fa-solid fa-hourglass-half mr-1" aria-hidden="true"></i>
+          {{ t('waitlist.title') }}
+        </button>
+      }
       <button tuiButton appearance="primary" size="m" type="button" data-mascot-point="agenda-new" (click)="showCreateDialog()">
         <i class="fa-solid fa-plus mr-1" aria-hidden="true"></i>
         {{ canManageNotes() ? t('calendar_notes.create_entry') : t('appointments.new_appointment') }}

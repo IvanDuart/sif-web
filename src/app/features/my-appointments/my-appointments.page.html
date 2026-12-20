@@ -54,6 +54,54 @@
           </div>
         }
 
+        <!-- Lista de espera (P10): huecos ofrecidos primero, que caducan. -->
+        @for (offer of offers(); track offer.id) {
+          <div class="flex flex-wrap items-center gap-3 rounded-md border border-ok bg-ok-soft px-4 py-3 text-sm" role="status">
+            <i class="fa-solid fa-bolt text-ok-text" aria-hidden="true"></i>
+            <div class="min-w-0 flex-1">
+              <p class="font-medium text-surface-900 dark:text-surface-0">{{ t('waitlist.offer_received_title') }}</p>
+              <p class="mt-0.5 text-surface-700 dark:text-surface-300">
+                {{ t('waitlist.offer_received_desc', { date: formatOfferSlot(offer), name: offer.nutritionistName }) }}
+              </p>
+            </div>
+            @if (canWrite()) {
+              <div class="flex gap-2">
+                <button type="button" tuiButton appearance="flat" size="s" [disabled]="respondingId() !== null" (click)="declineOffer(offer)">
+                  {{ t('waitlist.decline') }}
+                </button>
+                <button type="button" tuiButton appearance="primary" size="s" [disabled]="respondingId() !== null" (click)="acceptOffer(offer)">
+                  {{ respondingId() === offer.id ? t('common.loading') : t('waitlist.accept') }}
+                </button>
+              </div>
+            }
+          </div>
+        }
+
+        @if (waitlistEntry(); as entry) {
+          <section class="data-card flex flex-wrap items-start gap-3" aria-labelledby="myWaitlist">
+            <i class="fa-solid fa-hourglass-half mt-0.5 text-surface-400" aria-hidden="true"></i>
+            <div class="min-w-0 flex-1">
+              <h2 id="myWaitlist" class="text-sm font-semibold text-surface-900 dark:text-surface-0">{{ t('waitlist.on_list_title') }}</h2>
+              <p class="mt-0.5 text-[13px] text-surface-500">{{ waitlistSummary(entry) }}</p>
+              @if (entry.appointmentStartTime) {
+                <p class="text-[13px] text-surface-400">{{ t('waitlist.wants_to_advance', { date: formatShortDate(entry.appointmentStartTime) }) }}</p>
+              }
+            </div>
+            @if (canWrite()) {
+              <div class="flex gap-2">
+                <button type="button" tuiButton appearance="flat" size="s" (click)="leaveWaitlist()">{{ t('waitlist.leave') }}</button>
+                <button type="button" tuiButton appearance="secondary" size="s" (click)="openWaitlistEntry()">{{ t('common.edit') }}</button>
+              </div>
+            }
+          </section>
+        } @else if (canWrite()) {
+          <div class="flex flex-wrap items-center gap-3 rounded-md border border-line px-4 py-3 text-sm">
+            <i class="fa-solid fa-hourglass-half text-surface-400" aria-hidden="true"></i>
+            <p class="min-w-0 flex-1 text-surface-600 dark:text-surface-300">{{ t('waitlist.join_hint') }}</p>
+            <button type="button" tuiButton appearance="secondary" size="s" (click)="openWaitlistEntry()">{{ t('waitlist.join') }}</button>
+          </div>
+        }
+
         @if (groups().upcoming.length === 0 && groups().past.length === 0) {
           <div class="data-card">
             <app-empty-state icon="fa-regular fa-calendar" [title]="t('my_appointments.empty_title')" [description]="t('my_appointments.empty_desc')" />

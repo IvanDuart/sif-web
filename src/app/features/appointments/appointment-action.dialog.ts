@@ -24,6 +24,7 @@ import { appointmentStatusSurface } from '../assistant/mascot/fill/surfaces/appo
 import { AppointmentStatusChange, AppointmentStatusChangeService } from '../../shared/appointments/appointment-status-change';
 import { currentDateLocale } from '../../shared/utils/date';
 import { canClose } from '../../shared/appointments/appointment-rules';
+import { WaitlistSuggestService } from './waitlist/waitlist-suggest.service';
 
 @Component({
   selector: 'app-appointment-action-dialog',
@@ -42,6 +43,7 @@ export class AppointmentActionDialog implements OnInit {
   private readonly permissionsService = inject(PermissionsService);
   private readonly scheduleAvailability = inject(ScheduleAvailabilityService);
   private readonly statusChange = inject(AppointmentStatusChangeService);
+  private readonly waitlistSuggest = inject(WaitlistSuggestService);
 
   canManage = computed(() => this.permissionsService.has('MANAGE_APPOINTMENTS'));
   /** Cancelar esta y las siguientes: solo citas activas de una serie (P9). */
@@ -333,6 +335,10 @@ export class AppointmentActionDialog implements OnInit {
       }
       this.context.$implicit.next(true);
       this.context.$implicit.complete();
+      // P10: el hueco que deja una cita cancelada puede ir a la lista de espera.
+      if (status === 'CANCELLED' && this.canManage()) {
+        this.waitlistSuggest.suggestAfterCancel(this.appointment);
+      }
     });
   }
 

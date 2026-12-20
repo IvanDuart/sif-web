@@ -45,6 +45,7 @@ import { AppointmentFormDialog } from './appointment-form.dialog';
 import { AppointmentActionDialog } from './appointment-action.dialog';
 import { CreateEntryDialog, CreateEntryDialogData, CreateEntryResult } from './create-entry.dialog';
 import { CalendarNoteDetailDialog, CalendarNoteDetailData } from './calendar-note-detail.dialog';
+import { WaitlistDialog } from './waitlist/waitlist.dialog';
 import { CalendarNoteService } from '../../core/api/services/calendar-note.api';
 import { NotificationStreamService } from '../../core/api/services/notification-stream.service';
 import { CalendarNoteDto } from '../../core/api/models/calendar-note.model';
@@ -226,6 +227,8 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
    */
   canViewNotes = computed(() => this.permissions.has('VIEW_CALENDAR_NOTES'));
   canManageNotes = computed(() => this.permissions.has('MANAGE_CALENDAR_NOTES'));
+  /** Lista de espera (P10): solo el staff que gestiona citas. */
+  canManageAppointments = computed(() => this.permissions.has('MANAGE_APPOINTMENTS'));
 
   todayAppointments = signal<AppointmentDto[]>([]);
   weekAppointments = signal<AppointmentDto[]>([]);
@@ -1110,6 +1113,19 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
       } else if (result === 'NOTE') {
         this.loadWeekNotes();
       }
+    });
+  }
+
+  /** Lista de espera del centro (P10). Al cerrarla se recarga por si se aceptó algún hueco. */
+  openWaitlist() {
+    this.modal.open<void>(WaitlistDialog, {
+      label: this.transloco.translate('waitlist.title'),
+      size: 'l',
+    }).subscribe({
+      complete: () => {
+        this.loadTodayAppointments();
+        this.loadWeekAppointments();
+      },
     });
   }
 
