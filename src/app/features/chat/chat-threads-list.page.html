@@ -103,7 +103,7 @@
           <div class="thread-side">
             @if (thread.lastMessageAt) {
               <time class="thread-time" [attr.datetime]="thread.lastMessageAt">
-                {{ thread.lastMessageAt | date: 'short' }}
+                {{ thread.lastMessageAt | date: 'd MMM y, HH:mm' }}
               </time>
             }
             @if (!readOnly()) {

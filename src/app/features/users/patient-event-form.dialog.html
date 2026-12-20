@@ -1,7 +1,7 @@
 <div *transloco="let t">
   <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4 mt-2">
     <div class="flex flex-col gap-1.5">
-      <label for="eventTitle" class="text-sm font-medium text-surface-700">{{ t('patient_events.title_field') }}</label>
+      <label for="eventTitle" class="text-sm font-medium text-surface-700 dark:text-surface-200">{{ t('patient_events.title_field') }}</label>
       <input
         id="eventTitle"
         type="text"
@@ -12,7 +12,7 @@
     </div>
 
     <div class="flex flex-col gap-1.5">
-      <label for="eventDescription" class="text-sm font-medium text-surface-700">{{ t('patient_events.description') }}</label>
+      <label for="eventDescription" class="text-sm font-medium text-surface-700 dark:text-surface-200">{{ t('patient_events.description') }}</label>
       <textarea
         id="eventDescription"
         formControlName="description"

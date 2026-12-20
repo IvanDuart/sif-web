@@ -41,7 +41,7 @@
                   </span>
                 </span>
                 @if (thread.lastMessageAt) {
-                  <span class="text-xs tabular-nums text-surface-400">{{ thread.lastMessageAt | date: 'shortDate' }}</span>
+                  <span class="text-xs tabular-nums text-surface-400">{{ thread.lastMessageAt | date: 'mediumDate' }}</span>
                 }
                 @if (thread.unreadCount > 0) {
                   <span tuiBadge appearance="accent" size="s">{{ thread.unreadCount }}</span>

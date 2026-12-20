@@ -207,7 +207,7 @@
               }
               <span class="bell-item-date">
                 <i class="fa-regular fa-clock" aria-hidden="true"></i>
-                {{ item.createdAt | date: 'short' }}
+                {{ item.createdAt | date: 'd MMM y, HH:mm' }}
               </span>
               <span class="mt-1.5 flex items-center gap-3">
                 @if (!item.readAt) {

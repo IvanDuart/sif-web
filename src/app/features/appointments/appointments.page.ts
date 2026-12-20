@@ -31,7 +31,7 @@ import type {
   EventMountArg,
   EventSourceInput,
 } from '@fullcalendar/core';
-import { EMPTY, expand, reduce } from 'rxjs';
+import { EMPTY, Observable, expand, forkJoin, map, of, reduce } from 'rxjs';
 import { SkeletonComponent } from 'boneyard-js/angular';
 
 import { TenantContextService } from '../../core/tenant/tenant-context.service';
@@ -62,8 +62,10 @@ import {
 } from '../../shared/utils/status-colors';
 import { hexToRgba } from '../../shared/utils/chart-config';
 import { ModalService, NotificationService } from '../../core/ui';
-import { TuiButton, TuiInput, TuiTextfield } from '@taiga-ui/core';
-import { TuiAvatar, TuiChip, TuiSegmented } from '@taiga-ui/kit';
+import { TuiButton, TuiDropdown, TuiInput, TuiLabel, TuiTextfield } from '@taiga-ui/core';
+import { TuiAvatar, TuiChevron, TuiChip, TuiDataListWrapper, TuiSegmented, TuiSelect } from '@taiga-ui/kit';
+import { UserTenantRoleService } from '../../core/api/services/user-tenant-role.api';
+import type { Page } from '../../core/api/models/page.model';
 import { ScheduleAvailabilityService } from '../../core/api/services/schedule-availability.service';
 
 /** Vistas soportadas, en el orden del conmutador Día/Semana/Mes. */
@@ -124,6 +126,20 @@ const ALL_LAYERS_VISIBLE: AgendaLayers = { appointments: true, reminders: true, 
 
 /** Igual que la vista, la elección dura lo que dure la pestaña. */
 const LAYERS_STORAGE_KEY = 'appointments:layers';
+
+/**
+ * De quién es la agenda que se mira: la propia, la de todo el centro o la de
+ * un profesional concreto (su id). Solo quien administra el centro puede salir
+ * de la propia; para el resto siempre es `me`.
+ */
+type AgendaScope = 'me' | 'all' | string;
+
+const SCOPE_STORAGE_KEY = 'appointments:scope';
+
+interface StaffOption {
+  id: string;
+  label: string;
+}
 
 function resolveInitialLayers(): AgendaLayers {
   if (typeof sessionStorage === 'undefined') return { ...ALL_LAYERS_VISIBLE };
@@ -197,6 +213,11 @@ function normalizeForSearch(value: string): string {
     TuiInput,
     TuiSegmented,
     TuiTextfield,
+    TuiSelect,
+    TuiChevron,
+    TuiDropdown,
+    TuiDataListWrapper,
+    TuiLabel,
   ],
   templateUrl: './appointments.page.html',
 })
@@ -213,6 +234,7 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
   private readonly permissions = inject(PermissionsService);
   private readonly notificationStream = inject(NotificationStreamService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly userRoleService = inject(UserTenantRoleService);
 
   @ViewChild('calendar') calendarComponent?: FullCalendarComponent;
   @ViewChild('patientSearchBox') patientSearchBox?: ElementRef<HTMLElement>;
@@ -229,6 +251,51 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
   canManageNotes = computed(() => this.permissions.has('MANAGE_CALENDAR_NOTES'));
   /** Lista de espera (P10): solo el staff que gestiona citas. */
   canManageAppointments = computed(() => this.permissions.has('MANAGE_APPOINTMENTS'));
+
+  /**
+   * Ver la agenda de otros profesionales o la del centro entero es cosa de
+   * quien administra el centro. El backend deja leer la de cualquiera con
+   * `VIEW_APPOINTMENTS`; aquí se decide quién ve el selector.
+   */
+  canViewCentreAgenda = computed(() => this.permissions.has('MANAGE_TENANT'));
+
+  readonly staff = signal<StaffOption[]>([]);
+  readonly agendaScope = signal<AgendaScope>(this.resolveInitialScope());
+
+  /** Valores del selector, en orden: la propia, el centro y cada profesional. */
+  readonly scopeOptions = computed<AgendaScope[]>(() => [
+    'me',
+    'all',
+    ...this.staff().map(s => s.id).filter(id => id !== this.currentUserId()),
+  ]);
+
+  readonly scopeStringify = (scope: AgendaScope): string => {
+    if (scope === 'me') return this.transloco.translate('appointments.scope_me');
+    if (scope === 'all') return this.transloco.translate('appointments.scope_all');
+    return this.staffName(scope);
+  };
+
+  /** Nombre del profesional elegido, o vacío si la agenda es la propia o la del centro. */
+  readonly scopeName = computed(() => {
+    const scope = this.agendaScope();
+    return scope === 'me' || scope === 'all' ? '' : this.staffName(scope);
+  });
+
+  /** Las notas y bloqueos son privados de su autor: solo encajan en la agenda propia. */
+  readonly isOwnAgenda = computed(() => this.agendaScope() === 'me');
+
+  /** Ids cuyas citas se piden. En «todo el centro», todos los profesionales. */
+  private readonly scopeIds = computed<string[]>(() => {
+    const scope = this.agendaScope();
+    const me = this.currentUserId();
+    if (scope === 'me') return me ? [me] : [];
+    if (scope === 'all') {
+      const ids = new Set(this.staff().map(s => s.id));
+      if (me) ids.add(me);
+      return [...ids];
+    }
+    return [scope];
+  });
 
   todayAppointments = signal<AppointmentDto[]>([]);
   weekAppointments = signal<AppointmentDto[]>([]);
@@ -477,6 +544,7 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.computeDateRanges();
+    this.loadStaff();
     if (this.canViewAppointments() && this.currentUserId()) {
       this.loadTodayAppointments();
     }
@@ -697,13 +765,78 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
     this.weekEnd = endOfWeek.toISOString();
   }
 
+  // ── Alcance de la agenda ───────────────────────────────────────────────
+
+  private resolveInitialScope(): AgendaScope {
+    if (typeof sessionStorage === 'undefined') return 'me';
+    return sessionStorage.getItem(SCOPE_STORAGE_KEY) || 'me';
+  }
+
+  setAgendaScope(scope: AgendaScope | null) {
+    const next = scope || 'me';
+    if (next === this.agendaScope()) return;
+    this.agendaScope.set(next);
+    if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(SCOPE_STORAGE_KEY, next);
+    this.loadTodayAppointments();
+    this.loadWeekAppointments();
+    this.buildCalendarEvents();
+  }
+
+  private staffName(id: string): string {
+    return this.staff().find(s => s.id === id)?.label ?? '';
+  }
+
+  /** Profesionales del centro, solo si se puede elegir entre ellos. */
+  private loadStaff() {
+    const tenantId = this.tenantCtx.currentTenantId();
+    if (!tenantId || !this.canViewCentreAgenda()) {
+      // Un alcance guardado de otra sesión con más permisos no vale aquí.
+      if (this.agendaScope() !== 'me') this.agendaScope.set('me');
+      return;
+    }
+    this.userRoleService.getUsersByTenantAndType(tenantId, 'STAFF', { size: 100 }).subscribe({
+      next: (res) => {
+        const options = (res.content ?? [])
+          .map(u => ({ id: u.id, label: `${u.firstName ?? ''} ${u.lastName ?? ''}`.trim() }))
+          .sort((a, b) => a.label.localeCompare(b.label));
+        this.staff.set(options);
+        const scope = this.agendaScope();
+        if (scope !== 'me' && scope !== 'all' && !options.some(o => o.id === scope)) {
+          this.setAgendaScope('me');
+        } else if (scope !== 'me') {
+          // «Todo el centro» necesitaba la lista para saber a quién pedir.
+          this.loadTodayAppointments();
+          this.loadWeekAppointments();
+        }
+      },
+    });
+  }
+
+  /**
+   * Citas del alcance elegido en un rango. Sin endpoint de centro, «todo el
+   * centro» pide la agenda de cada profesional en paralelo y las une.
+   */
+  private fetchScopedAppointments(tenantId: string, from: string, to: string): Observable<AppointmentDto[]> {
+    const ids = this.scopeIds();
+    if (ids.length === 0) return of([]);
+    return forkJoin(
+      ids.map(id => this.appointmentService.getByNutritionist(tenantId, id, from, to, undefined, 0, 200))
+    ).pipe(
+      map((pages: Page<AppointmentDto>[]) =>
+        pages
+          .flatMap(p => p?.content ?? [])
+          .sort((a, b) => a.startTime.localeCompare(b.startTime))
+      )
+    );
+  }
+
   private loadTodayAppointments() {
     const tenantId = this.tenantCtx.currentTenantId();
     if (!tenantId) return;
     this.loadingToday.set(true);
-    this.appointmentService.getByNutritionist(tenantId, this.currentUserId(), this.todayStart, this.todayEnd).subscribe({
-      next: (res) => {
-        this.todayAppointments.set(res?.content ?? []);
+    this.fetchScopedAppointments(tenantId, this.todayStart, this.todayEnd).subscribe({
+      next: (appointments) => {
+        this.todayAppointments.set(appointments);
         this.loadingToday.set(false);
       },
       error: () => this.loadingToday.set(false)
@@ -718,9 +851,9 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
     // Cualquier recarga (alta, cambio de estado, aviso remoto) puede cambiar
     // quién tiene cita pendiente: el buscador vuelve a pedirlas al usarse.
     this.invalidateUpcoming();
-    this.appointmentService.getByNutritionist(tenantId, userId, this.weekStart, this.weekEnd).subscribe({
-      next: (res) => {
-        this.weekAppointments.set(res?.content ?? []);
+    this.fetchScopedAppointments(tenantId, this.weekStart, this.weekEnd).subscribe({
+      next: (appointments) => {
+        this.weekAppointments.set(appointments);
         this.buildCalendarEvents();
         this.loadingWeek.set(false);
       },
@@ -820,7 +953,7 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
       const baseColor = a.typeColor || statusColor(a.status);
       events.push({
         id: a.id,
-        title: a.patientName ?? this.transloco.translate('appointments.no_patient'),
+        title: this.eventTitle(a),
         start: a.startTime,
         end: a.endTime,
         backgroundColor: hexToRgba(baseColor, 0.15),
@@ -838,11 +971,19 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
       });
     });
 
-    this.weekNotes()
+    // Las notas son del usuario conectado: mezcladas con la agenda de otro
+    // profesional parecerían suyas.
+    (this.isOwnAgenda() ? this.weekNotes() : [])
       .filter(note => (note.type === 'TIME_BLOCK' ? layers.blocks : layers.reminders))
       .forEach(note => events.push(this.buildNoteEvent(note)));
 
     this.calendarEvents.set(events);
+  }
+
+  /** En «todo el centro» cada cita lleva su profesional, o no se sabría de quién es. */
+  private eventTitle(a: AppointmentDto): string {
+    const patient: string = a.patientName || this.transloco.translate<string>('appointments.no_patient');
+    return this.agendaScope() === 'all' && a.nutritionistName ? `${patient} · ${a.nutritionistName}` : patient;
   }
 
   /**
@@ -1135,7 +1276,7 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
       {
         label: this.transloco.translate('appointments.schedule_new'),
         size: null,
-        data: { nutritionistId: this.currentUserId(), startTime: prefilledDate }
+        data: { nutritionistId: this.prefillNutritionistId(), startTime: prefilledDate }
       }
     ).subscribe((result) => {
       if (result) {
@@ -1143,6 +1284,12 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
         this.loadWeekAppointments();
       }
     });
+  }
+
+  /** Mirando la agenda de un profesional, la cita nueva es para él. */
+  private prefillNutritionistId(): string {
+    const scope = this.agendaScope();
+    return scope === 'me' || scope === 'all' ? this.currentUserId() : scope;
   }
 
   getStatusLabel(status: string): string {

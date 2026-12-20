@@ -689,39 +689,6 @@ tui-toast {
 }
 
 /* ─────────────────────────────────────────────
-   EDITOR EN LÍNEA (tabla editable)
-   Las rejillas editables (p. ej. la lista de la compra) siguen usando
-   controles nativos: un tui-textfield por celda rompería la retícula y el
-   alto de fila. Estas reglas replican el campo de Taiga con los tokens de
-   la Guía, incluido el foco.
-   ───────────────────────────────────────────── */
-.field-inline {
-  display: block;
-  width: 100%;
-  min-block-size: 2.5rem;
-  padding: 0.5rem 0.625rem;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--line-strong);
-  background: var(--sunken);
-  color: var(--ink);
-  font-size: 0.8125rem;
-  font-family: inherit;
-  line-height: 1.25rem;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
-  outline: none;
-
-  &:focus {
-    border-color: var(--primary);
-    background: var(--surface);
-    box-shadow: 0 0 0 3px var(--primary-soft);
-  }
-}
-
-.dark .field-inline:focus {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 30%, transparent);
-}
-
-/* ─────────────────────────────────────────────
    FIX: Taiga UI 5 tuiIconButton + FontAwesome
    tuiIconButton sets font-size: 0 !important which
    collapses FontAwesome icons that use em units.

@@ -7,7 +7,16 @@
       >
         {{ t('appointments.title_agenda') }}
       </h1>
-      <p class="mt-1.5 text-[13px] tabular-nums text-surface-400">{{ rangeLabel() }}</p>
+      <p class="mt-1.5 text-[13px] tabular-nums text-surface-500 dark:text-surface-400">
+        <span class="font-medium text-surface-900 dark:text-surface-0" data-testid="agenda-scope-caption">
+          @switch (agendaScope()) {
+            @case ('me') { {{ t('appointments.scope_showing_me') }} }
+            @case ('all') { {{ t('appointments.scope_showing_all') }} }
+            @default { {{ t('appointments.scope_showing_other', { name: scopeName() }) }} }
+          }
+        </span>
+        · {{ rangeLabel() }}
+      </p>
       <p class="mt-1.5 text-[13px] text-surface-500">
         <i class="fa-regular fa-clock mr-1" aria-hidden="true"></i>
         {{ t('appointments.schedule_today') }}
@@ -16,6 +25,20 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-2.5 xl:ml-auto">
+      <!-- De quién es la agenda: solo quien administra el centro puede cambiarla -->
+      @if (canViewCentreAgenda()) {
+        <tui-textfield class="w-full sm:w-56" tuiChevron [stringify]="scopeStringify" [tuiTextfieldCleaner]="false">
+          <label tuiLabel for="agendaScope">{{ t('appointments.scope_label') }}</label>
+          <input
+            id="agendaScope"
+            tuiSelect
+            [ngModel]="agendaScope()"
+            (ngModelChange)="setAgendaScope($event)"
+          />
+          <tui-data-list-wrapper *tuiDropdown [items]="scopeOptions()" />
+        </tui-textfield>
+      }
+
       <!-- Buscador de pacientes: lleva al día de su próxima cita -->
       <div #patientSearchBox class="relative w-full sm:w-64">
         <tui-textfield class="w-full" iconStart="@tui.search">
@@ -131,7 +154,7 @@
         Filtro de capas. Solo aparece si hay algo que filtrar: sin permiso de
         notas la agenda tiene una sola capa y el filtro sobraría.
       -->
-      @if (canViewNotes()) {
+      @if (canViewNotes() && isOwnAgenda()) {
         <!-- Filtros neutros: el naranja sólido es de la acción («Crear»). Activo,
              relleno suave con su marca de color; apagado, sólo contorno y
              atenuado. -->
@@ -265,7 +288,13 @@
           @if (todayAppointments().length === 0 && !loadingToday()) {
             <div class="py-6 text-center text-surface-400">
               <i class="fa-solid fa-calendar-check text-2xl" aria-hidden="true"></i>
-              <p class="mt-2 text-sm">{{ t('appointments.today_empty') }}</p>
+              <p class="mt-2 text-sm">
+                @switch (agendaScope()) {
+                  @case ('me') { {{ t('appointments.today_empty') }} }
+                  @case ('all') { {{ t('appointments.today_empty_all') }} }
+                  @default { {{ t('appointments.today_empty_other', { name: scopeName() }) }} }
+                }
+              </p>
             </div>
           } @else {
             <div class="flex max-h-[560px] flex-col gap-2 overflow-y-auto">

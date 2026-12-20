@@ -1496,7 +1496,12 @@ export default class UserDetailPage implements OnInit, OnDestroy {
     this.modal.open(MeasurementFormDialog, {
       label: this.transloco.translate('measurements.register'),
       size: 'l',
-      data: { userId: this.userId, profileHeightCm: this.user()?.heightCm ?? null }
+      data: {
+        userId: this.userId,
+        profileHeightCm: this.user()?.heightCm ?? null,
+        // La última toma sirve de referencia al teclear la nueva.
+        previous: this.user()?.lastMeasurement ?? this.measurements()[0] ?? null,
+      }
     }).subscribe(() => {
       this.notify.success(this.transloco.translate('notifications.measurement_registered'), this.transloco.translate('common.success'));
       this.loadMeasurements(0, this.size());
@@ -1509,7 +1514,12 @@ export default class UserDetailPage implements OnInit, OnDestroy {
     this.modal.open(MeasurementFormDialog, {
       label: this.transloco.translate('measurements.edit'),
       size: 'l',
-      data: { userId: this.userId, measurement, profileHeightCm: this.user()?.heightCm ?? null }
+      data: {
+        userId: this.userId,
+        measurement,
+        profileHeightCm: this.user()?.heightCm ?? null,
+        previous: this.measurementBefore(measurement),
+      }
     }).subscribe(() => {
       this.notify.success(this.transloco.translate('notifications.measurement_updated'), this.transloco.translate('common.success'));
       // Se recarga la página actual, no la primera, para no sacar al usuario de donde estaba.
@@ -1517,6 +1527,19 @@ export default class UserDetailPage implements OnInit, OnDestroy {
       this.loadEvolution();
       this.loadPatientProfile();
     });
+  }
+
+  /**
+   * Toma anterior a la que se edita, dentro de la página cargada (la lista va
+   * de la más reciente a la más antigua). En el borde de página no hay
+   * referencia y el diálogo simplemente no la muestra.
+   */
+  private measurementBefore(measurement: BodyMeasurementDto): BodyMeasurementDto | null {
+    // Con el filtro de pendientes la vecina de la lista no es la toma anterior.
+    if (this.pendingOnly()) return null;
+    const list = this.measurements();
+    const index = list.findIndex(m => m.id === measurement.id);
+    return index >= 0 ? list[index + 1] ?? null : null;
   }
 
   uploadMenuOcr() {

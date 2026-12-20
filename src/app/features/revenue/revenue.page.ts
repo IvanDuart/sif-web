@@ -89,9 +89,9 @@ export default class RevenuePage implements OnInit, OnDestroy {
   isAdmin = computed(() => {
     // El superadmin no tiene `memberships` de las que derivarlo.
     if (this.tenantCtx.isSuperAdmin()) return true;
-    const u = this.currentUser();
-    if (!u) return false;
-    return u.memberships?.some(m => m.permissions.includes('MANAGE_TENANT')) ?? false;
+    // Solo cuenta el centro activo: administrar otro centro no da acceso a
+    // las cifras de este, y el backend devuelve entonces solo las propias.
+    return this.tenantCtx.hasPermission('MANAGE_TENANT');
   });
   canSelectNutritionist = computed(() => this.isAdmin());
 
@@ -139,6 +139,18 @@ export default class RevenuePage implements OnInit, OnDestroy {
   readonly byTimeBand = computed(() => this.metrics()?.byTimeBand ?? []);
   /** Sin `MANAGE_TENANT` el backend no expone los desgloses del centro. */
   readonly hasStaffBreakdown = computed(() => this.byNutritionist().length > 0);
+
+  /** Nadie ha completado ninguna cita en el rango: la gráfica sería un eje vacío. */
+  readonly isZeroPeriod = computed(() => {
+    const r = this.revenue();
+    return !!r && r.total === 0 && r.completedAppointments === 0;
+  });
+
+  /** De quién son los datos: se dice siempre, porque el título habla del centro. */
+  readonly scopeKind = computed<'all' | 'other' | 'own'>(() => {
+    if (!this.canSelectNutritionist()) return 'own';
+    return this.selectedNutritionistId() ? 'other' : 'all';
+  });
 
   readonly maxNutritionistRevenue = computed(() =>
     Math.max(1, ...this.byNutritionist().map(n => n.revenue))

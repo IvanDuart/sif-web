@@ -66,10 +66,19 @@ function dayDiff(iso: string | null | undefined): number | null {
   return Math.round((startOfDay(target) - startOfDay(new Date())) / DAY_MS);
 }
 
-/** Convierte un instante ISO en una etiqueta relativa («hace 3 días», «en 2 semanas»…). */
-function relativeStamp(iso: string | null | undefined): RelativeStamp | null {
-  const days = dayDiff(iso);
-  if (days === null) return null;
+/**
+ * Convierte un instante ISO en una etiqueta relativa («hace 3 días», «en 2 semanas»…).
+ *
+ * `direction` dice hacia dónde puede caer la fecha por su significado: una
+ * última visita no puede estar en el futuro ni una próxima cita en el pasado.
+ * Si el dato llega al revés (una cita futura cerrada antes de tiempo, un
+ * desfase de zona horaria), se lee «hoy» en vez de «mañana» como última
+ * visita, que contradice al resto de la fila.
+ */
+function relativeStamp(iso: string | null | undefined, direction: 'past' | 'future'): RelativeStamp | null {
+  const raw = dayDiff(iso);
+  if (raw === null) return null;
+  const days = direction === 'past' ? Math.min(raw, 0) : Math.max(raw, 0);
   if (days === 0) return { key: 'patients.rel_today', params: {} };
   const n = Math.abs(days);
   if (days > 0) {
@@ -177,9 +186,9 @@ export default class PatientsListPage implements OnInit {
   /** Filas listas para pintar (fechas relativas ya resueltas). */
   readonly rows = computed<PatientRowVm[]>(() => this.users().map(user => ({
     user,
-    lastVisit: relativeStamp(user.lastVisitDate),
-    lastNoShow: relativeStamp(user.lastNoShowDate),
-    nextAppointment: relativeStamp(user.nextAppointmentDate)
+    lastVisit: relativeStamp(user.lastVisitDate, 'past'),
+    lastNoShow: relativeStamp(user.lastNoShowDate, 'past'),
+    nextAppointment: relativeStamp(user.nextAppointmentDate, 'future')
   })));
 
   readonly selectedCount = computed(() => this.selectedIds().size);

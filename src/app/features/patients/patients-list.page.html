@@ -356,7 +356,7 @@
                         {{ t(clinicalStatusLabel(status)) }}
                       </span>
                     } @else {
-                      <span class="text-surface-300 dark:text-surface-600">—</span>
+                      <span class="text-surface-400">—</span>
                     }
                   </td>
                   <td tuiTd class="tabular-nums whitespace-nowrap text-surface-500 dark:text-surface-400">
@@ -376,7 +376,7 @@
                         {{ t(rel.key, rel.params) }}
                       </span>
                     } @else {
-                      <span class="text-surface-300 dark:text-surface-600">—</span>
+                      <span class="text-surface-400">—</span>
                     }
                   </td>
                   <td tuiTd class="hidden text-surface-500 dark:text-surface-400 2xl:table-cell">
@@ -385,7 +385,7 @@
                         {{ t(rel.key, rel.params) }}
                       </span>
                     } @else {
-                      <span class="text-surface-300 dark:text-surface-600">—</span>
+                      <span class="text-surface-400">—</span>
                     }
                   </td>
                   <td tuiTd class="text-surface-500 dark:text-surface-400">
@@ -394,7 +394,7 @@
                         {{ t(rel.key, rel.params) }}
                       </span>
                     } @else {
-                      <span class="text-surface-300 dark:text-surface-600">{{ t('patients.no_next_appointment') }}</span>
+                      <span class="text-surface-400">{{ t('patients.no_next_appointment') }}</span>
                     }
                   </td>
                   <td tuiTd (click)="$event.stopPropagation()">

@@ -1,7 +1,8 @@
 import { Component, ViewEncapsulation, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { injectContext } from '@taiga-ui/polymorpheus';
-import { TuiButton, TuiDialogContext } from '@taiga-ui/core';
+import { TuiButton, TuiDialogContext, TuiDropdown, TuiInput, TuiLabel, TuiTextfield } from '@taiga-ui/core';
+import { TuiChevron, TuiDataListWrapper, TuiSelect } from '@taiga-ui/kit';
 import { TuiTable } from '@taiga-ui/addon-table';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ShoppingListDto, ShoppingListItemDto } from '../../core/api/models/shopping-list.model';
@@ -28,7 +29,19 @@ const SUPERMARKET_LABELS: Record<string, string> = {
 @Component({
   selector: 'app-shopping-list-dialog',
   standalone: true,
-  imports: [FormsModule, TuiButton, TuiTable, TranslocoPipe],
+  imports: [
+    FormsModule,
+    TuiButton,
+    TuiTable,
+    TranslocoPipe,
+    TuiTextfield,
+    TuiInput,
+    TuiLabel,
+    TuiSelect,
+    TuiChevron,
+    TuiDropdown,
+    TuiDataListWrapper,
+  ],
   templateUrl: './shopping-list.dialog.html',
   encapsulation: ViewEncapsulation.None,
   styles: [`
@@ -45,6 +58,20 @@ export class ShoppingListDialog {
 
   items: ShoppingListItemDto[] = this.context.data.shoppingList.items.map(i => ({ ...i }));
   supermarket = this.context.data.shoppingList.supermarket;
+
+  /** Códigos que entiende el backend; la etiqueta visible sale de i18n. */
+  readonly units = ['', 'kg', 'g', 'l', 'ml', 'unidad', 'pack', 'caja', 'lata', 'botella'];
+
+  readonly unitStringify = (unit: string): string =>
+    unit ? this.transloco.translate(`shopping_list.unit_options.${unit}`) : '—';
+
+  /** Sin cabecera visible por celda, cada campo dice qué es y de qué fila. */
+  rowLabel(fieldKey: string, index: number): string {
+    return this.transloco.translate('shopping_list.row_field', {
+      field: this.transloco.translate(fieldKey),
+      n: index + 1,
+    });
+  }
 
   supermarketLabel(): string {
     return SUPERMARKET_LABELS[this.supermarket] || this.supermarket;

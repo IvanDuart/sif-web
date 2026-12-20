@@ -215,7 +215,7 @@
                 <tr tuiTr>
                   <td tuiTd class="font-medium tabular-nums">{{ invoice.number ?? '—' }}</td>
                   <td tuiTd class="tabular-nums text-surface-600 dark:text-surface-300">
-                    {{ invoice.periodStart | date: 'shortDate' }} — {{ invoice.periodEnd | date: 'shortDate' }}
+                    {{ invoice.periodStart | date: 'mediumDate' }} — {{ invoice.periodEnd | date: 'mediumDate' }}
                   </td>
                   <td tuiTd class="tabular-nums">
                     {{ formatMoney(invoice.totalCents, invoice.currency) }}

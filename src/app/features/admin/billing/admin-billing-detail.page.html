@@ -378,7 +378,7 @@
                 class="shrink-0 tabular-nums text-[12px] text-surface-400"
                 [attr.datetime]="event.occurredAt"
               >
-                {{ event.occurredAt | date: 'short' }}
+                {{ event.occurredAt | date: 'd MMM y, HH:mm' }}
               </time>
             </li>
           }
@@ -433,7 +433,7 @@
                 <tr tuiTr>
                   <td tuiTd class="font-medium tabular-nums">{{ invoice.number ?? '—' }}</td>
                   <td tuiTd class="tabular-nums text-surface-600 dark:text-surface-300">
-                    {{ invoice.periodStart | date: 'shortDate' }} — {{ invoice.periodEnd | date: 'shortDate' }}
+                    {{ invoice.periodStart | date: 'mediumDate' }} — {{ invoice.periodEnd | date: 'mediumDate' }}
                   </td>
                   <td tuiTd class="tabular-nums">{{ formatMoney(invoice.totalCents, invoice.currency) }}</td>
                   <td tuiTd>

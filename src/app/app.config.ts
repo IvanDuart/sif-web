@@ -5,7 +5,7 @@ import localeEn from '@angular/common/locales/en';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import {provideTaiga, tuiAssetsPathProvider, tuiValidationErrorsProvider} from '@taiga-ui/core';
+import {provideTaiga, tuiAssetsPathProvider, tuiDateFormatProvider, tuiValidationErrorsProvider} from '@taiga-ui/core';
 import { NG_EVENT_PLUGINS } from '@taiga-ui/event-plugins';
 import { TuiConfirmService, tuiToastOptionsProvider } from '@taiga-ui/kit';
 import { TUI_LANGUAGE, TUI_SPANISH_LANGUAGE, TUI_ENGLISH_LANGUAGE } from '@taiga-ui/i18n';
@@ -131,6 +131,9 @@ export const appConfig: ApplicationConfig = {
       useFactory: provideTuiLanguage,
       deps: [TranslocoService]
     },
-    TuiConfirmService
+    TuiConfirmService,
+    // Los selectores de fecha escriben `21/11/2026`, como se escribe en España,
+    // en lugar del `21.11.2026` por defecto de Taiga.
+    tuiDateFormatProvider({ mode: 'dd/mm/yyyy', separator: '/' })
   ]
 };

@@ -35,15 +35,15 @@ export function formatInstantWithTime(isoString: string | null | undefined): str
 }
 
 /**
- * Fecha y hora cortas para tablas densas: `04/12/26, 21:26`. La versión larga
- * («4 dic 2026, 09:26 p. m.») partía la celda en tres líneas.
+ * Fecha y hora para tablas densas: `4 dic 2026, 21:26`. Es el formato único de
+ * fecha con hora de la app; 24 h y sin «p. m.», que partía la celda.
  */
 export function formatInstantShort(isoString: string | null | undefined): string {
   if (!isoString) return '—';
   return new Date(isoString).toLocaleString(currentDateLocale(), {
-    year: '2-digit',
-    month: '2-digit',
-    day: '2-digit',
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,

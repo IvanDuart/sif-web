@@ -12,11 +12,12 @@ describe('formatLocalDate', () => {
 });
 
 describe('formatInstantShort', () => {
-  it('cabe en una línea: día, mes y año de dos cifras, y hora de 24 h', () => {
+  it('usa el formato único de la app: día, mes abreviado, año y hora de 24 h', () => {
     const local = new Date(2026, 11, 4, 21, 26);
     const text = formatInstantShort(local.toISOString());
-    expect(text).toContain('04/12/26');
+    expect(text).toMatch(/^4 \S+ 2026/);
     expect(text).toContain('21:26');
+    expect(text).not.toMatch(/p\. ?m\./);
   });
 
   it('sin fecha, una raya', () => {

@@ -4,9 +4,18 @@
       <h1
         class="font-display text-[26px] font-bold leading-tight tracking-tight text-surface-900 text-balance dark:text-surface-0 lg:text-[32px]"
       >
-        {{ t('revenue.title') }}
+        {{ t(canSelectNutritionist() ? 'revenue.title' : 'revenue.title_own') }}
       </h1>
-      <p class="mt-1.5 text-[13px] text-surface-400">{{ t('revenue.subtitle') }}</p>
+      <p class="mt-1.5 text-[13px] text-surface-500 dark:text-surface-400">
+        <span class="font-medium text-surface-900 dark:text-surface-0" data-testid="revenue-scope-caption">
+          @switch (scopeKind()) {
+            @case ('all') { {{ t('revenue.scope_all') }} }
+            @case ('other') { {{ t('revenue.scope_other', { name: nutritionistDisplay() }) }} }
+            @default { {{ t('revenue.scope_own') }} }
+          }
+        </span>
+        · {{ t(canSelectNutritionist() ? 'revenue.subtitle' : 'revenue.subtitle_own') }}
+      </p>
     </div>
   </header>
 
@@ -110,7 +119,7 @@
         <div class="data-card p-4">
           <div class="flex items-start gap-4">
             <div>
-              <h3 class="text-base font-semibold text-surface-900 dark:text-surface-0">{{ t('revenue.chart_revenue_title') }}</h3>
+              <h2 class="text-base font-semibold text-surface-900 dark:text-surface-0">{{ t('revenue.chart_revenue_title') }}</h2>
               <p class="text-xs text-surface-400 mt-1">{{ t('revenue.chart_revenue_sub') }}</p>
             </div>
             <tui-segmented
@@ -122,7 +131,12 @@
             </tui-segmented>
           </div>
 
-          @if (viewMode() === 'chart') {
+          @if (isZeroPeriod()) {
+            <p class="mt-4 flex items-start gap-2 rounded-sm bg-surface-50 px-4 py-6 text-sm text-surface-600 dark:bg-surface-800 dark:text-surface-300" role="status">
+              <i class="fa-regular fa-calendar mt-0.5" aria-hidden="true"></i>
+              {{ scopeKind() === 'own' ? t('revenue.zero_state_own') : t('revenue.zero_state') }}
+            </p>
+          } @else if (viewMode() === 'chart') {
             <div class="relative mt-4" style="height: 280px">
               <canvas #revenueCanvas></canvas>
             </div>
@@ -148,9 +162,10 @@
           }
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div [class]="canSelectNutritionist() ? 'grid grid-cols-1 gap-6 lg:grid-cols-2' : 'grid grid-cols-1 gap-6'">
+          @if (canSelectNutritionist()) {
           <div class="data-card p-4">
-            <h3 class="text-base font-semibold text-surface-900 dark:text-surface-0">{{ t('revenue.breakdown_staff') }}</h3>
+            <h2 class="text-base font-semibold text-surface-900 dark:text-surface-0">{{ t('revenue.breakdown_staff') }}</h2>
             @if (hasStaffBreakdown()) {
               <ul class="mt-4 space-y-1">
                 @for (n of byNutritionist(); track n.nutritionistId) {
@@ -167,12 +182,13 @@
                 }
               </ul>
             } @else {
-              <p class="mt-4 text-sm text-surface-400 italic">{{ t('revenue.breakdown_staff_hidden') }}</p>
+              <p class="mt-4 text-sm text-surface-500 dark:text-surface-400">{{ t('revenue.no_period_data') }}</p>
             }
           </div>
+          }
 
           <div class="data-card p-4">
-            <h3 class="text-base font-semibold text-surface-900 dark:text-surface-0">{{ t('revenue.breakdown_service') }}</h3>
+            <h2 class="text-base font-semibold text-surface-900 dark:text-surface-0">{{ t('revenue.breakdown_service') }}</h2>
             @if (byServiceType().length > 0) {
               <ul class="mt-4 space-y-1">
                 @for (s of byServiceType(); track s.typeId ?? s.typeName) {
@@ -189,7 +205,7 @@
                 }
               </ul>
             } @else {
-              <p class="mt-4 text-sm text-surface-400 italic">{{ t('revenue.breakdown_staff_hidden') }}</p>
+              <p class="mt-4 text-sm text-surface-500 dark:text-surface-400">{{ t('revenue.no_period_data') }}</p>
             }
           </div>
         </div>
@@ -248,7 +264,7 @@
         <div class="data-card p-4">
           <div class="flex items-start gap-4">
             <div>
-              <h3 class="text-base font-semibold text-surface-900 dark:text-surface-0">{{ t('revenue.chart_attendance_title') }}</h3>
+              <h2 class="text-base font-semibold text-surface-900 dark:text-surface-0">{{ t('revenue.chart_attendance_title') }}</h2>
               <p class="text-xs text-surface-400 mt-1">{{ t('revenue.chart_attendance_sub') }}</p>
             </div>
             <div class="ml-auto flex flex-wrap items-center gap-4">
@@ -303,7 +319,7 @@
         </div>
 
         <div class="data-card p-4">
-          <h3 class="text-base font-semibold text-surface-900 dark:text-surface-0">{{ t('revenue.outcome_title') }}</h3>
+          <h2 class="text-base font-semibold text-surface-900 dark:text-surface-0">{{ t('revenue.outcome_title') }}</h2>
           <p class="text-xs text-surface-400 mt-1">{{ t('revenue.outcome_sub') }}</p>
 
           @if (hasOutcomes()) {
@@ -365,9 +381,10 @@
           }
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div [class]="canSelectNutritionist() ? 'grid grid-cols-1 gap-6 lg:grid-cols-2' : 'grid grid-cols-1 gap-6'">
+          @if (canSelectNutritionist()) {
           <div class="data-card p-4">
-            <h3 class="text-base font-semibold text-surface-900 dark:text-surface-0">{{ t('revenue.attendance_by_staff') }}</h3>
+            <h2 class="text-base font-semibold text-surface-900 dark:text-surface-0">{{ t('revenue.attendance_by_staff') }}</h2>
             @if (hasStaffBreakdown()) {
               <ul class="mt-4 space-y-1">
                 @for (n of byNutritionist(); track n.nutritionistId) {
@@ -384,12 +401,13 @@
                 }
               </ul>
             } @else {
-              <p class="mt-4 text-sm text-surface-400 italic">{{ t('revenue.breakdown_staff_hidden') }}</p>
+              <p class="mt-4 text-sm text-surface-500 dark:text-surface-400">{{ t('revenue.no_period_data') }}</p>
             }
           </div>
+          }
 
           <div class="data-card p-4">
-            <h3 class="text-base font-semibold text-surface-900 dark:text-surface-0">{{ t('revenue.attendance_by_service') }}</h3>
+            <h2 class="text-base font-semibold text-surface-900 dark:text-surface-0">{{ t('revenue.attendance_by_service') }}</h2>
             @if (byServiceType().length > 0) {
               <ul class="mt-4 space-y-1">
                 @for (s of byServiceType(); track s.typeId ?? s.typeName) {
@@ -406,11 +424,11 @@
                 }
               </ul>
             } @else {
-              <p class="mt-4 text-sm text-surface-400 italic">{{ t('revenue.breakdown_staff_hidden') }}</p>
+              <p class="mt-4 text-sm text-surface-500 dark:text-surface-400">{{ t('revenue.no_period_data') }}</p>
             }
 
             @if (byTimeBand().length > 0) {
-              <h4 class="mt-6 text-sm font-semibold text-surface-900 dark:text-surface-0">{{ t('revenue.attendance_by_band') }}</h4>
+              <h3 class="mt-6 text-sm font-semibold text-surface-900 dark:text-surface-0">{{ t('revenue.attendance_by_band') }}</h3>
               <div class="mt-3 space-y-2.5">
                 @for (band of byTimeBand(); track band.label) {
                   <div class="grid grid-cols-[78px_1fr_52px] items-center gap-3 text-sm">

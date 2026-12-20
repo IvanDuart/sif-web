@@ -154,7 +154,7 @@
                   {{ formatMoney(tenant.priceCents, tenant.currency) }}
                 </td>
                 <td tuiTd class="tabular-nums text-surface-600 dark:text-surface-300">
-                  {{ (milestone(tenant) | date: 'shortDate') ?? '—' }}
+                  {{ (milestone(tenant) | date: 'mediumDate') ?? '—' }}
                 </td>
                 <td tuiTd>
                   @if (tenant.stripeCustomerId) {
@@ -250,7 +250,7 @@
               </div>
               <div class="flex items-center gap-1.5">
                 <dt class="text-surface-400">{{ t('admin.billing.milestone') }}</dt>
-                <dd class="tabular-nums text-surface-600 dark:text-surface-300">{{ (milestone(tenant) | date: 'shortDate') ?? '—' }}</dd>
+                <dd class="tabular-nums text-surface-600 dark:text-surface-300">{{ (milestone(tenant) | date: 'mediumDate') ?? '—' }}</dd>
               </div>
             </dl>
 
