@@ -2,9 +2,9 @@
   @if (menu()) {
   <div class="space-y-6 pb-4" *transloco="let t">
     <div>
-      <a (click)="goBack()" (keydown.enter)="goBack()" tabindex="0" role="link" class="mb-3 inline-flex items-center gap-1 text-[13px] text-surface-400 hover:text-ink-accent dark:hover:text-primary-300 transition-colors cursor-pointer">
-        <i class="fa-solid fa-arrow-left text-[10px]"></i> {{ t('diet_detail.back') }}
-      </a>
+      <button type="button" tuiLink (click)="goBack()" class="mb-3 inline-flex items-center gap-1 text-[13px] text-surface-400 hover:text-ink-accent dark:hover:text-primary-300 transition-colors">
+        <i class="fa-solid fa-arrow-left text-[10px]" aria-hidden="true"></i> {{ t('diet_detail.back') }}
+      </button>
 
       <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3">
         <div class="min-w-0">
@@ -50,41 +50,46 @@
             }
           </div>
         </div>
-        <div class="flex flex-wrap gap-2">
+        <div class="flex shrink-0 flex-wrap gap-2 sm:justify-end">
           @if (canManageTemplate()) {
             <button
               tuiButton appearance="secondary" size="m"
               data-mascot-point="convert-to-template"
+              type="button"
               (click)="convertToTemplate()">
-              <i class="fa-solid fa-copy"></i>
+              <i class="fa-solid fa-copy" aria-hidden="true"></i>
               {{ t('diets.convert_to_template') }}
             </button>
           }
+          <!-- Imprimir y PDF son iconos universales: sin texto, la cabecera
+               cabe en una fila en tablet. El nombre va en aria-label y title. -->
           <button
             *appIfPermission="'VIEW_MENU'"
-            tuiButton appearance="secondary" size="m"
+            tuiIconButton appearance="secondary" size="m" type="button"
             [disabled]="printingPdf()"
             data-mascot-point="print-pdf"
+            [attr.aria-label]="t('diet_detail.print_pdf')"
+            [title]="t('diet_detail.print_pdf')"
             (click)="printPdf()">
             @if (printingPdf()) {
-              <i class="fa-solid fa-spinner fa-spin"></i>
+              <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
             } @else {
-              <i class="fa-solid fa-print"></i>
+              <i class="fa-solid fa-print" aria-hidden="true"></i>
             }
-            {{ t('diet_detail.print_pdf') }}
           </button>
           <button
             *appIfPermission="'VIEW_MENU'"
-            tuiButton appearance="secondary" size="m"
+            tuiIconButton appearance="secondary" size="m" type="button"
             [disabled]="downloadingPdf()"
             data-mascot-point="download-pdf"
+            [attr.aria-label]="t('diet_detail.download_pdf')"
+            [title]="t('diet_detail.download_pdf')"
             (click)="downloadPdf()">
             @if (downloadingPdf()) {
-              <i class="fa-solid fa-spinner fa-spin"></i>
+              <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
             } @else {
-              <i class="fa-solid fa-file-pdf"></i>
+              <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
             }
-            {{ t('diet_detail.download_pdf') }}
           </button>
           @if (isAiEnabled()) {
             <div
@@ -154,6 +159,8 @@
                       }
                       @if (canManageMeal() && mealCountOfDay(day) > 0) {
                         <span
+                          class="menu-table__day-copy"
+                          [attr.data-open]="copyDayMenuOpen() === day"
                           [tuiDropdown]="copyDayMenu"
                           tuiDropdownAlign="start"
                           [tuiDropdownOpen]="copyDayMenuOpen() === day"
@@ -163,7 +170,8 @@
                             appearance="flat"
                             size="xs"
                             type="button"
-                            [title]="t('food.copy_day')">
+                            [title]="t('food.copy_day')"
+                            [attr.aria-label]="t('food.copy_day')">
                             <i class="fa-solid fa-clone" aria-hidden="true"></i>
                           </button>
                           <ng-template #copyDayMenu>

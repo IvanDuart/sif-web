@@ -1,7 +1,7 @@
 import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TuiButton, TuiTextfield, TuiLabel, TuiDropdown, TuiFilterByInputPipe } from '@taiga-ui/core';
-import { TuiTextarea, TuiInputDate, TuiInputTime, TuiComboBox, TuiDataListWrapper, TuiChevron, TuiChip } from '@taiga-ui/kit';
+import { TuiButton, TuiTextfield, TuiLabel, TuiDropdown, TuiFilterByInputPipe, TuiNotification } from '@taiga-ui/core';
+import { TuiTextarea, TuiInputDate, TuiInputTime, TuiComboBox, TuiDataListWrapper, TuiChevron, TuiChip, TuiBadge } from '@taiga-ui/kit';
 import { TuiDay, TuiTime } from '@taiga-ui/cdk';
 import { injectContext } from '@taiga-ui/polymorpheus';
 import type { TuiDialogContext } from '@taiga-ui/core';
@@ -31,7 +31,7 @@ import { describeRecurrence, recurrenceFromDto } from '../../shared/recurrence/r
 @Component({
   selector: 'app-appointment-action-dialog',
   standalone: true,
-  imports: [FormsModule, ReactiveFormsModule, TranslocoDirective, TuiButton, TuiTextarea, TuiTextfield, TuiInputDate, TuiInputTime, TuiLabel, TuiDropdown, TuiFilterByInputPipe, TuiComboBox, TuiDataListWrapper, TuiChevron, TuiChip],
+  imports: [TuiNotification, TuiBadge, FormsModule, ReactiveFormsModule, TranslocoDirective, TuiButton, TuiTextarea, TuiTextfield, TuiInputDate, TuiInputTime, TuiLabel, TuiDropdown, TuiFilterByInputPipe, TuiComboBox, TuiDataListWrapper, TuiChevron, TuiChip],
   templateUrl: './appointment-action.dialog.html'
 })
 export class AppointmentActionDialog implements OnInit {

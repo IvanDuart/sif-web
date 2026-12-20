@@ -11,10 +11,13 @@ import {
   OnInit,
   ViewChild,
   computed,
+  effect,
   inject,
   signal,
+  untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ThemeService } from '../../core/branding/theme.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -55,9 +58,9 @@ import { currentDateLocale } from '../../shared/utils/date';
 import { AppointmentStatusChange, AppointmentStatusChangeService } from '../../shared/appointments/appointment-status-change';
 import { canClose } from '../../shared/appointments/appointment-rules';
 import {
-  ACTIVE_HOURS_COLOR,
-  CLOSED_COLOR,
-  HOLIDAY_COLOR,
+  activeHoursColor,
+  closedColor,
+  holidayColor,
   statusColor,
 } from '../../shared/utils/status-colors';
 import { hexToRgba } from '../../shared/utils/chart-config';
@@ -228,6 +231,7 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
   private readonly modal = inject(ModalService);
   private readonly notify = inject(NotificationService);
   private readonly transloco = inject(TranslocoService);
+  private readonly theme = inject(ThemeService);
   private readonly route = inject(ActivatedRoute);
   private readonly scheduleAvailability = inject(ScheduleAvailabilityService);
   private readonly calendarNoteService = inject(CalendarNoteService);
@@ -409,9 +413,6 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
 
   protected readonly canClose = canClose;
   protected readonly statusColor = statusColor;
-  protected readonly holidayColor = HOLIDAY_COLOR;
-  protected readonly closedColor = CLOSED_COLOR;
-  protected readonly activeHoursDot = hexToRgba(ACTIVE_HOURS_COLOR, 0.6);
 
   calendarOptions: CalendarOptions = {
     plugins: [dayGridPlugin, timeGridPlugin, interactionPlugin],
@@ -495,6 +496,15 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
 
   constructor() {
     const fillService = inject(MascotFillService);
+
+    // Los colores de las citas salen de variables CSS que cambian con el tema:
+    // al alternarlo hay que volver a pintar los eventos.
+    let firstScheme = true;
+    effect(() => {
+      this.theme.colorScheme();
+      if (firstScheme) { firstScheme = false; return; }
+      untracked(() => this.buildCalendarEvents());
+    });
 
     // Qué está mirando la persona en la agenda: lo que el modelo necesita para
     // entender «el martes» o «la semana que viene».
@@ -924,7 +934,7 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
           events.push({
             start: dateStr,
             display: 'background',
-            backgroundColor: hexToRgba(HOLIDAY_COLOR, 0.15),
+            backgroundColor: hexToRgba(holidayColor(), 0.15),
           });
         } else {
           const schedule = this.scheduleAvailability.getScheduleForDate(dateStr);
@@ -932,7 +942,7 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
             events.push({
               start: dateStr,
               display: 'background',
-              backgroundColor: hexToRgba(CLOSED_COLOR, 0.15),
+              backgroundColor: hexToRgba(closedColor(), 0.15),
             });
           } else {
             schedule.details.forEach(detail => {
@@ -940,7 +950,7 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
                 start: `${dateStr}T${detail.startTime}`,
                 end: `${dateStr}T${detail.endTime}`,
                 display: 'background',
-                backgroundColor: hexToRgba(ACTIVE_HOURS_COLOR, 0.15),
+                backgroundColor: hexToRgba(activeHoursColor(), 0.15),
               });
             });
           }
@@ -978,6 +988,45 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
       .forEach(note => events.push(this.buildNoteEvent(note)));
 
     this.calendarEvents.set(events);
+    this.fitTimeRange(events);
+  }
+
+  /**
+   * Recorta la franja horaria visible a lo que la semana usa: una hora antes
+   * de lo primero (apertura o cita) y una después de lo último. Con 06–22 fijo
+   * la mañana vacía empujaba la jornada fuera de la pantalla en tablet.
+   */
+  private fitTimeRange(events: object[]) {
+    let min = 24;
+    let max = 0;
+    for (const event of events as { start?: unknown; end?: unknown; allDay?: boolean }[]) {
+      if (event.allDay) continue;
+      const start = this.timedDate(event.start);
+      if (!start) continue;
+      const end = this.timedDate(event.end) ?? start;
+      min = Math.min(min, start.getHours());
+      max = Math.max(max, end.getHours() + (end.getMinutes() > 0 ? 1 : 0));
+    }
+    const from = min > max ? 8 : Math.max(0, min - 1);
+    const to = min > max ? 20 : Math.min(24, Math.max(max + 1, from + 8));
+    const pad = (h: number) => `${String(h).padStart(2, '0')}:00:00`;
+    const api = this.calendarComponent?.getApi();
+    const range = `${from}-${to}`;
+    if (!api || range === this.timeRange) return;
+    this.timeRange = range;
+    api.setOption('slotMinTime', pad(from));
+    api.setOption('slotMaxTime', pad(to));
+  }
+
+  /** Franja aplicada, para no repintar el calendario si no cambia. */
+  private timeRange = '';
+
+  /** Fecha con hora de un evento; `null` si es de día completo o no tiene. */
+  private timedDate(value: unknown): Date | null {
+    if (value instanceof Date) return value;
+    if (typeof value !== 'string' || !value.includes('T')) return null;
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date;
   }
 
   /** En «todo el centro» cada cita lleva su profesional, o no se sabría de quién es. */

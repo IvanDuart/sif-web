@@ -31,7 +31,7 @@
   </div>
 
   <ul class="items-editor__rows">
-    @for (row of rows(); track $index; let i = $index) {
+    @for (row of rows(); track row.id; let i = $index) {
       <li class="items-editor__row">
         @if (canManage()) {
           <span class="items-editor__handle">

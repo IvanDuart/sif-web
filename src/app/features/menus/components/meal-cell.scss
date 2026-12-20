@@ -110,16 +110,24 @@ button.menu-table__meal-text {
   font-variant-numeric: tabular-nums;
 }
 
+// Con ratón, las acciones aparecen al pasar por la celda o al llegar con el
+// teclado: a media opacidad en todas las celdas eran ruido y no llegaban a
+// 3:1. En táctil (abajo) se ven siempre.
 .menu-table__meal-actions {
   display: flex;
-  gap: 0.125rem;
-  opacity: 0.55;
+  gap: 0.25rem;
   transition: opacity 0.12s ease;
 }
 
-:host(:hover) .menu-table__meal-actions,
-.menu-table__meal-actions:focus-within {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  .menu-table__meal-actions {
+    opacity: 0;
+  }
+
+  :host(:hover) .menu-table__meal-actions,
+  .menu-table__meal-actions:focus-within {
+    opacity: 1;
+  }
 }
 
 .menu-table__empty {
@@ -130,6 +138,14 @@ button.menu-table__meal-text {
   color: var(--p-surface-400);
   font-size: 0.8125rem;
   font-style: italic;
+}
+
+// En táctil no hay hover que las revele: siempre opacas, y borrar se separa
+// de asignar para no tocarlo sin querer.
+@media (pointer: coarse) {
+  .menu-table__meal-actions {
+    gap: 0.75rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

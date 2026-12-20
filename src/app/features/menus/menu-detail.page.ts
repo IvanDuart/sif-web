@@ -1,4 +1,4 @@
-import { Component, OnDestroy, computed, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, computed, inject, OnInit, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { problemDetailCode } from '../../core/http/error.interceptor';
 import { aiErrorDetail } from '../../core/http/ai-errors';
@@ -10,7 +10,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService, TranslocoPipe } from '@jsverse/transloco';
 import { SkeletonComponent } from 'boneyard-js/angular';
-import { TuiButton, TuiDropdown, TuiDataList } from '@taiga-ui/core';
+import { TuiButton, TuiDropdown, TuiDataList, TuiLink } from '@taiga-ui/core';
 import { TuiBadge } from '@taiga-ui/kit';
 import { TuiTable } from '@taiga-ui/addon-table';
 
@@ -60,8 +60,9 @@ const SUPERMARKETS = [
 
 @Component({
   selector: 'app-menu-detail',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [DatePipe, DecimalPipe, RouterModule, FormsModule, IfPermissionDirective, TranslocoDirective, TranslocoPipe, SkeletonComponent, MealCell, MealItemsEditor, MealExchangesEditor, LiveIndicator, CdkDrag, CdkDropList, TuiButton, TuiBadge, TuiDropdown, TuiDataList, TuiTable],
+  imports: [TuiLink, DatePipe, DecimalPipe, RouterModule, FormsModule, IfPermissionDirective, TranslocoDirective, TranslocoPipe, SkeletonComponent, MealCell, MealItemsEditor, MealExchangesEditor, LiveIndicator, CdkDrag, CdkDropList, TuiButton, TuiBadge, TuiDropdown, TuiDataList, TuiTable],
   templateUrl: './menu-detail.page.html',
   styleUrls: ['./menu-detail.page.scss'],
 })

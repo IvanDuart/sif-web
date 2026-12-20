@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, OnInit, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, computed, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -60,6 +60,7 @@ import { formatInstant, formatInstantShort, formatInstantWithTime } from '../../
 import { bodyCompositionReportView, type ReportTone, type SegmentalMode, type SegmentView } from '../../shared/body-composition/body-composition-report';
 import { nextAppointment as findNextAppointment, statusAppearance, statusKey } from '../../shared/appointments/appointment-rules';
 import { cssColor, hexToRgba, themePrimary } from '../../shared/utils/chart-config';
+import { ThemeService } from '../../core/branding/theme.service';
 import { MeasurementChart } from '../../shared/measurement-chart/measurement-chart';
 import type { MeasurementChartKind } from '../../shared/measurement-chart/measurement-chart-config';
 
@@ -148,6 +149,7 @@ export interface ProfileFigure {
 
 @Component({
   selector: 'app-user-detail',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [
     CommonModule,
@@ -182,6 +184,7 @@ export interface ProfileFigure {
 export default class UserDetailPage implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly theme = inject(ThemeService);
   private readonly authService = inject(AuthService);
   private readonly userTenantRoleService = inject(UserTenantRoleService);
   private readonly measurementService = inject(BodyMeasurementService);
@@ -691,7 +694,10 @@ export default class UserDetailPage implements OnInit, OnDestroy {
     selectable: false,
   };
 
-  calendarOptions = computed<CalendarOptions>(() => ({
+  calendarOptions = computed<CalendarOptions>(() => {
+    // Depende del tema: el color del texto sale de --ink, que cambia en oscuro.
+    this.theme.colorScheme();
+    return {
     ...this.baseCalendarOptions,
     eventClick: (info: EventClickArg) => this.handlePatientEventClick(info),
     datesSet: (info: DatesSetArg) => this.onPatientEventDatesSet(info),
@@ -708,7 +714,8 @@ export default class UserDetailPage implements OnInit, OnDestroy {
         startTime: e.startTime
       }
     })),
-  }));
+    };
+  });
 
   /** Pestaña elegida. Si deja de estar disponible (permisos), manda la primera. */
   private readonly selectedTabId = signal('profile');

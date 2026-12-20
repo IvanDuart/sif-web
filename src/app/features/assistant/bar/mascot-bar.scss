@@ -351,6 +351,16 @@ app-mascot-action-card {
 
 .input textarea::placeholder { color: var(--ink-3); }
 
+/* El textarea no lleva contorno propio: el foco se marca en toda la fila. */
+.input {
+  border-radius: 12px;
+}
+
+.input:has(textarea:focus-visible) {
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+
+
 .input__file {
   flex: none;
   display: inline-flex;

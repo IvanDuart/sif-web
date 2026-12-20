@@ -56,12 +56,14 @@
               routerLinkActive="active-link"
               #rlaSide="routerLinkActive"
               [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
-              [tuiHint]="compactNav() ? navLabel(item) : null"
+              [tuiHint]="compactNav() && bottomNavLabel(item) !== navLabel(item) ? navLabel(item) : null"
               tuiHintDirection="end"
+              [attr.aria-label]="compactNav() ? navLabel(item) : null"
               [attr.aria-current]="rlaSide.isActive ? 'page' : null"
             >
               <i [class]="item.icon" aria-hidden="true"></i>
               <span class="nav-label">{{ navLabel(item) }}</span>
+              <span class="nav-label-short" aria-hidden="true">{{ bottomNavLabel(item) }}</span>
               @if ((item.route === '/chat/threads' || item.route === '/my-chat') && chatUnread.unread() > 0) {
                 <span class="dot-badge">{{ chatUnread.unread() }}</span>
               }

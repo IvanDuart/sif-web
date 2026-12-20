@@ -35,6 +35,8 @@ import { FoodCreatePanel } from './food-create-panel';
 
 /** Una fila del editor. `food` puede ser un `FoodRef` sin nutrientes si viene del servidor. */
 interface ItemRow {
+  /** Identidad estable para el `track`: al reordenar, el foco sigue a la fila. */
+  id: number;
   food: FoodDto | FoodRef | null;
   quantityG: number | null;
   notes: string | null;
@@ -55,8 +57,10 @@ function hasNutrients(food: FoodDto | FoodRef | null): food is FoodDto {
   return !!food && 'nutrients' in food && !!(food as FoodDto).nutrients;
 }
 
+let nextRowId = 0;
+
 function emptyRow(): ItemRow {
-  return { food: null, quantityG: null, notes: null, query: '' };
+  return { id: nextRowId++, food: null, quantityG: null, notes: null, query: '' };
 }
 
 /**
@@ -142,6 +146,7 @@ export class MealItemsEditor {
       const items = meal.items ?? [];
       this.rows.set([
         ...items.map(item => ({
+          id: nextRowId++,
           food: item.food,
           quantityG: item.quantityG,
           notes: item.notes ?? null,
@@ -345,6 +350,7 @@ export class MealItemsEditor {
    */
   private expandRecipe(recipe: RecipeDto, index: number): void {
     const expanded: ItemRow[] = recipe.items.map(item => ({
+      id: nextRowId++,
       food: { id: item.foodId, source: 'BEDCA', name: item.name },
       quantityG: item.quantityG,
       notes: item.notes ?? null,
@@ -364,7 +370,7 @@ export class MealItemsEditor {
   // ── Filas ──────────────────────────────────────────────────────────────────
 
   private patchRow(index: number, patch: Partial<ItemRow>): void {
-    this.rows.update(rows => rows.map((row, i) => (i === index ? { ...row, ...patch } : row)));
+    this.rows.update(rows => rows.map((row, i) => (i === index ? { ...row, ...patch, id: row.id } : row)));
   }
 
   onQuantityChange(index: number, value: number | null): void {

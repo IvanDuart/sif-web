@@ -12,7 +12,7 @@ import {
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { TuiButton, TuiDropdown, TuiLabel, TuiTextfield, TuiInput } from '@taiga-ui/core';
-import { TuiChip, TuiInputDate, TuiInputTime, TuiSwitch, TuiTextarea } from '@taiga-ui/kit';
+import { TuiChip, TuiInputDate, TuiInputTime, TuiSwitch, TuiTextarea, TuiBadge } from '@taiga-ui/kit';
 import { TuiDay, TuiTime } from '@taiga-ui/cdk';
 
 import { CalendarNoteService } from '../../core/api/services/calendar-note.api';
@@ -87,7 +87,7 @@ interface SeriesRow {
   selector: 'app-calendar-note-form',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
+  imports: [TuiBadge, 
     FormsModule,
     TranslocoDirective,
     TuiButton,

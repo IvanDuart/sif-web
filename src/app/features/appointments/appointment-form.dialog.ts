@@ -1,7 +1,7 @@
 import {Component, inject, signal, OnInit, AfterViewInit, OnDestroy, ViewChild, computed, effect, untracked, ChangeDetectionStrategy} from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Subject, Observable, of, debounceTime, distinctUntilChanged, switchMap, map } from 'rxjs';
-import { TuiDropdown, TuiTextfield, TuiLabel, TuiFilterByInputPipe, TuiButton, TuiCheckbox, TuiInput } from '@taiga-ui/core';
+import { TuiDropdown, TuiTextfield, TuiLabel, TuiFilterByInputPipe, TuiButton, TuiCheckbox, TuiInput, TuiNotification } from '@taiga-ui/core';
 import {
   TuiTextarea,
   TuiComboBox,
@@ -9,7 +9,8 @@ import {
   TuiChevron,
   TuiInputDate,
   TuiInputTime,
-  TuiSelect
+  TuiSelect,
+  TuiBadge
 } from '@taiga-ui/kit';
 import { TuiDay, TuiTime } from '@taiga-ui/cdk';
 import { injectContext } from '@taiga-ui/polymorpheus';
@@ -53,7 +54,7 @@ import { AppUserDto } from '../../core/api/models/user.model';
 import { NotificationService, ConfirmService } from '../../core/ui';
 import { PermissionsService } from '../../core/permissions/permissions.service';
 import { ScheduleAvailabilityService } from '../../core/api/services/schedule-availability.service';
-import { ACTIVE_HOURS_COLOR, statusColor } from '../../shared/utils/status-colors';
+import { activeHoursColor, statusColor } from '../../shared/utils/status-colors';
 import { hexToRgba } from '../../shared/utils/chart-config';
 import { formAccess } from '../assistant/mascot/fill/descriptor';
 import { MascotFillService } from '../assistant/mascot/fill/mascot-fill.service';
@@ -110,7 +111,7 @@ export interface AppointmentFormDialogData {
 @Component({
   selector: 'app-appointment-form-dialog',
   standalone: true,
-  imports: [
+  imports: [TuiNotification, TuiBadge, 
     FormsModule,
     ReactiveFormsModule,
     TranslocoDirective,
@@ -299,7 +300,6 @@ export class AppointmentFormDialog implements OnInit, AfterViewInit, OnDestroy {
     this.availabilityLoaded() && !!this.agendaDate() && !!this.agendaNutritionistId()
   );
 
-  protected readonly activeHoursDot = hexToRgba(ACTIVE_HOURS_COLOR, 0.6);
 
   /** Vista de un solo día, sin barra propia: manda el campo de fecha del formulario. */
   calendarOptions: CalendarOptions = {
@@ -618,7 +618,7 @@ export class AppointmentFormDialog implements OnInit, AfterViewInit, OnDestroy {
       start: `${dateStr}T${detail.startTime}`,
       end: `${dateStr}T${detail.endTime}`,
       display: 'background' as const,
-      backgroundColor: hexToRgba(ACTIVE_HOURS_COLOR, 0.15)
+      backgroundColor: hexToRgba(activeHoursColor(), 0.15)
     }));
   }
 

@@ -5,8 +5,6 @@
  * brand, never statuses.
  */
 
-const STATUS_KEYS = ['SCHEDULED', 'COMPLETED', 'CANCELLED', 'NO_SHOW', 'PROPOSED'] as const;
-
 const VAR_MAP: Record<string, string> = {
   SCHEDULED: '--status-scheduled',
   COMPLETED: '--status-completed',
@@ -28,19 +26,17 @@ function readStatusVar(name: string, fallback: string): string {
   return /^#([0-9a-fA-F]{6})$/.test(v) ? v.toLowerCase() : fallback;
 }
 
-export const STATUS_COLORS: Record<string, string> = STATUS_KEYS.reduce(
-  (acc, key) => {
-    acc[key] = readStatusVar(VAR_MAP[key], FALLBACKS[key]);
-    return acc;
-  },
-  {} as Record<string, string>
-);
-
+/**
+ * Se leen en cada llamada, no al cargar el módulo: las variables cambian con
+ * el modo oscuro y un valor cacheado dejaría las citas con los colores del
+ * otro tema hasta recargar.
+ */
 export function statusColor(status: string): string {
-  return STATUS_COLORS[status] ?? FALLBACKS['SCHEDULED'];
+  const name = VAR_MAP[status] ?? VAR_MAP['SCHEDULED'];
+  return readStatusVar(name, FALLBACKS[status] ?? FALLBACKS['SCHEDULED']);
 }
 
-/** Calendar day-state colors (legend dots & day backgrounds). */
-export const HOLIDAY_COLOR = readStatusVar('--status-holiday', '#b04a3e');
-export const CLOSED_COLOR = readStatusVar('--status-closed', '#6e6960');
-export const ACTIVE_HOURS_COLOR = readStatusVar('--status-active-hours', '#2d7a5f');
+/** Calendar day-state colors (day backgrounds). Legend dots use the CSS vars directly. */
+export const holidayColor = () => readStatusVar('--status-holiday', '#b04a3e');
+export const closedColor = () => readStatusVar('--status-closed', '#6e6960');
+export const activeHoursColor = () => readStatusVar('--status-active-hours', '#2d7a5f');

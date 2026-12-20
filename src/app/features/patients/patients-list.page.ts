@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, computed, OnInit } from '@angular/core';
 import { RevokedMembersDialog, RevokedMembersDialogData } from '../../shared/users/revoked-members.dialog';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -95,6 +95,7 @@ function relativeStamp(iso: string | null | undefined, direction: 'past' | 'futu
 
 @Component({
   selector: 'app-patients-list',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [TuiSkeleton, 
     RouterModule,

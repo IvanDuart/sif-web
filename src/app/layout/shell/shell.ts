@@ -1,4 +1,4 @@
-import { Component, computed, DestroyRef, effect, inject, NgZone, signal, viewChild, ElementRef, OnInit, OnDestroy, AfterViewInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, NgZone, signal, viewChild, ElementRef, OnInit, OnDestroy, AfterViewInit } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterOutlet, RouterModule, Router } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
@@ -100,6 +100,7 @@ const SUPERADMIN_TENANT_PAGE = 50;
 
 @Component({
   selector: 'app-shell',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [
     ClinicalStatusBanner,

@@ -10,7 +10,7 @@
   --top-bar-h: 56px;
   --bottom-nav-h: 60px;
   --side-w: 244px;
-  --side-w-compact: 72px;
+  --side-w-compact: 88px;
 }
 
 /* ── Loading bar ──────────────────────────────────────────────────── */
@@ -160,6 +160,10 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+.nav-label-short {
+  display: none;
 }
 
 .nav-item {
@@ -937,8 +941,8 @@
   }
 
   .side {
-    gap: 24px;
-    padding: 24px 12px;
+    gap: 16px;
+    padding: 20px 8px;
   }
 
   .brand {
@@ -950,19 +954,27 @@
     display: none;
   }
 
+  /* Raíl con etiqueta: en tablet no hay hover que revele un tooltip, así que
+     cada destino lleva su nombre corto bajo el icono. */
   .nav-item {
+    flex-direction: column;
     justify-content: center;
-    padding: 10px 0;
+    gap: 4px;
+    padding: 8px 2px 7px;
+    font-size: 11.5px;
+    line-height: 1.15;
+    text-align: center;
   }
 
-  /* Oculta solo a la vista: sigue siendo el nombre del enlace para lectores
-     de pantalla (antes lo daba un `title`, ahora se ve con un tuiHint). */
   .nav-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
+    display: none;
+  }
+
+  .nav-label-short {
+    display: block;
+    max-width: 100%;
     overflow: hidden;
-    clip-path: inset(50%);
+    text-overflow: ellipsis;
     white-space: nowrap;
   }
 

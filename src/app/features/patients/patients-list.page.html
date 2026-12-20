@@ -188,7 +188,7 @@
                 <th
                   tuiTh
                   scope="col"
-                  class="w-32"
+                  class="hidden w-32 xl:table-cell"
                   [attr.aria-sort]="isSorted('enabled') ? (sortDirection() === 'ASC' ? 'ascending' : 'descending') : null"
                 >
                   <button type="button" class="sort-header" (click)="onSort('enabled')">
@@ -222,7 +222,7 @@
                 <th
                   tuiTh
                   scope="col"
-                  class="w-24"
+                  class="hidden w-24 xl:table-cell"
                   [attr.aria-sort]="isSorted('birthDate') ? (sortDirection() === 'ASC' ? 'ascending' : 'descending') : null"
                 >
                   <button type="button" class="sort-header" (click)="onSort('birthDate')">
@@ -338,12 +338,16 @@
                           {{ row.user.firstName }} {{ row.user.lastName }}
                         </p>
                         <p class="truncate text-xs text-surface-400">{{ row.user.email }}</p>
+                        <!-- Sin la columna «Acceso» (tablet), la excepción sigue a la vista. -->
+                        @if (row.user.enabled === false) {
+                          <span tuiBadge appearance="neutral" size="s" class="mt-1 xl:hidden">{{ t('patients.access_disabled') }}</span>
+                        }
                       </div>
                     </div>
                   </td>
                   <!-- Acceso a la app, no estado clínico: sólo se destaca la excepción,
                        para no repetir dos insignias verdes «Activo» por fila. -->
-                  <td tuiTd>
+                  <td tuiTd class="hidden xl:table-cell">
                     @if (row.user.enabled !== false) {
                       <span class="text-surface-500 dark:text-surface-400">{{ t('patients.access_enabled') }}</span>
                     } @else {
@@ -359,7 +363,7 @@
                       <span class="text-surface-400">—</span>
                     }
                   </td>
-                  <td tuiTd class="tabular-nums whitespace-nowrap text-surface-500 dark:text-surface-400">
+                  <td tuiTd class="hidden tabular-nums whitespace-nowrap text-surface-500 dark:text-surface-400 xl:table-cell">
                     {{ row.user.age !== null && row.user.age !== undefined ? row.user.age + ' ' + t('common.years') : '—' }}
                   </td>
                   @if (isTenantAdmin()) {

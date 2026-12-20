@@ -19,7 +19,7 @@
             </tui-textfield>
           } @else {
             <tui-textfield tuiChevron [stringify]="patientStringify">
-              <label tuiLabel for="formPatientId">{{ t('appointments.patient') }} <span class="text-red-500">*</span></label>
+              <label tuiLabel for="formPatientId">{{ t('appointments.patient') }} <span class="text-err-text" aria-hidden="true">*</span></label>
               <input
                 id="formPatientId"
                 tuiComboBox
@@ -45,7 +45,7 @@
         }
 
         <tui-textfield class="w-full" tuiChevron [stringify]="nutritionistStringify">
-          <label tuiLabel for="formNutritionistId">{{ t('appointments.nutritionist') }} <span class="text-red-500">*</span></label>
+          <label tuiLabel for="formNutritionistId">{{ t('appointments.nutritionist') }} <span class="text-err-text" aria-hidden="true">*</span></label>
           <input
             id="formNutritionistId"
             tuiSelect
@@ -114,20 +114,11 @@
         }
 
         @if (isHolidayDate()) {
-          <div class="flex items-center gap-2 p-3 rounded bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
-            <i class="fa-solid fa-calendar-xmark text-red-500"></i>
-            <span class="text-sm text-red-700 dark:text-red-300">Festivo - el centro está cerrado</span>
-          </div>
+          <div tuiNotification appearance="negative" size="s" icon="@tui.calendar-x" role="status">{{ t('appointments.holiday_closed_notice') }}</div>
         } @else if (isClosedDate()) {
-          <div class="flex items-center gap-2 p-3 rounded bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
-            <i class="fa-solid fa-clock text-amber-500"></i>
-            <span class="text-sm text-amber-700 dark:text-amber-300">El centro está cerrado este día</span>
-          </div>
+          <div tuiNotification appearance="warning" size="s" icon="@tui.clock" role="status">{{ t('appointments.day_closed_notice') }}</div>
         } @else if (scheduleInfo()) {
-          <div class="flex items-center gap-2 p-3 rounded bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
-            <i class="fa-solid fa-clock text-blue-500"></i>
-            <span class="text-sm text-blue-700 dark:text-blue-300">{{ scheduleInfo() }}</span>
-          </div>
+          <div tuiNotification appearance="info" size="s" icon="@tui.clock">{{ scheduleInfo() }}</div>
         }
 
         <tui-textfield>
@@ -181,7 +172,7 @@
           <p class="flex flex-wrap items-center gap-1.5 text-xs text-surface-400">
             <span
               class="inline-block size-2.5 shrink-0 rounded-[3px]"
-              [style.background]="activeHoursDot"
+              style="background: color-mix(in srgb, var(--status-active-hours) 60%, transparent)"
               aria-hidden="true"></span>
             {{ t('appointments.legend_active_hours') }}
             <span class="ml-auto italic">{{ t('appointments.agenda_free_hint') }}</span>
@@ -226,15 +217,15 @@
 
               <span class="ml-auto flex items-center gap-2">
                 @if (row.conflict) {
-                  <span class="rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700 dark:bg-red-900/20 dark:text-red-300">
+                  <span tuiBadge appearance="negative" size="s">
                     {{ conflictLabel(row.conflict) }}
                   </span>
                 } @else if (row.moved) {
-                  <span class="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">
+                  <span tuiBadge appearance="warning" size="s">
                     {{ t('appointments.series_moved') }}
                   </span>
                 } @else {
-                  <span class="rounded-full bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700 dark:bg-green-900/20 dark:text-green-300">
+                  <span tuiBadge appearance="positive" size="s">
                     {{ t('appointments.series_free') }}
                   </span>
                 }
@@ -249,10 +240,10 @@
         </ul>
 
         @if (seriesConflictCount() > 0) {
-          <p class="text-sm text-red-700 dark:text-red-300">{{ t('appointments.series_conflicts_selected') }}</p>
+          <p class="text-sm text-err-text">{{ t('appointments.series_conflicts_selected') }}</p>
         }
         @if (seriesOverLimit()) {
-          <p class="text-sm text-amber-700 dark:text-amber-300">
+          <p class="text-sm text-warn-text">
             {{ t('appointments.series_over_limit', { active: seriesLimit()?.active, max: seriesLimit()?.max }) }}
           </p>
         }
@@ -296,6 +287,6 @@
   </form>
 
   @if (error()) {
-    <p class="text-red-500 text-sm mt-2">{{ error() }}</p>
+    <p class="mt-2 text-sm text-err-text" role="alert">{{ error() }}</p>
   }
 </div>

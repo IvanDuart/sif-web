@@ -40,7 +40,7 @@
       }
 
       <!-- Buscador de pacientes: lleva al día de su próxima cita -->
-      <div #patientSearchBox class="relative w-full sm:w-64">
+      <div #patientSearchBox class="relative w-full sm:w-52">
         <tui-textfield class="w-full" iconStart="@tui.search">
           <input
             tuiInput
@@ -133,16 +133,20 @@
         Punto de entrada único: con permiso para gestionar notas el diálogo
         ofrece cita, recordatorio o bloqueo; sin él va directo a la cita.
       -->
-      @if (canManageAppointments()) {
-        <button tuiButton appearance="secondary" size="m" type="button" (click)="openWaitlist()">
-          <i class="fa-solid fa-hourglass-half mr-1" aria-hidden="true"></i>
-          {{ t('waitlist.title') }}
+      <!-- Las acciones van juntas: si no caben, bajan en bloque a la derecha
+           en vez de dejar «Crear» huérfano en otra línea. -->
+      <div class="ml-auto flex flex-wrap items-center gap-2.5">
+        @if (canManageAppointments()) {
+          <button tuiButton appearance="secondary" size="m" type="button" (click)="openWaitlist()">
+            <i class="fa-solid fa-hourglass-half mr-1" aria-hidden="true"></i>
+            {{ t('waitlist.title') }}
+          </button>
+        }
+        <button tuiButton appearance="primary" size="m" type="button" data-mascot-point="agenda-new" (click)="showCreateDialog()">
+          <i class="fa-solid fa-plus mr-1" aria-hidden="true"></i>
+          {{ canManageNotes() ? t('calendar_notes.create_entry') : t('appointments.new_appointment') }}
         </button>
-      }
-      <button tuiButton appearance="primary" size="m" type="button" data-mascot-point="agenda-new" (click)="showCreateDialog()">
-        <i class="fa-solid fa-plus mr-1" aria-hidden="true"></i>
-        {{ canManageNotes() ? t('calendar_notes.create_entry') : t('appointments.new_appointment') }}
-      </button>
+      </div>
     </div>
   </header>
 
@@ -248,15 +252,15 @@
           {{ t('appointments.status_cancelled') }}
         </span>
         <span class="inline-flex items-center gap-1.5">
-          <i class="inline-block size-2.5 rounded-[3px]" [style.background]="activeHoursDot" aria-hidden="true"></i>
+          <i class="inline-block size-2.5 rounded-[3px]" style="background: color-mix(in srgb, var(--status-active-hours) 60%, transparent)" aria-hidden="true"></i>
           {{ t('appointments.legend_active_hours') }}
         </span>
         <span class="inline-flex items-center gap-1.5">
-          <i class="inline-block size-2.5 rounded-[3px]" [style.background]="holidayColor" aria-hidden="true"></i>
+          <i class="inline-block size-2.5 rounded-[3px]" style="background: var(--status-holiday)" aria-hidden="true"></i>
           {{ t('appointments.legend_holiday') }}
         </span>
         <span class="inline-flex items-center gap-1.5">
-          <i class="inline-block size-2.5 rounded-[3px]" [style.background]="closedColor" aria-hidden="true"></i>
+          <i class="inline-block size-2.5 rounded-[3px]" style="background: var(--status-closed)" aria-hidden="true"></i>
           {{ t('appointments.legend_closed') }}
         </span>
         <!--

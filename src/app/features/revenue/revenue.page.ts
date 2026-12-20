@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, OnInit, ViewChild, ElementRef, OnDestroy, effect } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, computed, OnInit, ViewChild, ElementRef, OnDestroy, effect } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { finalize } from 'rxjs/operators';
@@ -35,6 +35,7 @@ const TARGET_COLOR = '#B5892C';
 
 @Component({
   selector: 'app-revenue-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [ListSkeleton, 
     FormsModule,

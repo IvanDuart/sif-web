@@ -55,6 +55,20 @@
   vertical-align: top;
 }
 
+// Copiar el día: mismo criterio que las acciones de la comida.
+@media (hover: hover) and (pointer: fine) {
+  .menu-table__day-copy {
+    opacity: 0;
+    transition: opacity 0.12s ease;
+  }
+
+  tr:hover .menu-table__day-copy,
+  .menu-table__day-copy:focus-within,
+  .menu-table__day-copy[data-open='true'] {
+    opacity: 1;
+  }
+}
+
 // La fila del editor ocupa las tres columnas, así que no lleva padding de
 // celda: el propio editor pone el suyo.
 .menu-table__editor-cell {
