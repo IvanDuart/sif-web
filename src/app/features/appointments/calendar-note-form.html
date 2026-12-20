@@ -55,6 +55,61 @@
     }
   </div>
 
+  <!-- Repetir (solo al crear) -->
+  @if (canRepeat()) {
+    <label class="flex items-center gap-3 text-sm text-surface-700 dark:text-surface-200">
+      <input
+        type="checkbox"
+        tuiSwitch
+        [ngModel]="repeat()"
+        (ngModelChange)="setRepeat($event)" />
+      {{ isTimeBlock() ? t('calendar_notes.series_repeat_block') : t('calendar_notes.series_repeat_reminder') }}
+    </label>
+
+    @if (repeat()) {
+      <div class="flex flex-col gap-3">
+        <fieldset class="flex flex-col gap-2">
+          <legend class="mb-1 text-xs text-surface-500 dark:text-surface-400">
+            {{ t('calendar_notes.series_interval') }}
+          </legend>
+          <div class="flex flex-wrap gap-2">
+            @for (weeks of intervalOptions; track weeks) {
+              <button
+                tuiChip
+                type="button"
+                size="m"
+                [appearance]="intervalWeeks() === weeks ? 'primary' : 'neutral'"
+                [attr.aria-pressed]="intervalWeeks() === weeks"
+                (click)="selectInterval(weeks)">
+                {{ intervalLabel(weeks) }}
+              </button>
+            }
+          </div>
+        </fieldset>
+
+        <tui-textfield class="w-full sm:max-w-[12rem]">
+          <label tuiLabel for="noteSeriesCount">{{ t('calendar_notes.series_count') }}</label>
+          <input
+            id="noteSeriesCount"
+            tuiInput
+            type="number"
+            min="2"
+            max="52"
+            step="1"
+            class="tabular-nums"
+            [ngModel]="seriesCount()"
+            (ngModelChange)="setSeriesCount($event)" />
+        </tui-textfield>
+        @if (!seriesCountValid()) {
+          <p class="text-xs text-[color:var(--err)]">{{ t('calendar_notes.series_count_invalid') }}</p>
+        }
+        <p class="text-xs text-surface-400">
+          {{ isTimeBlock() ? t('calendar_notes.series_hint_block') : t('calendar_notes.series_hint_reminder') }}
+        </p>
+      </div>
+    }
+  }
+
   <!-- Consecuencia del tipo elegido, en palabras -->
   <p class="text-xs leading-snug text-surface-500 dark:text-surface-400">
     @if (isTimeBlock()) {
@@ -124,18 +179,95 @@
     <p class="text-sm text-[color:var(--err)]" role="alert">{{ error() }}</p>
   }
 
+  <!-- Fechas de la serie -->
+  @if (seriesRows(); as rows) {
+    <section class="flex flex-col gap-3 rounded-md border border-line p-3.5" aria-labelledby="noteSeriesHeading">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 id="noteSeriesHeading" class="text-sm font-semibold text-surface-900 dark:text-surface-0">
+          {{ t('calendar_notes.series_preview_title') }}
+        </h3>
+        <span class="text-xs text-surface-500 tabular-nums">
+          {{ t('calendar_notes.series_selected', { n: selectedSeriesCount(), total: rows.length }) }}
+        </span>
+      </div>
+
+      <ul class="flex max-h-[40vh] flex-col divide-y divide-line overflow-y-auto">
+        @for (row of rows; track $index; let i = $index) {
+          <li class="flex flex-wrap items-center gap-3 py-2">
+            <input
+              type="checkbox"
+              [checked]="row.included"
+              [attr.aria-label]="formatSeriesDate(row.startTime)"
+              (change)="toggleSeriesRow(i)" />
+
+            @if (row.editing) {
+              <input
+                type="datetime-local"
+                class="rounded-sm border border-line bg-surface-0 px-2 py-1 text-sm dark:bg-surface-800"
+                [value]="toLocalInput(row.startTime)"
+                [attr.aria-label]="t('calendar_notes.series_move')"
+                (change)="moveSeriesRow(i, $any($event).target.value)" />
+            } @else {
+              <span class="text-sm tabular-nums" [class.text-surface-400]="!row.included">
+                {{ formatSeriesDate(row.startTime) }}
+              </span>
+            }
+
+            <span class="ml-auto flex items-center gap-2">
+              @if (row.overlapsAppointment) {
+                <span class="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">
+                  {{ t('calendar_notes.series_overlaps_appointment') }}
+                </span>
+              } @else if (row.moved) {
+                <span class="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">
+                  {{ t('calendar_notes.series_moved') }}
+                </span>
+              }
+              @if (!row.editing && !allDay()) {
+                <button type="button" tuiButton appearance="flat" size="xs" (click)="editSeriesRow(i)">
+                  {{ t('calendar_notes.series_move') }}
+                </button>
+              }
+            </span>
+          </li>
+        }
+      </ul>
+
+      @if (seriesOverlapCount() > 0) {
+        <p class="text-sm text-amber-700 dark:text-amber-300">{{ t('calendar_notes.series_overlaps_selected') }}</p>
+      }
+      @if (selectedSeriesCount() < 2) {
+        <p class="text-xs text-surface-400">{{ t('calendar_notes.series_needs_two') }}</p>
+      }
+    </section>
+  }
+
   <!-- Pie: un solo primario, y el motivo si está deshabilitado -->
   <div class="flex flex-wrap items-center gap-3 border-t border-line pt-4">
-    <button
-      tuiButton
-      type="button"
-      appearance="primary"
-      size="m"
-      [disabled]="!canSave()"
-      data-mascot-submit="calendar-note"
-      (click)="submit()">
-      {{ saving() ? t('common.loading') : (isEdit() ? t('common.save') : t('common.create')) }}
-    </button>
+    @if (seriesRows()) {
+      <button
+        tuiButton
+        type="button"
+        appearance="primary"
+        size="m"
+        [disabled]="selectedSeriesCount() < 2 || saving()"
+        (click)="confirmSeries()">
+        {{ saving() ? t('common.loading') : (isTimeBlock()
+          ? t('calendar_notes.series_confirm_block', { n: selectedSeriesCount() })
+          : t('calendar_notes.series_confirm_reminder', { n: selectedSeriesCount() })) }}
+      </button>
+    } @else {
+      <button
+        tuiButton
+        type="button"
+        appearance="primary"
+        size="m"
+        [disabled]="!canSave()"
+        data-mascot-submit="calendar-note"
+        (click)="submit()">
+        {{ saving() || previewing() ? t('common.loading') : (isEdit() ? t('common.save') : (repeat() ? t('calendar_notes.series_preview') : t('common.create'))) }}
+      </button>
+    }
     @if (blockingReason()) {
       <span class="text-xs leading-snug text-surface-400">{{ blockingReason() }}</span>
     }

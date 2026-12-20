@@ -61,6 +61,11 @@ export interface CalendarNoteDetailData {
             @if (note().allDay) {
               <span tuiBadge appearance="neutral">{{ t('calendar_notes.all_day_badge') }}</span>
             }
+            @if (note().seriesId) {
+              <span tuiBadge appearance="neutral">
+                <i class="fa-solid fa-repeat mr-1" aria-hidden="true"></i>{{ t('calendar_notes.series_badge') }}
+              </span>
+            }
           </div>
 
           <p class="text-[13px] tabular-nums text-surface-600 dark:text-surface-300">
@@ -102,8 +107,19 @@ export interface CalendarNoteDetailData {
                 size="m"
                 [disabled]="deleting()"
                 (click)="remove()">
-                {{ t('common.delete') }}
+                {{ note().seriesId ? t('calendar_notes.series_delete_this') : t('common.delete') }}
               </button>
+              @if (note().seriesId) {
+                <button
+                  tuiButton
+                  type="button"
+                  appearance="flat-destructive"
+                  size="m"
+                  [disabled]="deleting()"
+                  (click)="removeFollowing()">
+                  {{ t('calendar_notes.series_delete_following') }}
+                </button>
+              }
             </div>
           }
         </div>
@@ -166,6 +182,39 @@ export class CalendarNoteDetailDialog {
 
   onSaved(): void {
     this.context.completeWith(true);
+  }
+
+  /** Borra esta entrada y las siguientes de su serie. Las anteriores se quedan. */
+  removeFollowing(): void {
+    const tenantId = this.tenantCtx.currentTenantId();
+    if (!tenantId) return;
+
+    this.confirm
+      .confirm({
+        label: this.transloco.translate('calendar_notes.series_delete_following'),
+        content: this.transloco.translate('calendar_notes.series_delete_following_confirm'),
+        yes: this.transloco.translate('common.delete'),
+        no: this.transloco.translate('common.cancel'),
+      })
+      .subscribe(confirmed => {
+        if (!confirmed) return;
+        this.deleting.set(true);
+        this.noteService.deleteFollowing(tenantId, this.note().id).subscribe({
+          next: ({ deleted }) => {
+            this.notify.success(
+              this.transloco.translate('calendar_notes.series_delete_following_success', { n: deleted }),
+              this.transloco.translate('common.success')
+            );
+            this.context.completeWith(true);
+          },
+          error: err => {
+            this.deleting.set(false);
+            this.error.set(
+              resolveCalendarNoteError(err, 'calendar_notes.delete_error', key => this.transloco.translate(key))
+            );
+          },
+        });
+      });
   }
 
   remove(): void {

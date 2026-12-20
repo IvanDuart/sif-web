@@ -3,12 +3,17 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
   CalendarNoteDto,
+  CalendarNoteSeriesDto,
+  CalendarNoteSeriesPreviewDto,
+  CalendarNoteSeriesPreviewRequest,
   CalendarNoteType,
+  CreateCalendarNoteSeriesRequest,
   CreateCalendarNoteRequest,
   UpdateCalendarNoteRequest,
 } from '../models/calendar-note.model';
 import { DEFAULT_PAGE_SIZE, Page } from '../models/page.model';
 import { ConfigService } from '../../config/config.service';
+import { idempotencyHeaders } from '../idempotency';
 
 @Injectable({ providedIn: 'root' })
 export class CalendarNoteService {
@@ -64,6 +69,29 @@ export class CalendarNoteService {
 
   update(tenantId: string, noteId: string, request: UpdateCalendarNoteRequest): Observable<CalendarNoteDto> {
     return this.http.put<CalendarNoteDto>(`${this.baseUrl}/tenant/${tenantId}/calendar-notes/${noteId}`, request);
+  }
+
+  /** Calcula las fechas de una serie sin crearla. */
+  previewSeries(tenantId: string, request: CalendarNoteSeriesPreviewRequest): Observable<CalendarNoteSeriesPreviewDto> {
+    return this.http.post<CalendarNoteSeriesPreviewDto>(
+      `${this.baseUrl}/tenant/${tenantId}/calendar-notes/series/preview`, request);
+  }
+
+  /** Crea la serie con las fechas elegidas. La clave evita duplicarla si se reintenta. */
+  createSeries(
+    tenantId: string,
+    request: CreateCalendarNoteSeriesRequest,
+    idempotencyKey: string
+  ): Observable<CalendarNoteSeriesDto> {
+    return this.http.post<CalendarNoteSeriesDto>(
+      `${this.baseUrl}/tenant/${tenantId}/calendar-notes/series`, request,
+      { headers: idempotencyHeaders(idempotencyKey) });
+  }
+
+  /** Borra la entrada y las siguientes de su serie. Devuelve cuántas se borraron. */
+  deleteFollowing(tenantId: string, noteId: string): Observable<{ deleted: number }> {
+    return this.http.delete<{ deleted: number }>(
+      `${this.baseUrl}/tenant/${tenantId}/calendar-notes/${noteId}/following`);
   }
 
   /** Borrado **físico**, no lógico: no hay papelera ni restauración. */

@@ -38,6 +38,8 @@ export interface CalendarNoteDto {
   readonly reminderSentAt: string | null;
   readonly createdAt: string;
   readonly updatedAt: string | null;
+  /** Serie recurrente a la que pertenece, o `null` si es una entrada suelta. */
+  readonly seriesId: string | null;
 }
 
 export interface CreateCalendarNoteRequest {
@@ -82,4 +84,50 @@ export interface UpdateCalendarNoteRequest {
   /** Única forma de eliminar el aviso push. */
   clearReminder?: boolean;
   allowOverlap?: boolean;
+}
+
+/**
+ * Recordatorios y bloqueos recurrentes. Mismo modelo que las citas recurrentes
+ * (P9): se previsualizan las fechas, se eligen y se confirman. Después cada
+ * entrada se edita o se borra por separado.
+ */
+export interface CalendarNoteSeriesPreviewRequest {
+  type: CalendarNoteType;
+  startTime: string;
+  endTime?: string | null;
+  /** 1-4. */
+  intervalWeeks: number;
+  /** 2-52. */
+  count: number;
+}
+
+export interface CalendarNoteSeriesPreviewOccurrence {
+  startTime: string;
+  endTime: string;
+  /** Solo puede ser `true` en un bloqueo: un recordatorio no ocupa la agenda. */
+  overlapsAppointment: boolean;
+}
+
+export interface CalendarNoteSeriesPreviewDto {
+  occurrences: CalendarNoteSeriesPreviewOccurrence[];
+}
+
+export interface CreateCalendarNoteSeriesRequest {
+  type: CalendarNoteType;
+  title: string;
+  description?: string | null;
+  allDay?: boolean;
+  color?: string | null;
+  reminderMinutesBefore?: number | null;
+  intervalWeeks: number;
+  /** Crea los bloqueos aunque pisen citas. Sin él, `409` y no se crea ninguno. */
+  allowOverlap?: boolean;
+  /** 2-52 fechas finales, tras quitar o mover las que no interesan. */
+  occurrences: { startTime: string; endTime: string }[];
+}
+
+export interface CalendarNoteSeriesDto {
+  id: string;
+  intervalWeeks: number;
+  notes: CalendarNoteDto[];
 }

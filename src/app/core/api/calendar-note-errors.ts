@@ -40,6 +40,8 @@ export function resolveCalendarNoteError(
   fallbackKey: string,
   translate: (key: string) => string
 ): string {
+  const code = (err?.error as { code?: unknown } | null | undefined)?.code;
+  if (code === 'error.calendar_note_series_duplicate_dates') return translate('calendar_notes.series_duplicate_dates');
   if (err?.status === 400) return translate('calendar_notes.error_invalid_range');
   if (isNoteGone(err)) return translate('calendar_notes.error_not_found');
   if (err?.status === 403) return translate('calendar_notes.error_forbidden');
