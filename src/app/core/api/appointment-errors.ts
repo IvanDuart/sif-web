@@ -40,6 +40,12 @@ const ERROR_KEYS: readonly (readonly [pattern: string, key: string])[] = [
   ['appointment_series_conflict', 'appointments.series_conflict'],
   ['appointment_series_duplicate_dates', 'appointments.series_duplicate_dates'],
   ['appointment_not_in_series', 'appointments.not_in_series'],
+  // Regla de repetición (V86).
+  ['appointment_series_end_required', 'appointments.series_end_required'],
+  ['appointment_series_too_long', 'appointments.series_too_long'],
+  ['appointment_series_not_found', 'appointments.series_not_found'],
+  ['recurrence_too_many_occurrences', 'recurrence.error_too_many_occurrences'],
+  ['recurrence_invalid', 'recurrence.error_invalid'],
   ['patient already has an upcoming appointment', 'appointments.patient_has_active'],
   ['appointment_no_nutritionist_assigned', 'appointments.no_nutritionist_assigned'],
   ["you don't have an assigned nutritionist yet", 'appointments.no_nutritionist_assigned'],

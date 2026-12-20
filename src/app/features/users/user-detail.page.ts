@@ -34,7 +34,8 @@ import { PaginationFooter } from '../../shared/ui/pagination-footer';
 import { MeasurementFormDialog } from './measurement-form.dialog';
 import { BoneMassDialog, BoneMassDialogInput } from './bone-mass.dialog';
 import { EditUserDialog } from './edit-user.dialog';
-import { AppointmentFormDialog } from '../appointments/appointment-form.dialog';
+import { AppointmentFormDialog, AppointmentFormDialogData } from '../appointments/appointment-form.dialog';
+import { SeriesScope, SeriesScopeData, SeriesScopeDialog } from '../../shared/recurrence/series-scope.dialog';
 import { WaterIntakeWidget } from '../tenant/dashboard/components/water-intake-widget';
 import { PatientEventFormDialog } from './patient-event-form.dialog';
 import { AssignMenuTemplateDialog } from './assign-menu-template.dialog';
@@ -1628,17 +1629,31 @@ export default class UserDetailPage implements OnInit, OnDestroy {
       appointment.patientName
       ?? (`${current?.firstName ?? ''} ${current?.lastName ?? ''}`.trim() || current?.email || '');
 
-    this.modal.open<boolean, { appointment: AppointmentDto; patientId?: string; patientLabel?: string }>(AppointmentFormDialog, {
-      label: this.transloco.translate('appointments.reschedule_title'),
-      size: null,
-      data: {
-        appointment,
-        patientId: appointment.patientId ?? current?.id,
-        patientLabel
-      }
-    }).subscribe((changed) => {
-      if (changed) this.loadAppointments();
-    });
+    const patientId = appointment.patientId ?? current?.id;
+    const open = (scope: SeriesScope) => {
+      const following = scope === 'FOLLOWING';
+      this.modal.open<boolean, AppointmentFormDialogData>(AppointmentFormDialog, {
+        label: this.transloco.translate(following ? 'appointments.series_edit_following' : 'appointments.reschedule_title'),
+        size: null,
+        data: following
+          ? { followingOf: appointment, patientId, patientLabel }
+          : { appointment, patientId, patientLabel }
+      }).subscribe((changed) => {
+        if (changed) this.loadAppointments();
+      });
+    };
+
+    // Cita de una serie: como en Google Calendar, se pregunta si el cambio es
+    // solo para esta o para esta y las siguientes.
+    if (appointment.seriesId && this.permissionsService.has('MANAGE_APPOINTMENTS')) {
+      this.modal.open<SeriesScope, SeriesScopeData>(SeriesScopeDialog, {
+        label: this.transloco.translate('recurrence.scope_title'),
+        size: 's',
+        data: { hintKey: 'appointments.series_scope_hint' }
+      }).subscribe((scope) => open(scope));
+      return;
+    }
+    open('THIS');
   }
 
   showAssignNutritionistDialog() {

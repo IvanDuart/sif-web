@@ -88,6 +88,26 @@ export class CalendarNoteService {
       { headers: idempotencyHeaders(idempotencyKey) });
   }
 
+  /** Serie con su regla y las notas que existen. Para precargar «esta y las siguientes». */
+  getSeries(tenantId: string, seriesId: string): Observable<CalendarNoteSeriesDto> {
+    return this.http.get<CalendarNoteSeriesDto>(
+      `${this.baseUrl}/tenant/${tenantId}/calendar-notes/series/${seriesId}`);
+  }
+
+  /**
+   * Sustituye la entrada y las siguientes de su serie por las fechas nuevas
+   * (mismo cuerpo que crear). Si había entradas anteriores la serie se parte y
+   * la respuesta trae el `id` nuevo.
+   */
+  updateFollowing(
+    tenantId: string,
+    noteId: string,
+    request: CreateCalendarNoteSeriesRequest
+  ): Observable<CalendarNoteSeriesDto> {
+    return this.http.put<CalendarNoteSeriesDto>(
+      `${this.baseUrl}/tenant/${tenantId}/calendar-notes/${noteId}/following`, request);
+  }
+
   /** Borra la entrada y las siguientes de su serie. Devuelve cuántas se borraron. */
   deleteFollowing(tenantId: string, noteId: string): Observable<{ deleted: number }> {
     return this.http.delete<{ deleted: number }>(

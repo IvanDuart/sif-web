@@ -27,6 +27,15 @@ export function isNoteGone(err: ApiErrorLike | null | undefined): boolean {
   return err?.status === 404;
 }
 
+/** Códigos estables del backend (`ProblemDetail.code`) con traducción propia. */
+const NOTE_ERROR_CODES: Readonly<Record<string, string>> = {
+  'error.calendar_note_series_duplicate_dates': 'calendar_notes.series_duplicate_dates',
+  'error.calendar_note_series_not_found': 'calendar_notes.series_not_found',
+  'error.calendar_note_not_in_series': 'calendar_notes.not_in_series',
+  'error.recurrence_invalid': 'recurrence.error_invalid',
+  'error.recurrence_too_many_occurrences': 'recurrence.error_too_many_occurrences',
+};
+
 /**
  * Resuelve el texto a mostrar.
  *
@@ -41,7 +50,8 @@ export function resolveCalendarNoteError(
   translate: (key: string) => string
 ): string {
   const code = (err?.error as { code?: unknown } | null | undefined)?.code;
-  if (code === 'error.calendar_note_series_duplicate_dates') return translate('calendar_notes.series_duplicate_dates');
+  const codeKey = typeof code === 'string' ? NOTE_ERROR_CODES[code] : undefined;
+  if (codeKey) return translate(codeKey);
   if (err?.status === 400) return translate('calendar_notes.error_invalid_range');
   if (isNoteGone(err)) return translate('calendar_notes.error_not_found');
   if (err?.status === 403) return translate('calendar_notes.error_forbidden');

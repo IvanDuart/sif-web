@@ -24,8 +24,8 @@
       @if (appointment.seriesId) {
         <div class="flex justify-between items-center">
           <span class="text-sm text-surface-500">{{ t('appointments.series_label') }}</span>
-          <span class="text-sm font-medium text-surface-900 dark:text-surface-0">
-            <i class="fa-solid fa-repeat mr-1 text-surface-400" aria-hidden="true"></i>{{ t('appointments.series_member') }}
+          <span class="text-sm font-medium text-surface-900 dark:text-surface-0 text-right">
+            <i class="fa-solid fa-repeat mr-1 text-surface-400" aria-hidden="true"></i>{{ seriesSummary() ?? t('appointments.series_member') }}
           </span>
         </div>
       }
@@ -35,6 +35,18 @@
   <!-- Reschedule Form -->
   <form [formGroup]="form" (ngSubmit)="submitReschedule()" class="flex flex-col gap-4">
     <h4 class="text-xs font-semibold text-surface-500 uppercase tracking-wider">{{ t('appointments.new_datetime') }}</h4>
+
+    @if (canEditFollowing()) {
+      <div class="flex flex-wrap items-center gap-2" role="group" [attr.aria-label]="t('recurrence.scope_question')">
+        <span class="text-xs text-surface-500">{{ t('recurrence.scope_question') }}</span>
+        <button tuiChip type="button" size="s" appearance="primary" aria-pressed="true">
+          {{ t('recurrence.scope_this') }}
+        </button>
+        <button tuiChip type="button" size="s" appearance="neutral" aria-pressed="false" [disabled]="saving()" (click)="editFollowing()">
+          <i class="fa-solid fa-forward mr-1" aria-hidden="true"></i>{{ t('recurrence.scope_following') }}
+        </button>
+      </div>
+    }
 
     <div class="flex gap-4">
       <tui-textfield class="flex-1">

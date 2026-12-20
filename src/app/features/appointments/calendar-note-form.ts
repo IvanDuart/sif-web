@@ -23,7 +23,17 @@ import {
   CreateCalendarNoteSeriesRequest,
   UpdateCalendarNoteRequest,
 } from '../../core/api/models/calendar-note.model';
+import { RecurrenceRequest } from '../../core/api/models/recurrence.model';
 import { currentDateLocale } from '../../shared/utils/date';
+import { RecurrenceEditor } from '../../shared/recurrence/recurrence-editor';
+import {
+  defaultRecurrence,
+  fromIsoDate,
+  recurrenceFromDto,
+  remainingCount,
+  toRecurrenceRequest,
+  validateRecurrence,
+} from '../../shared/recurrence/recurrence';
 import {
   isNoteOverlapsAppointment,
   resolveCalendarNoteError,
@@ -90,6 +100,7 @@ interface SeriesRow {
     TuiSwitch,
     TuiTextarea,
     TuiTextfield,
+    RecurrenceEditor,
   ],
   templateUrl: './calendar-note-form.html',
 })
@@ -106,6 +117,11 @@ export class CalendarNoteForm {
   readonly note = input<CalendarNoteDto | null>(null);
   /** Fecha y hora propuestas al crear desde un hueco del calendario. */
   readonly prefilledDate = input<Date | null>(null);
+  /**
+   * Con `note` de una serie: edita esa entrada y las siguientes (regla
+   * incluida) en lugar de solo esa.
+   */
+  readonly editFollowing = input(false);
 
   readonly saved = output<CalendarNoteDto>();
 
@@ -125,27 +141,60 @@ export class CalendarNoteForm {
   protected readonly reminderOptions = REMINDER_OPTIONS;
   protected readonly maxTitle = MAX_TITLE;
 
-  readonly isEdit = computed(() => !!this.note());
+  /** Editar «esta y las siguientes» de la serie de `note`. */
+  readonly isFollowingMode = computed(() => this.editFollowing() && !!this.note()?.seriesId);
+  /** Editar solo esta entrada. */
+  readonly isEdit = computed(() => !!this.note() && !this.isFollowingMode());
 
   // ── Repetición (mismo modelo que las citas recurrentes) ─────────────────
   readonly repeat = signal(false);
-  readonly intervalWeeks = signal(1);
-  readonly seriesCount = signal(8);
+  readonly recurrence = signal<RecurrenceRequest>(defaultRecurrence('note'));
   readonly seriesRows = signal<SeriesRow[] | null>(null);
+  /** La serie sigue después de la última fecha previsualizada (un año vista). */
+  readonly continuesAfter = signal(false);
   readonly previewing = signal(false);
-  protected readonly intervalOptions = [1, 2, 3, 4];
+  readonly loadingSeries = signal(false);
   private seriesIdempotencyKey = '';
+  /** Inicio y regla con los que se previsualizó: se confirman los mismos. */
+  private previewStart = '';
+  private previewRecurrence: RecurrenceRequest | null = null;
 
-  readonly canRepeat = computed(() => !this.isEdit());
+  readonly canRepeat = computed(() => !this.isEdit() && !this.isFollowingMode());
+  /** Se trabaja con una serie: al crear con «Repetir» o al editar «esta y las siguientes». */
+  readonly seriesMode = computed(() => this.isFollowingMode() || (this.repeat() && this.canRepeat()));
   readonly selectedSeriesCount = computed(() => (this.seriesRows() ?? []).filter(r => r.included).length);
   readonly seriesOverlapCount = computed(() =>
     (this.seriesRows() ?? []).filter(r => r.included && r.overlapsAppointment).length
   );
-  readonly seriesCountValid = computed(() => {
-    const n = this.seriesCount();
-    return Number.isInteger(n) && n >= 2 && n <= 52;
-  });
   readonly isTimeBlock = computed(() => this.type() === 'TIME_BLOCK');
+
+  /** Primera fecha de la serie: el día y la hora de inicio del formulario (medianoche si es todo el día). */
+  readonly seriesStart = computed(() => {
+    const start = this.day().toLocalNativeDate();
+    if (!this.allDay()) start.setHours(this.startTime().hours, this.startTime().minutes, 0, 0);
+    return start;
+  });
+
+  readonly recurrenceError = computed(() =>
+    this.seriesMode() ? validateRecurrence(this.recurrence(), this.seriesStart(), 'note') : null
+  );
+
+  /** Texto de «la serie sigue después» bajo la lista de fechas. */
+  readonly continuesAfterText = computed(() => {
+    if (!this.continuesAfter()) return '';
+    const rule = this.previewRecurrence;
+    if (rule?.endType === 'UNTIL' && rule.until) {
+      return this.transloco.translate('calendar_notes.series_continues_until', {
+        date: fromIsoDate(rule.until).toLocaleDateString(currentDateLocale(), {
+          day: 'numeric', month: 'short', year: 'numeric',
+        }),
+      });
+    }
+    if (rule?.endType === 'COUNT') {
+      return this.transloco.translate('calendar_notes.series_continues_count', { n: rule.count });
+    }
+    return this.transloco.translate('calendar_notes.series_continues_forever');
+  });
 
   /**
    * Motivo por el que no se puede guardar, o cadena vacía.
@@ -168,8 +217,8 @@ export class CalendarNoteForm {
   });
 
   readonly canSave = computed(() => {
-    if (this.blockingReason() || this.saving() || this.previewing()) return false;
-    return !(this.repeat() && this.canRepeat() && !this.seriesCountValid());
+    if (this.blockingReason() || this.saving() || this.previewing() || this.loadingSeries()) return false;
+    return !this.recurrenceError();
   });
 
   constructor() {
@@ -203,6 +252,7 @@ export class CalendarNoteForm {
       this.endTime();
       this.allDay();
       this.type();
+      this.recurrence();
       untracked(() => this.clearSeries());
     });
 
@@ -212,6 +262,7 @@ export class CalendarNoteForm {
       const existing = this.note();
       if (existing) {
         this.hydrateFrom(existing);
+        if (untracked(() => this.isFollowingMode())) untracked(() => this.loadSeriesRule(existing));
         return;
       }
       const prefilled = this.prefilledDate();
@@ -231,6 +282,32 @@ export class CalendarNoteForm {
     this.reminderMinutes.set(note.reminderMinutesBefore);
     const known = CALENDAR_NOTE_PALETTE.find(c => c.hex.toLowerCase() === note.color?.trim().toLowerCase());
     this.color.set(known?.hex ?? CALENDAR_NOTE_PALETTE[0].hex);
+  }
+
+  /**
+   * «Esta y las siguientes»: precarga la regla de la serie. Si terminaba tras
+   * N repeticiones, quedan las que no han pasado antes de esta.
+   */
+  private loadSeriesRule(note: CalendarNoteDto): void {
+    const tenantId = this.tenantCtx.currentTenantId();
+    if (!tenantId || !note.seriesId) return;
+    this.loadingSeries.set(true);
+    this.noteService.getSeries(tenantId, note.seriesId).subscribe({
+      next: series => {
+        this.loadingSeries.set(false);
+        const rule = recurrenceFromDto(series.recurrence);
+        if (rule.endType === 'COUNT' && rule.count) {
+          const from = new Date(note.startTime).getTime();
+          const before = series.notes.filter(n => new Date(n.startTime).getTime() < from).length;
+          rule.count = remainingCount(rule.count, before);
+        }
+        this.recurrence.set(rule);
+      },
+      error: err => {
+        this.loadingSeries.set(false);
+        this.error.set(this.resolveError(err, 'calendar_notes.update_error'));
+      },
+    });
   }
 
   private hydrateFromDate(date: Date): void {
@@ -260,7 +337,7 @@ export class CalendarNoteForm {
     const { startTime, endTime } = this.resolveRange();
     const existing = this.note();
 
-    if (!existing && this.repeat()) {
+    if (this.seriesMode()) {
       this.previewSeries(tenantId, startTime, endTime);
       return;
     }
@@ -397,40 +474,28 @@ export class CalendarNoteForm {
     if (!value) this.clearSeries();
   }
 
-  setSeriesCount(value: number | string): void {
-    this.seriesCount.set(Number(value));
-    this.clearSeries();
-  }
-
-  selectInterval(weeks: number): void {
-    this.intervalWeeks.set(weeks);
-    this.clearSeries();
-  }
-
-  intervalLabel(weeks: number): string {
-    return weeks === 1
-      ? this.transloco.translate('calendar_notes.series_every_week')
-      : this.transloco.translate('calendar_notes.series_every_n_weeks', { n: weeks });
-  }
-
   /** Cualquier cambio en el formulario invalida las fechas calculadas. */
   clearSeries(): void {
     this.seriesRows.set(null);
+    this.continuesAfter.set(false);
   }
 
   private previewSeries(tenantId: string, startTime: string, endTime: string): void {
+    const recurrence = toRecurrenceRequest(this.recurrence(), this.seriesStart());
     this.previewing.set(true);
     this.error.set('');
     this.noteService.previewSeries(tenantId, {
       type: this.type(),
       startTime,
       endTime,
-      intervalWeeks: this.intervalWeeks(),
-      count: this.seriesCount(),
+      recurrence,
     }).subscribe({
       next: preview => {
         this.previewing.set(false);
         this.seriesIdempotencyKey = crypto.randomUUID();
+        this.previewStart = startTime;
+        this.previewRecurrence = recurrence;
+        this.continuesAfter.set(preview.continuesAfter);
         this.seriesRows.set(preview.occurrences.map(o => ({
           ...o,
           included: true,
@@ -495,7 +560,8 @@ export class CalendarNoteForm {
   confirmSeries(allowOverlap = false): void {
     const tenantId = this.tenantCtx.currentTenantId();
     const rows = this.seriesRows();
-    if (!tenantId || !rows || this.selectedSeriesCount() < 2 || this.saving()) return;
+    const recurrence = this.previewRecurrence;
+    if (!tenantId || !rows || !recurrence || this.selectedSeriesCount() < 1 || this.saving()) return;
 
     const request: CreateCalendarNoteSeriesRequest = {
       type: this.type(),
@@ -504,29 +570,34 @@ export class CalendarNoteForm {
       allDay: this.allDay(),
       color: this.color(),
       reminderMinutesBefore: this.reminderMinutes() ?? undefined,
-      intervalWeeks: this.intervalWeeks(),
+      startTime: this.previewStart,
+      recurrence,
       occurrences: rows.filter(r => r.included).map(r => ({ startTime: r.startTime, endTime: r.endTime })),
       ...(allowOverlap ? { allowOverlap: true } : {}),
     };
 
     this.saving.set(true);
     this.error.set('');
-    this.noteService.createSeries(tenantId, request, this.seriesIdempotencyKey).subscribe({
+    const existing = this.isFollowingMode() ? this.note() : null;
+    const request$ = existing
+      ? this.noteService.updateFollowing(tenantId, existing.id, request)
+      : this.noteService.createSeries(tenantId, request, this.seriesIdempotencyKey);
+
+    request$.subscribe({
       next: series => {
         this.saving.set(false);
-        this.notify.success(
-          this.transloco.translate(
-            this.isTimeBlock() ? 'calendar_notes.series_create_success_block' : 'calendar_notes.series_create_success_reminder',
-            { n: series.notes.length }
-          ),
-          this.transloco.translate('common.success')
-        );
-        this.saved.emit(series.notes[0]);
+        const n = request.occurrences.length;
+        const key = existing
+          ? 'calendar_notes.series_update_success'
+          : this.isTimeBlock() ? 'calendar_notes.series_create_success_block' : 'calendar_notes.series_create_success_reminder';
+        this.notify.success(this.transloco.translate(key, { n }), this.transloco.translate('common.success'));
+        const first = series.notes[0] ?? existing;
+        if (first) this.saved.emit(first);
       },
       error: err => {
         this.saving.set(false);
         if (allowOverlap || !isNoteOverlapsAppointment(err)) {
-          this.error.set(this.resolveError(err, 'calendar_notes.create_error'));
+          this.error.set(this.resolveError(err, existing ? 'calendar_notes.update_error' : 'calendar_notes.create_error'));
           return;
         }
         // Reintento forzado: es otra petición, necesita su propia clave.

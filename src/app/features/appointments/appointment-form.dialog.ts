@@ -1,4 +1,4 @@
-import {Component, inject, signal, OnInit, AfterViewInit, OnDestroy, ViewChild, computed, ChangeDetectionStrategy} from '@angular/core';
+import {Component, inject, signal, OnInit, AfterViewInit, OnDestroy, ViewChild, computed, effect, untracked, ChangeDetectionStrategy} from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Subject, Observable, of, debounceTime, distinctUntilChanged, switchMap, map } from 'rxjs';
 import { TuiDropdown, TuiTextfield, TuiLabel, TuiFilterByInputPipe, TuiButton, TuiCheckbox, TuiInput } from '@taiga-ui/core';
@@ -34,7 +34,16 @@ import {
   CreateAppointmentRequest,
   RescheduleAppointmentRequest,
 } from '../../core/api/models/appointment.model';
+import { RecurrenceRequest } from '../../core/api/models/recurrence.model';
 import { currentDateLocale } from '../../shared/utils/date';
+import { RecurrenceEditor } from '../../shared/recurrence/recurrence-editor';
+import {
+  defaultRecurrence,
+  recurrenceFromDto,
+  remainingCount,
+  toRecurrenceRequest,
+  validateRecurrence,
+} from '../../shared/recurrence/recurrence';
 import {
   ApiErrorLike,
   isOverlapConflict,
@@ -80,8 +89,22 @@ interface SeriesRequestBase {
   nutritionistId: string;
   patientId: string;
   typeId: string;
-  intervalWeeks: number;
+  /** Primera fecha de la regla: la misma de la previsualización. */
+  startTime: string;
+  recurrence: RecurrenceRequest;
   notes?: string;
+}
+
+/** Datos con los que se abre el diálogo. */
+export interface AppointmentFormDialogData {
+  nutritionistId?: string;
+  startTime?: Date;
+  patientId?: string;
+  patientLabel?: string;
+  /** Reagendar esta cita (solo esta). */
+  appointment?: AppointmentDto;
+  /** Editar esta cita y las siguientes de su serie (`seriesId` obligatorio). */
+  followingOf?: AppointmentDto;
 }
 
 @Component({
@@ -105,7 +128,8 @@ interface SeriesRequestBase {
     TuiCheckbox,
     TuiInput,
     TuiSelect,
-    FullCalendarModule
+    FullCalendarModule,
+    RecurrenceEditor
   ],
   templateUrl: './appointment-form.dialog.html',
   styleUrls: ['./appointment-form.dialog.scss'],
@@ -126,12 +150,16 @@ export class AppointmentFormDialog implements OnInit, AfterViewInit, OnDestroy {
 
   private readonly searchSubject = new Subject<string>();
 
-  readonly context = injectContext<TuiDialogContext<boolean, { nutritionistId?: string; startTime?: Date; patientId?: string; patientLabel?: string; appointment?: AppointmentDto }>>();
+  readonly context = injectContext<TuiDialogContext<boolean, AppointmentFormDialogData>>();
 
   /** Cita existente cuando el diálogo se usa para reagendar. */
   readonly appointment = this.context.data?.appointment ?? null;
 
   readonly isRescheduleMode = computed(() => !!this.appointment);
+
+  /** Cita desde la que se edita «esta y las siguientes» de su serie. */
+  readonly followingOf = this.context.data?.followingOf?.seriesId ? this.context.data.followingOf : null;
+  readonly isFollowingMode = !!this.followingOf;
 
   /**
    * Only staff may decide to schedule appointments in parallel. The backend
@@ -156,7 +184,9 @@ export class AppointmentFormDialog implements OnInit, AfterViewInit, OnDestroy {
   isClosedDate = signal(false);
   availabilityLoaded = signal(false);
 
-  isPatientContext = computed(() => !!this.context.data?.patientId || !!this.context.data?.appointment);
+  isPatientContext = computed(() =>
+    !!this.context.data?.patientId || !!this.context.data?.appointment || this.isFollowingMode
+  );
 
   patientLabels = computed(() => this.patients().map(p => p.label));
   typeLabels = computed(() => this.appointmentTypes().map(t => t.label));
@@ -176,14 +206,17 @@ export class AppointmentFormDialog implements OnInit, AfterViewInit, OnDestroy {
   // ── Citas recurrentes (P9) ───────────────────────────────────────────────
   /** Opción «Repetir»: solo al crear, solo staff y solo con paciente registrado. */
   readonly canRepeat = computed(() =>
-    !this.isRescheduleMode() && this.canManageAppointments() && !this.isFirstConsultation()
+    !this.isRescheduleMode() && !this.isFollowingMode && this.canManageAppointments() && !this.isFirstConsultation()
   );
   repeat = signal(false);
-  readonly intervalOptions = [1, 2, 3, 4];
-  intervalStringify = (value: number): string =>
-    value === 1
-      ? this.transloco.translate('appointments.series_every_week')
-      : this.transloco.translate('appointments.series_every_n_weeks', { n: value });
+  /** Se trabaja con una serie: al crear con «Repetir» o al editar «esta y las siguientes». */
+  readonly seriesMode = computed(() => this.isFollowingMode || (this.repeat() && this.canRepeat()));
+  /** Regla de repetición del editor. */
+  readonly recurrence = signal<RecurrenceRequest>(defaultRecurrence('appointment'));
+  /** Primera fecha de la serie: la fecha y hora del formulario. */
+  readonly seriesStart = signal<Date | null>(null);
+  /** Cargando la regla de la serie al editar «esta y las siguientes». */
+  readonly loadingSeries = signal(false);
 
   seriesRows = signal<SeriesRow[] | null>(null);
   seriesLimit = signal<{ max: number; active: number } | null>(null);
@@ -200,8 +233,10 @@ export class AppointmentFormDialog implements OnInit, AfterViewInit, OnDestroy {
     const limit = this.seriesLimit();
     return !!limit && limit.active + this.selectedSeriesCount() > limit.max;
   });
+  /** Crear una serie pide al menos 2 citas; editar «esta y las siguientes», 1. */
+  readonly minSeriesCount = this.isFollowingMode ? 1 : 2;
   readonly canConfirmSeries = computed(() =>
-    this.selectedSeriesCount() >= 2 && this.seriesConflictCount() === 0 && !this.seriesOverLimit()
+    this.selectedSeriesCount() >= this.minSeriesCount && this.seriesConflictCount() === 0 && !this.seriesOverLimit()
   );
 
   constructor() {
@@ -215,6 +250,14 @@ export class AppointmentFormDialog implements OnInit, AfterViewInit, OnDestroy {
       }),
       formAccess(this.form)
     );
+
+    // Cambiar la regla invalida las fechas calculadas.
+    effect(() => {
+      this.recurrence();
+      untracked(() => {
+        if (this.seriesRows()) this.clearSeries();
+      });
+    });
   }
 
   form = this.fb.group({
@@ -226,9 +269,7 @@ export class AppointmentFormDialog implements OnInit, AfterViewInit, OnDestroy {
     date: [null as TuiDay | null, Validators.required],
     time: [null as TuiTime | null, Validators.required],
     notes: [''],
-    repeat: [false],
-    intervalWeeks: [1],
-    count: [4 as number | null]
+    repeat: [false]
   });
 
   // ── Agenda del día (panel de la derecha) ─────────────────────────────────
@@ -334,6 +375,10 @@ export class AppointmentFormDialog implements OnInit, AfterViewInit, OnDestroy {
 
     this.form.get('repeat')?.valueChanges.subscribe((checked) => this.repeat.set(!!checked));
 
+    // La primera fecha de la serie sigue a la fecha y hora del formulario.
+    this.form.get('date')?.valueChanges.subscribe(() => this.updateSeriesStart());
+    this.form.get('time')?.valueChanges.subscribe(() => this.updateSeriesStart());
+
     // Cualquier cambio en el formulario invalida la serie calculada: hay que
     // volver a previsualizar con los datos nuevos.
     this.form.valueChanges.subscribe(() => {
@@ -389,10 +434,12 @@ export class AppointmentFormDialog implements OnInit, AfterViewInit, OnDestroy {
       this.form.patchValue({ date: day, time });
     }
 
-    // Reagendar: la cita existente manda. El paciente queda fijo como
-    // contexto, el nutricionista no se puede cambiar y el resto se precarga.
-    if (this.appointment) {
-      const appointment = this.appointment;
+    // Reagendar (o editar «esta y las siguientes»): la cita existente manda.
+    // El paciente queda fijo como contexto y el resto se precarga; al
+    // reagendar, además, el nutricionista no se puede cambiar.
+    const source = this.appointment ?? this.followingOf;
+    if (source) {
+      const appointment = source;
 
       if (!this.context.data?.patientId && appointment.patientId) {
         const option: PatientOption = {
@@ -414,6 +461,47 @@ export class AppointmentFormDialog implements OnInit, AfterViewInit, OnDestroy {
         notes: appointment.notes ?? ''
       });
     }
+
+    this.updateSeriesStart();
+    if (this.followingOf) this.loadSeriesRule(this.followingOf);
+  }
+
+  private updateSeriesStart(): void {
+    const day = this.form.get('date')?.value as TuiDay | null;
+    const time = this.form.get('time')?.value as TuiTime | null;
+    if (!day || !time) {
+      this.seriesStart.set(null);
+      return;
+    }
+    const start = day.toLocalNativeDate();
+    start.setHours(time.hours, time.minutes, 0, 0);
+    this.seriesStart.set(start);
+  }
+
+  /**
+   * «Esta y las siguientes»: precarga la regla de la serie. Si terminaba tras
+   * N citas, quedan las que no han pasado antes de esta.
+   */
+  private loadSeriesRule(appointment: AppointmentDto): void {
+    const tenantId = this.tenantCtx.currentTenantId();
+    if (!tenantId || !appointment.seriesId) return;
+    this.loadingSeries.set(true);
+    this.appointmentService.getSeries(tenantId, appointment.seriesId).subscribe({
+      next: (series) => {
+        this.loadingSeries.set(false);
+        const rule = recurrenceFromDto(series.recurrence);
+        if (rule.endType === 'COUNT' && rule.count) {
+          const from = new Date(appointment.startTime).getTime();
+          const before = series.appointments.filter(a => new Date(a.startTime).getTime() < from).length;
+          rule.count = remainingCount(rule.count, before);
+        }
+        this.recurrence.set(rule);
+      },
+      error: (err) => {
+        this.loadingSeries.set(false);
+        this.error.set(this.resolveCreateError(err));
+      }
+    });
   }
 
   ngAfterViewInit() {
@@ -639,10 +727,11 @@ export class AppointmentFormDialog implements OnInit, AfterViewInit, OnDestroy {
         }));
         this.appointmentTypes.set(mapped);
 
-        if (this.appointment) {
+        const source = this.appointment ?? this.followingOf;
+        if (source) {
           // En reagendar manda el tipo de la cita existente; si ya no existe,
           // se cae al tipo por defecto para dejar el formulario utilizable.
-          const matchingType = mapped.find(t => t.value === this.appointment?.typeId);
+          const matchingType = mapped.find(t => t.value === source.typeId);
           if (matchingType) {
             this.form.get('typeId')?.setValue(matchingType.label);
           } else if (mapped.length > 0) {
@@ -717,30 +806,33 @@ export class AppointmentFormDialog implements OnInit, AfterViewInit, OnDestroy {
     const isFirstConsultation = !!raw.isFirstConsultation;
     const newPatientName = (raw.newPatientName || '').trim();
 
-    if (raw.repeat && this.canRepeat()) {
-      if (!selectedPatient) {
+    if (this.seriesMode()) {
+      const patientId = this.followingOf?.patientId ?? selectedPatient?.value;
+      if (!patientId) {
         this.error.set(this.transloco.translate('appointments.patient_required'));
         return;
       }
-      const count = Number(raw.count);
-      if (!Number.isInteger(count) || count < 2 || count > 52) {
-        this.error.set(this.transloco.translate('appointments.series_count_invalid'));
+      const invalid = validateRecurrence(this.recurrence(), startDate, 'appointment');
+      if (invalid) {
+        this.error.set(this.transloco.translate(invalid, { max: 52, min: 2 }));
         return;
       }
+      const recurrence = toRecurrenceRequest(this.recurrence(), startDate);
       this.seriesBase = {
         nutritionistId,
-        patientId: selectedPatient.value,
+        patientId,
         typeId: selectedType.value,
-        intervalWeeks: Number(raw.intervalWeeks) || 1,
+        startTime: startDate.toISOString(),
+        recurrence,
         notes: raw.notes || undefined,
       };
       this.previewSeries(tenantId, {
         nutritionistId,
-        patientId: selectedPatient.value,
+        patientId,
         typeId: selectedType.value,
         startTime: startDate.toISOString(),
-        intervalWeeks: this.seriesBase.intervalWeeks,
-        count,
+        recurrence,
+        editingAppointmentId: this.followingOf?.id ?? null,
       });
       return;
     }
@@ -866,10 +958,24 @@ export class AppointmentFormDialog implements OnInit, AfterViewInit, OnDestroy {
       .filter(r => r.included)
       .map(r => ({ startTime: r.startTime, endTime: r.endTime }));
 
-    this.appointmentService.createSeries(tenantId, { ...base, occurrences }, this.seriesIdempotencyKey).subscribe({
-      next: (series) => {
+    const following = this.followingOf;
+    const request$ = following
+      ? this.appointmentService.updateFollowing(tenantId, following.id, {
+          nutritionistId: base.nutritionistId,
+          typeId: base.typeId,
+          startTime: base.startTime,
+          recurrence: base.recurrence,
+          notes: base.notes,
+          occurrences,
+        })
+      : this.appointmentService.createSeries(tenantId, { ...base, occurrences }, this.seriesIdempotencyKey);
+
+    request$.subscribe({
+      next: () => {
         this.notify.success(
-          this.transloco.translate('appointments.series_create_success', { n: series.appointments.length }),
+          following
+            ? this.transloco.translate('appointments.series_update_success', { n: occurrences.length })
+            : this.transloco.translate('appointments.series_create_success', { n: occurrences.length }),
           this.transloco.translate('common.success')
         );
         this.context.$implicit.next(true);

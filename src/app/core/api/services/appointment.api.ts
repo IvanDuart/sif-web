@@ -13,6 +13,7 @@ import {
   AppointmentSeriesPreviewDto,
   CreateAppointmentSeriesRequest,
   AppointmentSeriesDto,
+  UpdateAppointmentSeriesRequest,
 } from '../models/appointment.model';
 import { DEFAULT_PAGE_SIZE, Page } from '../models/page.model';
 import { idempotencyHeaders } from '../idempotency';
@@ -68,6 +69,28 @@ export class AppointmentService {
     return this.http.post<AppointmentSeriesDto>(`${this.endpoint(tenantId)}/series`, request, {
       context: new HttpContext().set(SILENT_ERROR, true),
       headers: idempotencyHeaders(idempotencyKey),
+    });
+  }
+
+  /** Serie con su regla y **todas** sus citas (cualquier estado). Para precargar «esta y las siguientes». */
+  getSeries(tenantId: string, seriesId: string): Observable<AppointmentSeriesDto> {
+    return this.http.get<AppointmentSeriesDto>(`${this.endpoint(tenantId)}/series/${seriesId}`, {
+      context: new HttpContext().set(SILENT_ERROR, true),
+    });
+  }
+
+  /**
+   * Edita la cita y las siguientes activas de su serie. Las citas se mueven en
+   * orden a las fechas nuevas (conservan id); las que sobren se cancelan y las
+   * que falten se crean. Previsualizar antes con `editingAppointmentId`.
+   */
+  updateFollowing(
+    tenantId: string,
+    appointmentId: string,
+    request: UpdateAppointmentSeriesRequest
+  ): Observable<AppointmentSeriesDto> {
+    return this.http.put<AppointmentSeriesDto>(`${this.endpoint(tenantId)}/${appointmentId}/following`, request, {
+      context: new HttpContext().set(SILENT_ERROR, true),
     });
   }
 

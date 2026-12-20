@@ -91,30 +91,26 @@
             <input type="checkbox" tuiCheckbox formControlName="repeat" />
             <span class="text-sm font-medium text-surface-700 dark:text-surface-300">{{ t('appointments.series_repeat') }}</span>
           </label>
+        }
 
-          @if (repeat()) {
-            <div class="flex flex-wrap gap-4">
-              <tui-textfield class="min-w-[11rem] flex-1" tuiChevron [stringify]="intervalStringify">
-                <label tuiLabel for="formIntervalWeeks">{{ t('appointments.series_interval') }}</label>
-                <input id="formIntervalWeeks" tuiSelect formControlName="intervalWeeks">
-                <tui-data-list-wrapper *tuiDropdown [items]="intervalOptions" />
-              </tui-textfield>
+        @if (isFollowingMode) {
+          <div class="flex items-center gap-2 p-3 rounded bg-primary-50 dark:bg-primary-500/10 border border-primary-200 dark:border-primary-800">
+            <i class="fa-solid fa-forward text-ink-accent" aria-hidden="true"></i>
+            <span class="text-sm text-primary-700 dark:text-primary-300">{{ t('appointments.series_edit_following_hint') }}</span>
+          </div>
+        }
 
-              <tui-textfield class="min-w-[8rem] flex-1">
-                <label tuiLabel for="formSeriesCount">{{ t('appointments.series_count') }}</label>
-                <input
-                  id="formSeriesCount"
-                  tuiInput
-                  type="number"
-                  min="2"
-                  max="52"
-                  step="1"
-                  class="tabular-nums"
-                  formControlName="count" />
-              </tui-textfield>
-            </div>
-            <p class="text-xs text-surface-400">{{ t('appointments.series_hint') }}</p>
+        @if (seriesMode()) {
+          @if (loadingSeries()) {
+            <p class="text-xs text-surface-400">{{ t('common.loading') }}</p>
+          } @else {
+            <app-recurrence-editor
+              kind="appointment"
+              idPrefix="appointmentRecurrence"
+              [start]="seriesStart()"
+              [(value)]="recurrence" />
           }
+          <p class="text-xs text-surface-400">{{ t('appointments.series_hint') }}</p>
         }
 
         @if (isHolidayDate()) {
@@ -269,6 +265,8 @@
           class="w-full">
           @if (saving()) {
             {{ t('common.loading') }}
+          } @else if (isFollowingMode) {
+            {{ t('appointments.series_confirm_update', { n: selectedSeriesCount() }) }}
           } @else {
             {{ t('appointments.series_confirm', { n: selectedSeriesCount() }) }}
           }
@@ -281,13 +279,13 @@
         tuiButton
         type="submit"
         data-mascot-submit="appointment"
-        [disabled]="form.invalid || saving() || previewing()"
+        [disabled]="form.invalid || saving() || previewing() || loadingSeries()"
         class="w-full">
         @if (saving() || previewing()) {
           {{ t('common.loading') }}
         } @else if (isRescheduleMode()) {
           {{ t('appointments.reschedule_title') }}
-        } @else if (repeat() && canRepeat()) {
+        } @else if (seriesMode()) {
           {{ t('appointments.series_preview') }}
         } @else {
           {{ t('common.save') }}

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { injectContext } from '@taiga-ui/polymorpheus';
 import { TuiButton, type TuiDialogContext } from '@taiga-ui/core';
@@ -12,6 +12,8 @@ import { TenantContextService } from '../../core/tenant/tenant-context.service';
 import { ConfirmService, NotificationService } from '../../core/ui';
 import { PermissionsService } from '../../core/permissions/permissions.service';
 import { isPointInTime, noteColor } from '../../shared/utils/calendar-notes';
+import { currentDateLocale } from '../../shared/utils/date';
+import { describeRecurrence, recurrenceFromDto } from '../../shared/recurrence/recurrence';
 
 /** Formato natural en español de España: `2 nov 2026`. */
 function formatDay(date: Date): string {
@@ -47,6 +49,7 @@ export interface CalendarNoteDetailData {
         <app-calendar-note-form
           [type]="note().type"
           [note]="note()"
+          [editFollowing]="editing() === 'FOLLOWING'"
           (saved)="onSaved()" />
       } @else {
         <div class="flex flex-col gap-3">
@@ -72,6 +75,12 @@ export interface CalendarNoteDetailData {
             <i class="fa-regular fa-clock mr-1.5" aria-hidden="true"></i>{{ when() }}
           </p>
 
+          @if (seriesSummary()) {
+            <p class="text-[13px] text-surface-600 dark:text-surface-300">
+              <i class="fa-solid fa-repeat mr-1.5" aria-hidden="true"></i>{{ seriesSummary() }}
+            </p>
+          }
+
           @if (note().description) {
             <p class="whitespace-pre-line text-sm text-surface-700 dark:text-surface-200">
               {{ note().description }}
@@ -95,9 +104,24 @@ export interface CalendarNoteDetailData {
             <p class="text-sm text-[color:var(--err)]" role="alert">{{ error() }}</p>
           }
 
-          @if (canManage()) {
+          @if (canManage() && choosingScope()) {
+            <div class="flex flex-col gap-2 border-t border-line pt-4" role="group" [attr.aria-label]="t('recurrence.scope_question')">
+              <p class="text-sm text-surface-600 dark:text-surface-300">{{ t('calendar_notes.series_scope_hint') }}</p>
+              <div class="flex flex-wrap items-center gap-3">
+                <button tuiButton type="button" appearance="secondary" size="m" (click)="editing.set('THIS')">
+                  {{ t('recurrence.scope_this') }}
+                </button>
+                <button tuiButton type="button" appearance="primary" size="m" (click)="editing.set('FOLLOWING')">
+                  <i class="fa-solid fa-forward mr-1.5" aria-hidden="true"></i>{{ t('recurrence.scope_following') }}
+                </button>
+                <button tuiButton type="button" appearance="flat" size="m" (click)="choosingScope.set(false)">
+                  {{ t('common.cancel') }}
+                </button>
+              </div>
+            </div>
+          } @else if (canManage()) {
             <div class="flex flex-wrap items-center gap-3 border-t border-line pt-4">
-              <button tuiButton type="button" appearance="primary" size="m" (click)="editing.set(true)">
+              <button tuiButton type="button" appearance="primary" size="m" (click)="startEdit()">
                 {{ t('common.edit') }}
               </button>
               <button
@@ -127,7 +151,7 @@ export interface CalendarNoteDetailData {
     </div>
   `,
 })
-export class CalendarNoteDetailDialog {
+export class CalendarNoteDetailDialog implements OnInit {
   private readonly noteService = inject(CalendarNoteService);
   private readonly tenantCtx = inject(TenantContextService);
   private readonly notify = inject(NotificationService);
@@ -137,11 +161,40 @@ export class CalendarNoteDetailDialog {
 
   readonly context = injectContext<TuiDialogContext<CalendarNoteDetailResult, CalendarNoteDetailData>>();
 
-  readonly editing = signal(false);
+  /** Qué se edita: solo esta entrada o esta y las siguientes de su serie. */
+  readonly editing = signal<'THIS' | 'FOLLOWING' | null>(null);
+  /** Entrada de una serie: antes de editar se pregunta el alcance. */
+  readonly choosingScope = signal(false);
+  /** Resumen legible de la regla de la serie. */
+  readonly seriesSummary = signal<string | null>(null);
   readonly deleting = signal(false);
   readonly error = signal('');
 
   readonly canManage = computed(() => this.permissions.has('MANAGE_CALENDAR_NOTES'));
+
+  ngOnInit(): void {
+    const tenantId = this.tenantCtx.currentTenantId();
+    const seriesId = this.note().seriesId;
+    if (!tenantId || !seriesId || !this.canManage()) return;
+    this.noteService.getSeries(tenantId, seriesId).subscribe({
+      next: series => {
+        if (!series.recurrence) return;
+        this.seriesSummary.set(describeRecurrence(
+          recurrenceFromDto(series.recurrence),
+          new Date(series.firstStart),
+          (key, params) => this.transloco.translate(key, params),
+          currentDateLocale()
+        ));
+      },
+      // Sin resumen el detalle sigue sirviendo.
+      error: () => this.seriesSummary.set(null),
+    });
+  }
+
+  startEdit(): void {
+    if (this.note().seriesId) this.choosingScope.set(true);
+    else this.editing.set('THIS');
+  }
 
   note(): CalendarNoteDto {
     return this.context.data.note;

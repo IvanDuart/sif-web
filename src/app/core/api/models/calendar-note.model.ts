@@ -1,3 +1,5 @@
+import { RecurrenceDto, RecurrenceRequest } from './recurrence.model';
+
 /**
  * Notas personales de calendario del profesional (recordatorios y bloqueos).
  *
@@ -88,17 +90,16 @@ export interface UpdateCalendarNoteRequest {
 
 /**
  * Recordatorios y bloqueos recurrentes. Mismo modelo que las citas recurrentes
- * (P9): se previsualizan las fechas, se eligen y se confirman. Después cada
- * entrada se edita o se borra por separado.
+ * (P9): se previsualizan las fechas, se eligen y se confirman. A diferencia de
+ * las citas, pueden no tener fin: la previsualización trae solo un año vista y
+ * el servidor crea cada noche las siguientes.
  */
 export interface CalendarNoteSeriesPreviewRequest {
   type: CalendarNoteType;
   startTime: string;
   endTime?: string | null;
-  /** 1-4. */
-  intervalWeeks: number;
-  /** 2-52. */
-  count: number;
+  /** `NEVER` permitido. */
+  recurrence: RecurrenceRequest;
 }
 
 export interface CalendarNoteSeriesPreviewOccurrence {
@@ -109,9 +110,13 @@ export interface CalendarNoteSeriesPreviewOccurrence {
 }
 
 export interface CalendarNoteSeriesPreviewDto {
+  /** Hasta un año vista, aunque la serie termine más tarde o nunca. */
   occurrences: CalendarNoteSeriesPreviewOccurrence[];
+  /** La serie sigue después de la última fecha devuelta (sin fin o fin lejano). */
+  continuesAfter: boolean;
 }
 
+/** `POST /calendar-notes/series` y `PUT /calendar-notes/{id}/following`. */
 export interface CreateCalendarNoteSeriesRequest {
   type: CalendarNoteType;
   title: string;
@@ -119,15 +124,20 @@ export interface CreateCalendarNoteSeriesRequest {
   allDay?: boolean;
   color?: string | null;
   reminderMinutesBefore?: number | null;
-  intervalWeeks: number;
+  /** El `startTime` con el que se previsualizó: primera fecha de la regla. */
+  startTime: string;
+  recurrence: RecurrenceRequest;
   /** Crea los bloqueos aunque pisen citas. Sin él, `409` y no se crea ninguno. */
   allowOverlap?: boolean;
-  /** 2-52 fechas finales, tras quitar o mover las que no interesan. */
+  /** 1-400 fechas finales, tras quitar o mover las que no interesan. */
   occurrences: { startTime: string; endTime: string }[];
 }
 
 export interface CalendarNoteSeriesDto {
+  /** Al editar «esta y las siguientes» con notas anteriores, la serie se parte y llega el `id` nuevo. */
   id: string;
-  intervalWeeks: number;
+  recurrence: RecurrenceDto;
+  /** Primera fecha de la regla. */
+  firstStart: string;
   notes: CalendarNoteDto[];
 }

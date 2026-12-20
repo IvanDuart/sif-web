@@ -55,7 +55,7 @@
     }
   </div>
 
-  <!-- Repetir (solo al crear) -->
+  <!-- Repetir (al crear) o editar «esta y las siguientes» -->
   @if (canRepeat()) {
     <label class="flex items-center gap-3 text-sm text-surface-700 dark:text-surface-200">
       <input
@@ -65,49 +65,29 @@
         (ngModelChange)="setRepeat($event)" />
       {{ isTimeBlock() ? t('calendar_notes.series_repeat_block') : t('calendar_notes.series_repeat_reminder') }}
     </label>
+  }
 
-    @if (repeat()) {
-      <div class="flex flex-col gap-3">
-        <fieldset class="flex flex-col gap-2">
-          <legend class="mb-1 text-xs text-surface-500 dark:text-surface-400">
-            {{ t('calendar_notes.series_interval') }}
-          </legend>
-          <div class="flex flex-wrap gap-2">
-            @for (weeks of intervalOptions; track weeks) {
-              <button
-                tuiChip
-                type="button"
-                size="m"
-                [appearance]="intervalWeeks() === weeks ? 'primary' : 'neutral'"
-                [attr.aria-pressed]="intervalWeeks() === weeks"
-                (click)="selectInterval(weeks)">
-                {{ intervalLabel(weeks) }}
-              </button>
-            }
-          </div>
-        </fieldset>
+  @if (isFollowingMode()) {
+    <p class="text-xs leading-snug text-surface-500 dark:text-surface-400">
+      <i class="fa-solid fa-forward mr-1.5" aria-hidden="true"></i>{{ t('calendar_notes.series_edit_following_hint') }}
+    </p>
+  }
 
-        <tui-textfield class="w-full sm:max-w-[12rem]">
-          <label tuiLabel for="noteSeriesCount">{{ t('calendar_notes.series_count') }}</label>
-          <input
-            id="noteSeriesCount"
-            tuiInput
-            type="number"
-            min="2"
-            max="52"
-            step="1"
-            class="tabular-nums"
-            [ngModel]="seriesCount()"
-            (ngModelChange)="setSeriesCount($event)" />
-        </tui-textfield>
-        @if (!seriesCountValid()) {
-          <p class="text-xs text-[color:var(--err)]">{{ t('calendar_notes.series_count_invalid') }}</p>
-        }
-        <p class="text-xs text-surface-400">
-          {{ isTimeBlock() ? t('calendar_notes.series_hint_block') : t('calendar_notes.series_hint_reminder') }}
-        </p>
-      </div>
-    }
+  @if (seriesMode()) {
+    <div class="flex flex-col gap-3">
+      @if (loadingSeries()) {
+        <p class="text-xs text-surface-400">{{ t('common.loading') }}</p>
+      } @else {
+        <app-recurrence-editor
+          kind="note"
+          idPrefix="noteRecurrence"
+          [start]="seriesStart()"
+          [(value)]="recurrence" />
+      }
+      <p class="text-xs text-surface-400">
+        {{ isTimeBlock() ? t('calendar_notes.series_hint_block') : t('calendar_notes.series_hint_reminder') }}
+      </p>
+    </div>
   }
 
   <!-- Consecuencia del tipo elegido, en palabras -->
@@ -236,8 +216,13 @@
       @if (seriesOverlapCount() > 0) {
         <p class="text-sm text-amber-700 dark:text-amber-300">{{ t('calendar_notes.series_overlaps_selected') }}</p>
       }
-      @if (selectedSeriesCount() < 2) {
-        <p class="text-xs text-surface-400">{{ t('calendar_notes.series_needs_two') }}</p>
+      @if (continuesAfterText()) {
+        <p class="text-xs text-surface-500 dark:text-surface-400">
+          <i class="fa-solid fa-repeat mr-1.5" aria-hidden="true"></i>{{ continuesAfterText() }}
+        </p>
+      }
+      @if (selectedSeriesCount() < 1) {
+        <p class="text-xs text-surface-400">{{ t('calendar_notes.series_needs_one') }}</p>
       }
     </section>
   }
@@ -250,11 +235,13 @@
         type="button"
         appearance="primary"
         size="m"
-        [disabled]="selectedSeriesCount() < 2 || saving()"
+        [disabled]="selectedSeriesCount() < 1 || saving()"
         (click)="confirmSeries()">
-        {{ saving() ? t('common.loading') : (isTimeBlock()
-          ? t('calendar_notes.series_confirm_block', { n: selectedSeriesCount() })
-          : t('calendar_notes.series_confirm_reminder', { n: selectedSeriesCount() })) }}
+        {{ saving() ? t('common.loading') : (isFollowingMode()
+          ? t('calendar_notes.series_confirm_update', { n: selectedSeriesCount() })
+          : isTimeBlock()
+            ? t('calendar_notes.series_confirm_block', { n: selectedSeriesCount() })
+            : t('calendar_notes.series_confirm_reminder', { n: selectedSeriesCount() })) }}
       </button>
     } @else {
       <button
@@ -265,7 +252,7 @@
         [disabled]="!canSave()"
         data-mascot-submit="calendar-note"
         (click)="submit()">
-        {{ saving() || previewing() ? t('common.loading') : (isEdit() ? t('common.save') : (repeat() ? t('calendar_notes.series_preview') : t('common.create'))) }}
+        {{ saving() || previewing() ? t('common.loading') : (isEdit() ? t('common.save') : (seriesMode() ? t('calendar_notes.series_preview') : t('common.create'))) }}
       </button>
     }
     @if (blockingReason()) {

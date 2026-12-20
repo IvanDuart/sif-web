@@ -1,3 +1,5 @@
+import { RecurrenceDto, RecurrenceRequest } from './recurrence.model';
+
 export type AppointmentStatus = 'SCHEDULED' | 'COMPLETED' | 'CANCELLED' | 'NO_SHOW' | 'PROPOSED';
 
 export interface AppointmentDto {
@@ -47,12 +49,16 @@ export interface AppointmentSeriesPreviewRequest {
   nutritionistId: string;
   patientId: string;
   typeId?: string;
+  /** Primera fecha de la regla. */
   startTime: string;
   endTime?: string;
-  /** Cada cuántas semanas (1-4). */
-  intervalWeeks: number;
-  /** Cuántas citas (2-52). */
-  count: number;
+  /** En citas el fin es obligatorio (`NEVER` → `400 appointment_series_end_required`) y como mucho 52. */
+  recurrence: RecurrenceRequest;
+  /**
+   * Al editar «esta y las siguientes»: las citas que se moverán no salen como
+   * `OVERLAP` y `activeAppointments` ya las descuenta.
+   */
+  editingAppointmentId?: string | null;
 }
 
 export interface AppointmentSeriesOccurrence {
@@ -73,14 +79,36 @@ export interface CreateAppointmentSeriesRequest {
   nutritionistId: string;
   patientId: string;
   typeId?: string;
-  intervalWeeks: number;
+  /** El `startTime` con el que se previsualizó: primera fecha de la regla. */
+  startTime: string;
+  recurrence: RecurrenceRequest;
   notes?: string;
+  /** 2-52. */
+  occurrences: AppointmentSeriesOccurrence[];
+}
+
+/**
+ * `PUT /appointments/{id}/following`: edita esa cita y las siguientes activas.
+ * Se previsualiza antes con `editingAppointmentId`. El paciente no cambia.
+ */
+export interface UpdateAppointmentSeriesRequest {
+  nutritionistId: string;
+  typeId?: string;
+  /** Nueva primera fecha (la de esta cita, o la que se elija). */
+  startTime: string;
+  recurrence: RecurrenceRequest;
+  notes?: string;
+  /** 1-52. */
   occurrences: AppointmentSeriesOccurrence[];
 }
 
 export interface AppointmentSeriesDto {
+  /** Al editar «esta y las siguientes» con citas anteriores, la serie se parte y llega el `id` nuevo. */
   id: string;
-  intervalWeeks: number;
+  recurrence: RecurrenceDto;
+  /** Primera fecha de la regla. */
+  firstStart: string;
+  /** `GET /series/{id}` las trae todas, en cualquier estado. */
   appointments: AppointmentDto[];
 }
 

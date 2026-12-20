@@ -1,7 +1,7 @@
 import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TuiButton, TuiTextfield, TuiLabel, TuiDropdown, TuiFilterByInputPipe } from '@taiga-ui/core';
-import { TuiTextarea, TuiInputDate, TuiInputTime, TuiComboBox, TuiDataListWrapper, TuiChevron } from '@taiga-ui/kit';
+import { TuiTextarea, TuiInputDate, TuiInputTime, TuiComboBox, TuiDataListWrapper, TuiChevron, TuiChip } from '@taiga-ui/kit';
 import { TuiDay, TuiTime } from '@taiga-ui/cdk';
 import { injectContext } from '@taiga-ui/polymorpheus';
 import type { TuiDialogContext } from '@taiga-ui/core';
@@ -16,7 +16,7 @@ import {
   isOverlapConflict,
   resolveAppointmentError,
 } from '../../core/api/appointment-errors';
-import { NotificationService, ConfirmService } from '../../core/ui';
+import { NotificationService, ConfirmService, ModalService } from '../../core/ui';
 import { PermissionsService } from '../../core/permissions/permissions.service';
 import { ScheduleAvailabilityService } from '../../core/api/services/schedule-availability.service';
 import { MascotFillService } from '../assistant/mascot/fill/mascot-fill.service';
@@ -25,11 +25,13 @@ import { AppointmentStatusChange, AppointmentStatusChangeService } from '../../s
 import { currentDateLocale } from '../../shared/utils/date';
 import { canClose } from '../../shared/appointments/appointment-rules';
 import { WaitlistSuggestService } from './waitlist/waitlist-suggest.service';
+import { AppointmentFormDialog, AppointmentFormDialogData } from './appointment-form.dialog';
+import { describeRecurrence, recurrenceFromDto } from '../../shared/recurrence/recurrence';
 
 @Component({
   selector: 'app-appointment-action-dialog',
   standalone: true,
-  imports: [FormsModule, ReactiveFormsModule, TranslocoDirective, TuiButton, TuiTextarea, TuiTextfield, TuiInputDate, TuiInputTime, TuiLabel, TuiDropdown, TuiFilterByInputPipe, TuiComboBox, TuiDataListWrapper, TuiChevron],
+  imports: [FormsModule, ReactiveFormsModule, TranslocoDirective, TuiButton, TuiTextarea, TuiTextfield, TuiInputDate, TuiInputTime, TuiLabel, TuiDropdown, TuiFilterByInputPipe, TuiComboBox, TuiDataListWrapper, TuiChevron, TuiChip],
   templateUrl: './appointment-action.dialog.html'
 })
 export class AppointmentActionDialog implements OnInit {
@@ -44,6 +46,7 @@ export class AppointmentActionDialog implements OnInit {
   private readonly scheduleAvailability = inject(ScheduleAvailabilityService);
   private readonly statusChange = inject(AppointmentStatusChangeService);
   private readonly waitlistSuggest = inject(WaitlistSuggestService);
+  private readonly modal = inject(ModalService);
 
   canManage = computed(() => this.permissionsService.has('MANAGE_APPOINTMENTS'));
   /** Cancelar esta y las siguientes: solo citas activas de una serie (P9). */
@@ -52,6 +55,10 @@ export class AppointmentActionDialog implements OnInit {
     && !!this.appointment.seriesId
     && (this.appointment.status === 'SCHEDULED' || this.appointment.status === 'PROPOSED')
   );
+  /** Editar esta y las siguientes: mismas condiciones que cancelarlas. */
+  canEditFollowing = computed(() => this.canCancelFollowing());
+  /** Resumen legible de la regla de la serie («Cada semana el lunes, 10 veces»). */
+  seriesSummary = signal<string | null>(null);
   /** Atendida / no asistió solo cuando la cita ya empezó. */
   canClose = computed(() => this.canManage() && canClose(this.appointment));
 
@@ -92,6 +99,7 @@ export class AppointmentActionDialog implements OnInit {
   ngOnInit() {
     this.loadAppointmentTypes();
     this.prefillForm();
+    this.loadSeriesSummary();
 
     this.scheduleAvailability.load().subscribe(() => {
       this.availabilityLoaded.set(true);
@@ -127,6 +135,48 @@ export class AppointmentActionDialog implements OnInit {
     } else {
       this.isClosedDate.set(true);
     }
+  }
+
+  /** La regla solo la puede leer quien gestiona citas (`GET /series/{id}`). */
+  private loadSeriesSummary() {
+    const tenantId = this.tenantCtx.currentTenantId();
+    const seriesId = this.appointment.seriesId;
+    if (!tenantId || !seriesId || !this.canManage()) return;
+    this.appointmentService.getSeries(tenantId, seriesId).subscribe({
+      next: (series) => {
+        if (!series.recurrence) return;
+        this.seriesSummary.set(describeRecurrence(
+          recurrenceFromDto(series.recurrence),
+          new Date(series.firstStart),
+          (key, params) => this.transloco.translate(key, params),
+          currentDateLocale()
+        ));
+      },
+      // Sin resumen la ficha sigue sirviendo: no se molesta con un error.
+      error: () => this.seriesSummary.set(null),
+    });
+  }
+
+  /**
+   * «Esta y las siguientes»: abre el formulario de serie con la regla actual y
+   * esta cita como primera fecha. Si se guarda, este diálogo se cierra también.
+   */
+  editFollowing() {
+    const data: AppointmentFormDialogData = {
+      followingOf: this.appointment,
+      patientId: this.appointment.patientId ?? undefined,
+      patientLabel: this.appointment.patientName ?? undefined,
+    };
+    this.modal.open<boolean, AppointmentFormDialogData>(AppointmentFormDialog, {
+      label: this.transloco.translate('appointments.series_edit_following'),
+      size: null,
+      data,
+    }).subscribe((changed) => {
+      if (changed) {
+        this.context.$implicit.next(true);
+        this.context.$implicit.complete();
+      }
+    });
   }
 
   private loadAppointmentTypes() {
