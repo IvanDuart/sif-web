@@ -22,7 +22,7 @@ describe('runNavigate', () => {
     // Sin movimiento el velo no espera: estos tests miran la navegación, no él.
     spyOn(window, 'matchMedia').and.returnValue({ matches: true } as MediaQueryList);
     closed = false;
-    router = jasmine.createSpyObj<Router>('Router', ['navigate'], { url: '/patients' });
+    router = jasmine.createSpyObj<Router>('Router', ['navigate', 'createUrlTree', 'serializeUrl'], { url: '/patients' });
     router.navigate.and.resolveTo(true);
   });
 
@@ -32,6 +32,26 @@ describe('runNavigate', () => {
     expect(result.ok).toBeTrue();
     expect(result['route']).toBe('/patients');
     expect(result['clientTools']).toEqual([{ name: 'fill_measurement' }]);
+  });
+
+  it('ya estar en la pantalla no es un fallo', async () => {
+    // El router salta la navegación a la URL actual y contesta `false`: antes eso
+    // era `tool_error` y la mascota acababa dando instrucciones en vez de hacerlo.
+    router.navigate.and.resolveTo(false);
+    router.createUrlTree.and.returnValue({} as never);
+    router.serializeUrl.and.returnValue('/patients');
+    const result = await run({ screen: 'PATIENTS' });
+    expect(result.ok).toBeTrue();
+    expect(result['clientTools']).toEqual([{ name: 'fill_measurement' }]);
+  });
+
+  it('si el router no navega y no está allí, sí es un fallo', async () => {
+    router.navigate.and.resolveTo(false);
+    router.createUrlTree.and.returnValue({} as never);
+    router.serializeUrl.and.returnValue('/templates');
+    const result = await run({ screen: 'TEMPLATES' });
+    expect(result.ok).toBeFalse();
+    expect(result.reason).toBe('tool_error');
   });
 
   it('no va a una pantalla de paciente sin saber de quién', async () => {

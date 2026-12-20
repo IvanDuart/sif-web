@@ -156,8 +156,8 @@ export class HandsOnService {
       did: last.kind === 'saved' ? 'guardó a mano' : 'cerró sin guardar',
       note:
         last.kind === 'saved'
-          ? 'La persona guardó ella misma este formulario que preparaste: ya está guardado, no lo guardes ni lo rellenes otra vez.'
-          : 'La persona cerró sin guardar este formulario que preparaste: no se guardó nada. No lo vuelvas a abrir ni a rellenar salvo que te lo pida.',
+          ? 'Quien te habla guardó a mano este formulario que preparaste (háblale de tú: «lo has guardado»): ya está guardado. No lo repitas por tu cuenta; si ahora te pide otro igual o cambiarlo, hazlo.'
+          : 'Quien te habla cerró sin guardar este formulario que preparaste (háblale de tú): no se guardó nada. No lo reabras por tu cuenta; si ahora te pide rellenarlo otra vez, hazlo.',
     };
   }
 
@@ -237,15 +237,16 @@ export class HandsOnService {
       // Se fue sin que la persona hiciera nada: lo cerró Nuti al navegar, o la página cambió.
       if (!byPerson) return;
 
-      const takeover: Takeover = { kind: 'discarded', form: label, at: Date.now() };
-      this.last.set(takeover);
       const asking = this.questions.current();
       if (asking?.kind === 'ask') {
         // «Revísalo y guárdalo» con el formulario ya cerrado: la pregunta no
-        // tiene respuesta posible. `ask_user` le cuenta al modelo qué pasó.
+        // tiene respuesta posible. `ask_user` le cuenta al modelo qué pasó, así
+        // que no se guarda para el turno siguiente: repetírselo allí lo leía
+        // como una prohibición y se negaba a rellenarlo aunque se lo pidieran.
         this.questions.withdraw(asking.id);
         return;
       }
+      this.last.set({ kind: 'discarded', form: label, at: Date.now() });
       if (alreadySaid) return;
       if (this.hooks?.working()) {
         this.hooks.stop();

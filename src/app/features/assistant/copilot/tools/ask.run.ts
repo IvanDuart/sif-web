@@ -67,7 +67,7 @@ export async function runAskUser(
         ok: false,
         reason: 'form_closed',
         ...(closed ? { form: closed.form } : {}),
-        note: 'La persona ha cerrado el formulario sin guardarlo: no se ha guardado nada. No lo vuelvas a abrir ni a rellenar salvo que te lo pida; pregúntale cómo quiere seguir.',
+        note: 'La persona ha cerrado el formulario sin guardarlo: no se ha guardado nada. No lo reabras por tu cuenta: pregúntale cómo quiere seguir, y si te pide rellenarlo otra vez, hazlo.',
       };
     }
     return { ok: false, reason: answer.reason === 'declined' ? 'user_declined' : answer.reason };

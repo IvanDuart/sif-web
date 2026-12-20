@@ -147,7 +147,10 @@ describe('HandsOnService', () => {
     close();
 
     expect(await pending).toEqual({ ok: false, reason: 'gone' });
-    expect(handsOn.last()?.kind).toBe('discarded');
+    // `ask_user` ya se lo cuenta al modelo: no se arrastra al turno siguiente,
+    // donde se leía como «no lo vuelvas a rellenar» aunque se lo pidieran.
+    expect(handsOn.last()).toBeNull();
+    expect(handsOn.context()).toBeUndefined();
   });
 
   it('lo que la persona hizo deja de ser noticia pasado un rato', () => {

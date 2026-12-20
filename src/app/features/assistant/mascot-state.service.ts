@@ -243,11 +243,11 @@ export class MascotStateService {
       stop: () => this.stop(),
       say: (line, form) => {
         const saved = line === 'hands_on_saved';
+        const text = this.transloco.translate(`assistant.${line}`, { form });
         if (saved) this.mood.feel('cheer');
-        this.mood.say({
-          text: this.transloco.translate(`assistant.${line}`, { form }),
-          tone: saved ? 'celebrate' : 'neutral',
-        });
+        // El bocadillo sólo se ve con el panel cerrado: abierto, va al hilo.
+        if (this.open()) this.pushAssistantText(text);
+        else this.mood.say({ text, tone: saved ? 'celebrate' : 'neutral' });
       },
     });
 
