@@ -2055,7 +2055,9 @@
     "history_now": "Now",
     "hands_on_saved": "You saved it yourself! “{{form}}” is saved.",
     "hands_on_discarded": "OK, you closed “{{form}}” without saving. Nothing was saved.",
-    "hands_on_let_go": "OK, I'll leave “{{form}}” to you."
+    "hands_on_let_go": "OK, I'll leave “{{form}}” to you.",
+    "row_mark_new": "New",
+    "row_mark_changed": "Edited"
   },
   "errors": {
     "not_authorized_title": "403",

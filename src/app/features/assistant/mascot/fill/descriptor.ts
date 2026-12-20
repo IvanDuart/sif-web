@@ -129,6 +129,15 @@ export interface FillSurface {
    */
   noSave?: boolean;
   /**
+   * Son los filtros de un listado, no un formulario: lo escrito se aplica al
+   * momento y no hay nada que guardar (el `useUrlFilterCopilot` de alkimia).
+   *
+   * Cambia lo que se le cuenta al modelo —«filtra», no «rellena»— y lo que se
+   * le devuelve, para que no le pida a la persona que revise y guarde una
+   * búsqueda. Tampoco cuenta como un formulario a medias para «tomar el control».
+   */
+  filter?: boolean;
+  /**
    * Qué hay que pulsar para que el botón de guardar esté en pantalla.
    *
    * Lo mismo que `FillField.reveal`, pero para el Guardar. Un formulario por

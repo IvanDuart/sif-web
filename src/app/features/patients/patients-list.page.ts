@@ -18,6 +18,9 @@ import { EmptyState } from '../../shared/ui/empty-state';
 import { PaginationFooter } from '../../shared/ui/pagination-footer';
 import { NotificationService, ModalService, ConfirmService } from '../../core/ui';
 import { formatInstant } from '../../shared/utils/date';
+import { MascotFillService } from '../assistant/mascot/fill/mascot-fill.service';
+import { bindingAccess } from '../assistant/mascot/fill/descriptor';
+import { patientsFiltersSurface } from '../assistant/mascot/fill/surfaces/patients-filters.surface';
 import { InviteUserDialog, InviteUserDialogInput } from '../users/invite-user.dialog';
 import { EditUserDialog, EditUserDialogInput } from '../users/edit-user.dialog';
 
@@ -113,6 +116,30 @@ export default class PatientsListPage implements OnInit {
   private readonly transloco = inject(TranslocoService);
   private readonly permissionsService = inject(PermissionsService);
   private readonly route = inject(ActivatedRoute);
+
+  constructor() {
+    // Nuti puede buscar y filtrar el listado como lo haría la persona: lo que
+    // escribe se aplica al momento, sin nada que guardar.
+    const statuses = () => (['all', 'active', 'inactive'] as const).map(value => ({
+      value,
+      label: this.transloco.translate(`patients.filter_${value}`),
+    }));
+    inject(MascotFillService).register(patientsFiltersSurface(statuses), bindingAccess({
+      search: {
+        get: () => this.searchControl.value ?? '',
+        // Sin evento: las letras del tecleo no son búsquedas; la final recarga en `after`.
+        set: value => this.searchControl.setValue(String(value ?? ''), { emitEvent: false }),
+        after: () => {
+          this.lastPage = 0;
+          this.reload();
+        },
+      },
+      status: {
+        get: () => this.statusFilter(),
+        set: value => this.setStatusFilterIndex(value === 'active' ? 1 : value === 'inactive' ? 2 : 0),
+      },
+    }));
+  }
 
   users = signal<AppUserDto[]>([]);
   loading = signal(false);

@@ -5,6 +5,7 @@ import type { FillSurface } from '../mascot/fill/descriptor';
 import { MascotFillService } from '../mascot/fill/mascot-fill.service';
 import { modalTitle, openModals, placeOf, topModal } from './covered';
 import { QuestionService } from './question.service';
+import { RowMarksService, type WriteInfo } from './row-marks.service';
 
 /**
  * Lo que la persona hace **a mano** con un formulario que Nuti rellenó
@@ -67,6 +68,7 @@ export class HandsOnService {
   private readonly document = inject(DOCUMENT);
   private readonly fill = inject(MascotFillService);
   private readonly questions = inject(QuestionService);
+  private readonly rowMarks = inject(RowMarksService);
 
   /** Lo último que hizo la persona a mano con un formulario de Nuti. */
   readonly last = signal<Takeover | null>(null);
@@ -136,12 +138,14 @@ export class HandsOnService {
    * Una escritura de la aplicación acabó (`mascotWritesInterceptor`). Si es la
    * del Guardar que acaba de pulsar la persona, ya se sabe si se guardó.
    */
-  noticeWrite(ok: boolean, now = Date.now()): void {
+  noticeWrite(ok: boolean, write: WriteInfo | null = null, now = Date.now()): void {
     const saving = this.saving;
     if (!saving) return;
     this.saving = null;
     if (now > saving.until || !ok) return;
     this.release(saving.id);
+    // La fila que ha salido de aquí lleva su «Nueva» o «Modificado» en el listado.
+    if (write) this.rowMarks.noticeSaved(write, now);
     // Mientras Nuti preguntaba, `ask_user` ya le cuenta al modelo que se guardó.
     if (saving.quiet) return;
     this.took({ kind: 'saved', form: saving.label, at: now });

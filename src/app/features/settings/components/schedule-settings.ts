@@ -1,4 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
+import { MascotRowMark } from '../../assistant/components/mascot-row-mark';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -25,7 +26,7 @@ const SUB_TABS = ['schedules', 'assignments', 'holidays'] as const;
 @Component({
   selector: 'app-schedule-settings',
   standalone: true,
-  imports: [TranslocoDirective, DatePipe, TuiTabs, TuiButton, TuiTable, TuiBadge, TuiDataList, TuiDropdown, EmptyState],
+  imports: [MascotRowMark, TranslocoDirective, DatePipe, TuiTabs, TuiButton, TuiTable, TuiBadge, TuiDataList, TuiDropdown, EmptyState],
   templateUrl: './schedule-settings.html',
 })
 export class ScheduleSettings implements OnInit {

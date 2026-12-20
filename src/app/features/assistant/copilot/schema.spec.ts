@@ -81,4 +81,11 @@ describe('catálogo de herramientas de formulario', () => {
     expect(details.type).toBe('array');
     expect(details.items.type).toBe('string');
   });
+  it('unos filtros se describen como filtros, sin nada que guardar', () => {
+    const filters = allSurfaces().find((surface) => surface.id === 'patients-filters')!;
+    const [tool] = fillTools(filters);
+    expect(tool.decl.name).toBe('fill_patients_filters');
+    expect(tool.decl.description).toContain('Filtra');
+    expect(tool.decl.description).toContain('no hay nada que guardar');
+  });
 });

@@ -2218,7 +2218,9 @@
     "history_now": "Ahora",
     "hands_on_saved": "¡Lo has guardado tú! «{{form}}» ya está guardado.",
     "hands_on_discarded": "Vale, has cerrado «{{form}}» sin guardar. No se ha guardado nada.",
-    "hands_on_let_go": "Vale, te dejo «{{form}}»: lo llevas tú."
+    "hands_on_let_go": "Vale, te dejo «{{form}}»: lo llevas tú.",
+    "row_mark_new": "Nuevo",
+    "row_mark_changed": "Modificado"
   },
   "errors": {
     "not_authorized_title": "403",

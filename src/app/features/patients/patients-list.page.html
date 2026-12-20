@@ -59,10 +59,11 @@
   <!-- ═══════════ Filtros ═══════════ -->
   <div class="flex flex-wrap items-center gap-3">
     <tui-textfield class="w-full sm:w-80" iconStart="@tui.search">
-      <input tuiInput type="search" [formControl]="searchControl" [placeholder]="t('patients.search_placeholder')" [attr.aria-label]="t('patients.search_placeholder')" />
+      <input tuiInput type="search" data-mascot-field="patients-filters.search" [formControl]="searchControl" [placeholder]="t('patients.search_placeholder')" [attr.aria-label]="t('patients.search_placeholder')" />
     </tui-textfield>
 
     <tui-segmented
+      data-mascot-field="patients-filters.status"
       [activeItemIndex]="filterIndex()"
       (activeItemIndexChange)="setStatusFilterIndex($event)"
     >

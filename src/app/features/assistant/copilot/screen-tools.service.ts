@@ -101,7 +101,8 @@ export class ScreenToolsService {
   private worked(surfaceId: string, result: ToolResult): ToolResult {
     const wrote = result.ok || (Array.isArray(result['written']) && result['written'].length > 0);
     const mounted = wrote ? this.fill.forId(surfaceId) : null;
-    if (mounted) this.handsOn.markWorked(mounted.surface);
+    // Unos filtros no se guardan ni se cierran: no hay nada que la persona pueda «tomar».
+    if (mounted && !mounted.surface.filter) this.handsOn.markWorked(mounted.surface);
     return result;
   }
 }

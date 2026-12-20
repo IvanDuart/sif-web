@@ -54,7 +54,9 @@ export const mascotWritesInterceptor: HttpInterceptorFn = (request, next) => {
       error: () => handsOn.noticeWrite(false),
     }),
     tap((event) => {
-      if (event.type === HttpEventType.Response) handsOn.noticeWrite(event.ok);
+      if (event.type === HttpEventType.Response) {
+        handsOn.noticeWrite(event.ok, { method: request.method, url: request.url, response: event.body });
+      }
       // Solo lo que acabó bien: un guardado que falló no estrenó nada, y
       // ofrecerse a repetir lo que no llegó a pasar es peor que callarse.
       if (event.type !== HttpEventType.Response || !event.ok) return;

@@ -25,6 +25,13 @@ describe('matchArgs', () => {
     ],
   };
 
+  it('en unos filtros, vaciar un campo es quitarlo', () => {
+    const filters: FillSurface = { id: 'f', tools: [], filter: true, fields: [{ key: 'search', kind: 'text', from: [] }] };
+    expect(matchArgs(filters, { search: '' }).values.map((value) => value.raw)).toEqual(['']);
+    // En un formulario, vacío sigue siendo «no lo sé».
+    expect(matchArgs({ ...filters, filter: false }, { search: '' }).values).toEqual([]);
+  });
+
   it('las claves del esquema son las del formulario', () => {
     const { values, unknown } = matchArgs(surface, { name: 'Mañanas' });
     expect(values.map((value) => [value.field.key, value.raw])).toEqual([['name', 'Mañanas']]);

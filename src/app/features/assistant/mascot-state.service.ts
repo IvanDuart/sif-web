@@ -258,7 +258,12 @@ export class MascotStateService {
     this.tools.register({
       decl: {
         name: 'navigate',
-        description: 'Va a una pantalla de la aplicación',
+        // Las rutas van aquí porque es lo único del catálogo que habla de
+        // pantallas: sin ellas el modelo no sabe que puede enlazar en vez de ir.
+        description:
+          'Va a una pantalla de la aplicación. Para solo ofrecer ir, enlaza en tu respuesta con markdown: ' +
+          '[Ficha de Ana](/users/<id>), [el menú](/menus/<id>), [la receta](/recipes/<id>), ' +
+          '[la plantilla](/templates/<id>) o [la agenda](/appointments?date=AAAA-MM-DD)',
         parameters: {
           type: 'object',
           properties: {

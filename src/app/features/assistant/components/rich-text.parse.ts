@@ -12,13 +12,19 @@ export interface RichSegment {
   readonly bold: boolean;
   readonly italic: boolean;
   readonly code: boolean;
+  /**
+   * Adónde lleva, si es un enlace. Solo hay dos clases: una ruta de esta
+   * aplicación (`/users/…`), que va por el router, y una web `http(s)`. El
+   * resto (`javascript:`, `//otro.sitio`, `data:`) se queda en texto.
+   */
+  readonly href?: string;
 }
 
 /** Una línea = lista de tramos. Las líneas se pintan separadas por `<br>`. */
 export type RichLine = readonly RichSegment[];
 
 /**
- * `` `código` ``, `**negrita**`, `__negrita__` y `*cursiva*`.
+ * `[texto](/ruta)`, `` `código` ``, `**negrita**`, `__negrita__` y `*cursiva*`.
  *
  * El contenido no puede empezar ni acabar en espacio (`2 ** 3` no es negrita)
  * y el cierre de la negrita no puede llevar otro asterisco detrás, para que
@@ -26,7 +32,7 @@ export type RichLine = readonly RichSegment[];
  * propósito: rompería `snake_case`, los permisos (`MANAGE_MENU`) y las rutas.
  */
 const TOKEN =
-  /`([^`\n]+)`|\*\*(\S|\S[^\n]*?\S)\*\*(?!\*)|__(\S|\S[^\n]*?\S)__(?!_)|\*(\S|\S[^*\n]*?\S)\*/g;
+  /\[([^\]\n]+)\]\(([^()\s]+)\)|`([^`\n]+)`|\*\*(\S|\S[^\n]*?\S)\*\*(?!\*)|__(\S|\S[^\n]*?\S)__(?!_)|\*(\S|\S[^*\n]*?\S)\*/g;
 
 type RichStyle = Omit<RichSegment, 'text'>;
 
@@ -36,7 +42,13 @@ function push(out: RichSegment[], text: string, style: RichStyle): void {
   if (!text) return;
   const last = out[out.length - 1];
   // Une tramos contiguos con el mismo estilo para no generar spans de sobra.
-  if (last && last.bold === style.bold && last.italic === style.italic && last.code === style.code) {
+  if (
+    last &&
+    last.bold === style.bold &&
+    last.italic === style.italic &&
+    last.code === style.code &&
+    last.href === style.href
+  ) {
     out[out.length - 1] = { ...last, text: last.text + text };
     return;
   }
@@ -55,8 +67,12 @@ function parseInline(raw: string, style: RichStyle, out: RichSegment[]): void {
     push(out, raw.slice(cursor, match.index), style);
     cursor = match.index + match[0].length;
 
-    const [, code, boldStars, boldUnderscores, italic] = match;
-    if (code !== undefined) {
+    const [, linkText, linkHref, code, boldStars, boldUnderscores, italic] = match;
+    if (linkText !== undefined) {
+      const href = safeHref(linkHref!);
+      // Un enlace que no se puede seguir se queda en su texto, sin la URL.
+      parseInline(linkText, href ? { ...style, href } : style, out);
+    } else if (code !== undefined) {
       push(out, code, { ...style, code: true });
     } else if (boldStars !== undefined || boldUnderscores !== undefined) {
       parseInline((boldStars ?? boldUnderscores)!, { ...style, bold: true }, out);
@@ -66,6 +82,17 @@ function parseInline(raw: string, style: RichStyle, out: RichSegment[]): void {
   }
 
   push(out, raw.slice(cursor), style);
+}
+
+/** Si es una ruta de la aplicación (no `//host`, que el navegador lee como otro sitio). */
+export function isAppPath(href: string): boolean {
+  return href.startsWith('/') && !href.startsWith('//') && !href.startsWith('/\\');
+}
+
+/** El enlace tal cual si se puede seguir sin riesgo; si no, `null`. */
+function safeHref(href: string): string | null {
+  if (isAppPath(href)) return href;
+  return /^https?:\/\/[^/\s]/i.test(href) ? href : null;
 }
 
 /** Trocea el texto del mensaje en líneas de tramos con estilo. */

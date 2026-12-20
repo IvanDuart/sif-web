@@ -40,8 +40,10 @@ export function matchArgs(surface: FillSurface, args: Record<string, unknown>): 
     claimed.add(field.key);
     const raw = text(args[field.key]);
     // Un campo nombrado y vacío no es un error: el modelo deja fuera lo que no
-    // sabe. Simplemente no se escribe.
+    // sabe. Simplemente no se escribe. En unos filtros, en cambio, vaciar es
+    // justo lo que se pide: quitar la búsqueda.
     if (raw !== null) values.push({ field, raw });
+    else if (surface.filter && args[field.key] === '') values.push({ field, raw: '' });
   }
 
   for (const list of surface.lists ?? []) {

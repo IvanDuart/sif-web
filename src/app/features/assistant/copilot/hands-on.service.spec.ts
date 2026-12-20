@@ -5,6 +5,7 @@ import type { FillSurface } from '../mascot/fill/descriptor';
 import { MascotFillService } from '../mascot/fill/mascot-fill.service';
 import { GONE_SETTLE_MS, HandsOnService, type HandsOnLine } from './hands-on.service';
 import { QuestionService } from './question.service';
+import { RowMarksService } from './row-marks.service';
 
 const LINES: Record<HandsOnLine, string> = {
   hands_on_saved: 'Guardado',
@@ -84,6 +85,20 @@ describe('HandsOnService', () => {
     expect(handsOn.context()?.['did']).toBe('guardó a mano');
     // Ya está guardado: no queda nada de Nuti en él.
     expect(handsOn.isWorked('measurement')).toBeFalse();
+  });
+
+  it('lo que sale de ese Guardar lleva su marca en el listado', () => {
+    mount();
+    handsOn.markWorked(SURFACE);
+    click('[data-mascot-submit]');
+    handsOn.noticeWrite(true, { method: 'POST', url: '/api/m', response: { id: '123' } });
+    expect(TestBed.inject(RowMarksService).byId().get('123')).toBe('new');
+  });
+
+  it('una escritura que no es de un Guardar de Nuti no marca nada', () => {
+    mount();
+    handsOn.noticeWrite(true, { method: 'POST', url: '/api/m', response: { id: '123' } });
+    expect(TestBed.inject(RowMarksService).byId().size).toBe(0);
   });
 
   it('un Guardar que el servidor rechaza no cuenta como guardado', () => {

@@ -14,6 +14,7 @@ import { MENU_RENAME_SURFACE } from '../mascot/fill/surfaces/menu-rename.surface
 import { menuTemplateSurface } from '../mascot/fill/surfaces/menu-template.surface';
 import { PATIENT_EVENT_SURFACE } from '../mascot/fill/surfaces/patient-event.surface';
 import { PATIENT_PROFILE_SURFACE } from '../mascot/fill/surfaces/patient-profile.surface';
+import { patientsFiltersSurface } from '../mascot/fill/surfaces/patients-filters.surface';
 import { scheduleAssignmentSurface } from '../mascot/fill/surfaces/schedule-assignment.surface';
 import { scheduleSurface } from '../mascot/fill/surfaces/schedule.surface';
 import { TEMPLATE_SURFACE } from '../mascot/fill/surfaces/template.surface';
@@ -55,6 +56,7 @@ export function allSurfaces(): FillSurface[] {
     menuTemplateSurface({ templates: options('Mediterránea') } as never),
     PATIENT_EVENT_SURFACE,
     PATIENT_PROFILE_SURFACE,
+    patientsFiltersSurface(options('Todos', 'Activos', 'Inactivos')),
     TEMPLATE_SURFACE,
     scheduleAssignmentSurface({ schedules: options('Mañanas') } as never),
     scheduleSurface({ days: options('Lunes', 'Martes'), blocks: () => 0 } as never),

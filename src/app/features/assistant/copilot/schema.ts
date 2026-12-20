@@ -79,6 +79,9 @@ function parametersFor(surface: FillSurface, keys: ReadonlySet<string>, withHint
 function describe(surface: FillSurface, part: number, parts: number): string {
   const label = surface.id.replace(/-/g, ' ');
   const suffix = parts > 1 ? ` (parte ${part} de ${parts})` : '';
+  if (surface.filter) {
+    return `Filtra el listado «${label}» en pantalla${suffix}: se aplica al momento y no hay nada que guardar. Un campo vacío ('') lo quita`.slice(0, MAX_DESCRIPTION);
+  }
   return `Rellena el formulario «${label}» abierto en pantalla${suffix}`.slice(0, MAX_DESCRIPTION);
 }
 

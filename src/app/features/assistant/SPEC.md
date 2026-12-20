@@ -166,6 +166,24 @@ ones that raise no error, so four pieces guard against them:
   `ms`) goes to a pluggable sink: the console in dev mode, nothing in production until an exporter
   is wired with `setToolTelemetrySink`.
 
+**Lists and replies** (also from alkimia, December 2026):
+
+- **Filters as a form** (`FillSurface.filter`). A list's filters register like any form, with
+  `tools: []` and `filter: true`: `fill_<id>` is described as "Filtra…, nothing to save", an empty
+  string clears a field, the result carries `applied`, and hands-on ignores it. In sif filters live
+  in signals, not in the URL, so the page binds them with `bindingAccess` and reloads in `after`
+  (the typed letters are silent). First user: the patients list (`patients-filters`).
+- **Row marks** (`copilot/row-marks.service.ts`, `components/mascot-row-mark.ts`). When the person
+  saves a form the mascot prepared, `HandsOnService` hands the write (method, URL, response) to
+  `RowMarksService`: a `POST` marks the id from the response "Nuevo", a `PUT`/`PATCH` marks the id
+  in the URL "Modificado", for 15 minutes. A list shows it with `<app-mascot-row-mark [id]>` after
+  the row's title (appointment types, schedules, holidays). alkimia's «Sin guardar» has no
+  counterpart: here the mascot leaves nothing half-saved.
+- **Links in replies** (`components/rich-text.parse.ts`). `[text](/path)` goes through the router
+  (Ctrl/⌘-click keeps the browser's behaviour) and `http(s)` opens in a new tab; any other scheme,
+  `//host` included, stays plain text. The `navigate` declaration lists the linkable routes, which
+  is how the model learns it can offer a link instead of moving the screen.
+
 `assistantWriteInterceptor` adds `X-Assistant-Write: <sessionId>` to writes made while a tool is
 running. It is tracing only: the request is the page's own, with the same permissions, guards and
 backend validation, and the mascot never calls a write endpoint itself.

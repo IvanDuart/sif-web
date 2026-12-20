@@ -94,6 +94,9 @@ export async function runFill(
       missing: report.missing,
       rejected: report.rejected,
       missingRequired: report.missingRequired,
+      ...(mounted.surface.filter && report.written.length > 0
+        ? { applied: true, note: 'Es un filtro: la lista ya se ve filtrada. No hay nada que guardar ni que pedir que revise.' }
+        : {}),
       ...(abierto ? { opened: surfaceId, clientTools: catalog() } : {}),
       ...(unknown.length + foreign.length > 0 ? { unknown: [...unknown, ...foreign] } : {}),
       ...(report.written.length === 0 ? { reason: 'tool_error' } : {}),
