@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { QuestionService, YES } from './question.service';
+import { GONE_CHECK_MS, QuestionService, YES } from './question.service';
 
 describe('QuestionService', () => {
   let questions: QuestionService;
@@ -50,6 +50,36 @@ describe('QuestionService', () => {
     expect(questions.current()?.text).toBe('Segunda');
     questions.answer(YES);
     expect(await second).toEqual({ ok: true, value: YES });
+  });
+
+  it('se retira sola si lo que pregunta ya no está, tras dos fallos seguidos', async () => {
+    jasmine.clock().install();
+    try {
+      let there = true;
+      const pending = questions.ask({ kind: 'confirm', text: '¿Lo borro?' }, undefined, () => there);
+      jasmine.clock().tick(GONE_CHECK_MS * 3);
+      expect(questions.current()).not.toBeNull();
+
+      there = false;
+      jasmine.clock().tick(GONE_CHECK_MS);
+      // Un solo fallo es un formulario que se vuelve a montar: sigue preguntando.
+      expect(questions.current()).not.toBeNull();
+      jasmine.clock().tick(GONE_CHECK_MS);
+      expect(questions.current()).toBeNull();
+      expect(await pending).toEqual({ ok: false, reason: 'gone' });
+    } finally {
+      jasmine.clock().uninstall();
+    }
+  });
+
+  it('retirar por id no toca una pregunta que llegó después', async () => {
+    questions.ask({ kind: 'ask', text: 'Primera' });
+    const firstId = questions.current()!.id;
+    const second = questions.ask({ kind: 'ask', text: 'Segunda' });
+    questions.withdraw(firstId);
+    expect(questions.current()?.text).toBe('Segunda');
+    questions.withdraw(questions.current()!.id);
+    expect(await second).toEqual({ ok: false, reason: 'gone' });
   });
 
   it('contestar sin nada esperando no hace nada', () => {

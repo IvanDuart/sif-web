@@ -5,6 +5,7 @@ import { MascotFillService } from '../mascot/fill/mascot-fill.service';
 import { MAX_DESCRIPTION } from './catalog-rules';
 import { pointables } from './pointing';
 import { CursorService } from './cursor.service';
+import { HandsOnService } from './hands-on.service';
 import { PersonSaveService } from './person-save.service';
 import { QuestionService } from './question.service';
 import { ToolRegistryService } from './tool-registry.service';
@@ -32,6 +33,7 @@ export class InteractionToolsService {
   private readonly registry = inject(ToolRegistryService);
   private readonly questions = inject(QuestionService);
   private readonly saves = inject(PersonSaveService);
+  private readonly handsOn = inject(HandsOnService);
   private readonly fill = inject(MascotFillService);
   private readonly cursor = inject(CursorService);
 
@@ -51,7 +53,7 @@ export class InteractionToolsService {
           required: ['question'],
         },
       },
-      run: (args, { signal }) => runAskUser(args, { questions: this.questions, saves: this.saves, signal }),
+      run: (args, { signal }) => runAskUser(args, { questions: this.questions, saves: this.saves, handsOn: this.handsOn, signal }),
     });
 
     this.registry.register({

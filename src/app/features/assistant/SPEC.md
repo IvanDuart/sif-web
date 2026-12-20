@@ -141,6 +141,31 @@ Pointing and pressing (`copilot/pointing.ts`):
   so no single button covers what the mascot just wrote. The exclusion lives in the descriptor so
   it travels with the form.
 
+**Quiet failures** (ported from alkimia's QA, December 2026). The mascot's costly mistakes are the
+ones that raise no error, so four pieces guard against them:
+
+- **A form behind a dialog** (`copilot/covered.ts`). `fill_`, `edit_` and `open_` refuse with
+  `covered_by_dialog` when a modal (`[role=dialog][aria-modal=true]`, never a dropdown, never the
+  mascot's own wardrobe) lies over the form or over the button that opens it. The answer names the
+  dialog and says whether it has unsaved changes (`ng-dirty`), so the model asks the person to save
+  or close it first. Where a form lives is decided by **every field voting**, not by the first one:
+  `findAnchor` searches the top dialog first, so a loose `formcontrolname="date"` in the dialog
+  would otherwise pass for the covered form's field, and the write would land in the dialog.
+- **A question whose subject is gone** (`QuestionService.ask(…, alive)`). It checks every 300 ms
+  and withdraws after two misses in a row (one miss is a form remounting), answering `gone`. `press`
+  uses it for the dangerous-action question: a yes to a control that left the page answers nothing.
+- **The person takes over** (`copilot/hands-on.service.ts`). A form the mascot wrote into stays
+  "worked" until someone saves it. If the person saves it by hand (a trusted click on its
+  `data-mascot-submit`, confirmed by the next write `mascotWritesInterceptor` sees), or closes it
+  without saving (it unregisters within 1.5 s of their input and does not come back within 300 ms),
+  the mascot says so and the next turn carries `extras.personTookOver`, which is never trimmed.
+  Closing it while a turn works on it stops the turn ("te lo dejo"); closing it while `ask_user`
+  waits withdraws the question and the model gets `form_closed`. The service hooks into
+  `MascotStateService` through `connect()` and does not inject it, nor i18n.
+- **Telemetry** (`copilot/tool-telemetry.ts`). Every client-tool outcome (`tool`, `ok`, `reason`,
+  `ms`) goes to a pluggable sink: the console in dev mode, nothing in production until an exporter
+  is wired with `setToolTelemetrySink`.
+
 `assistantWriteInterceptor` adds `X-Assistant-Write: <sessionId>` to writes made while a tool is
 running. It is tracing only: the request is the page's own, with the same permissions, guards and
 backend validation, and the mascot never calls a write endpoint itself.

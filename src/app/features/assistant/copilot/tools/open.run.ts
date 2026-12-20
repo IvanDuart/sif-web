@@ -2,6 +2,7 @@ import { playOpen, preferredTiming } from '../../mascot/fill/animated-fill';
 import { withParam } from '../../mascot/fill/descriptor';
 import type { MascotFillService } from '../../mascot/fill/mascot-fill.service';
 import type { ToolResult } from '../client-tool.model';
+import { coveredResult, coveringTrigger } from '../covered';
 
 /** Lo que se le da a un diálogo recién abierto para montar y apuntarse. */
 const OPENED_WAIT_MS = 2500;
@@ -44,6 +45,12 @@ export async function runOpen(
   // pulsar el primero que se vea abriría el de otra comida.
   const opener = withParam(registered, args);
   if (!opener) return { ok: false, reason: 'invalid_args', param: registered.param?.name };
+
+  // Con un diálogo encima, el botón se pulsaría por detrás y el formulario
+  // nuevo quedaría debajo de lo que la persona tiene abierto. Las pestañas que
+  // hay que pulsar antes (`reveal`) estarían tapadas igual.
+  const covering = coveringTrigger((opener.reveal ?? [])[0] ?? opener.trigger);
+  if (covering) return coveredResult(covering);
 
   const stop = () => fill.requestSkip();
   signal.addEventListener('abort', stop, { once: true });

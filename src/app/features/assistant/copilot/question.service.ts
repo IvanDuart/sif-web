@@ -41,10 +41,23 @@ export type Answer =
   /** Se detuvo el turno. */
   | { ok: false; reason: 'aborted' }
   /** El turno siguió sin esta pregunta: se contestó por otro lado o ya terminó. */
-  | { ok: false; reason: 'superseded' };
+  | { ok: false; reason: 'superseded' }
+  /**
+   * Lo que se preguntaba ya no está: la persona cerró el formulario o el
+   * control se fue de la pantalla. Un sí ahora no contestaría a nada.
+   */
+  | { ok: false; reason: 'gone' };
 
 /** La respuesta de un sí o un no, para no repetir la cadena por ahí. */
 export const YES = 'yes';
+
+/** Cada cuánto se mira si sigue ahí lo que se pregunta (`confirmWhile` de alkimia). */
+export const GONE_CHECK_MS = 300;
+/**
+ * Fallos seguidos que la retiran. Dos y no uno: un formulario que se vuelve a
+ * montar desaparece un instante, y eso no es que lo hayan cerrado.
+ */
+export const GONE_MISSES = 2;
 
 interface Waiting {
   question: Question;
@@ -64,12 +77,12 @@ export class QuestionService {
    * contesta deja el turno colgado, y un turno colgado es una mascota que se
    * queda pensando para siempre.
    */
-  ask(spec: QuestionSpec, aborted?: AbortSignal): Promise<Answer> {
+  ask(spec: QuestionSpec, aborted?: AbortSignal, alive?: () => boolean): Promise<Answer> {
     this.release();
     if (aborted?.aborted) return Promise.resolve({ ok: false, reason: 'aborted' });
 
     const question: Question = { ...spec, id: `q-${(this.seq += 1)}` };
-    return new Promise<Answer>((resolve) => {
+    const answered = new Promise<Answer>((resolve) => {
       this.waiting = { question, resolve };
       this.current.set(question);
       aborted?.addEventListener(
@@ -80,6 +93,25 @@ export class QuestionService {
         { once: true },
       );
     });
+    if (!alive) return answered;
+
+    // Sin esto la barra seguía preguntando «¿Lo borro?» sobre algo que ya no
+    // estaba, y un sí entonces no contestaba a nada.
+    let misses = 0;
+    const timer = setInterval(() => {
+      misses = alive() ? 0 : misses + 1;
+      if (misses >= GONE_MISSES) this.withdraw(question.id);
+    }, GONE_CHECK_MS);
+    return answered.finally(() => clearInterval(timer));
+  }
+
+  /**
+   * Retira la pregunta porque lo que preguntaba ya no está. Con `id`, solo si
+   * sigue siendo esa: una que llegó después no se toca.
+   */
+  withdraw(id?: string): void {
+    if (id !== undefined && !this.isWaiting(id)) return;
+    this.settle({ ok: false, reason: 'gone' });
   }
 
   /** ¿Es esta la pregunta que está en el aire? */

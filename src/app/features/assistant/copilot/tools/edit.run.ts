@@ -1,6 +1,7 @@
 import { findAnchor, preferredTiming, visualTarget } from '../../mascot/fill/animated-fill';
 import type { MascotFillService } from '../../mascot/fill/mascot-fill.service';
 import type { ToolResult } from '../client-tool.model';
+import { coveredResult, coveringModal } from '../covered';
 import { applyTextEdit, type TextEdit, type TextEditOp } from '../text-edit';
 
 const READY_WAIT_MS = 3000;
@@ -33,6 +34,9 @@ export async function runEdit(
 
   const field = mounted.surface.fields.find((candidate) => candidate.key === key);
   if (!field) return { ok: false, reason: 'surface_gone' };
+
+  const covering = coveringModal(mounted.surface);
+  if (covering) return coveredResult(covering);
 
   const before = mounted.access.get(key);
   const current = before === null || before === undefined ? '' : String(before);

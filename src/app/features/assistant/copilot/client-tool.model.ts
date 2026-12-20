@@ -35,7 +35,9 @@ export type ToolFailure =
   /** El fragmento de texto que había que editar no aparece. */
   | 'not_found'
   /** Aparece más de una vez: editarlo sería elegir por la persona. */
-  | 'ambiguous';
+  | 'ambiguous'
+  /** El formulario está detrás de un diálogo abierto: escribir ahí sería hacerlo a ciegas. */
+  | 'covered_by_dialog';
 
 export interface ToolContext {
   call: AssistantClientToolCall;

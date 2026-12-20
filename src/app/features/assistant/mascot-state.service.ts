@@ -23,6 +23,7 @@ import { NotificationService } from '../../core/ui';
 import type { MascotMode } from './mascot/mascot-life.service';
 import { ToolRegistryService } from './copilot/tool-registry.service';
 import { ConfirmationService } from './copilot/confirmation.service';
+import { HandsOnService } from './copilot/hands-on.service';
 import { PageContextService } from './copilot/page-context.service';
 import { StepLimiter } from './copilot/step-limiter.service';
 import { ToolRunnerService } from './copilot/tool-runner.service';
@@ -90,6 +91,7 @@ export class MascotStateService {
   /** Solo por inyectarlo se declaran `ask_user`, `point_at`, `show_around` y `press`. */
   private readonly interactions = inject(InteractionToolsService);
   readonly questions = inject(QuestionService);
+  private readonly handsOn = inject(HandsOnService);
 
   readonly config = signal<AssistantConfigDto | null>(null);
   readonly configLoaded = signal(false);
@@ -234,6 +236,21 @@ export class MascotStateService {
   private welcomed = false;
 
   constructor() {
+    // Si la persona cierra a mano el formulario en el que Nuti trabaja, ha
+    // tomado el control: Nuti suelta el turno en vez de pelearse con ella.
+    this.handsOn.connect({
+      working: () => this.sending(),
+      stop: () => this.stop(),
+      say: (line, form) => {
+        const saved = line === 'hands_on_saved';
+        if (saved) this.mood.feel('cheer');
+        this.mood.say({
+          text: this.transloco.translate(`assistant.${line}`, { form }),
+          tone: saved ? 'celebrate' : 'neutral',
+        });
+      },
+    });
+
     // `navigate` se declara desde aquí, y no desde `copilot/`, porque es lo
     // único de la pantalla que necesita el router y cerrar el panel: pedirle
     // eso a `copilot/` lo ataría al estado del asistente, que es justo la

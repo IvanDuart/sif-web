@@ -2,6 +2,7 @@ import { playFill, preferredTiming } from '../../mascot/fill/animated-fill';
 import type { MascotFillService } from '../../mascot/fill/mascot-fill.service';
 import type { CursorService } from '../cursor.service';
 import type { ToolResult } from '../client-tool.model';
+import { coveredResult, coveringModal } from '../covered';
 import { matchArgs } from '../fill-args';
 import { runOpen } from './open.run';
 
@@ -46,6 +47,7 @@ export async function runFill(
   let abierto = false;
   if (!mounted && fill.openerFor(surfaceId)) {
     const opened = await runOpen(surfaceId, { fill, signal, catalog: () => undefined });
+    if (opened.reason === 'covered_by_dialog') return opened;
     if (opened.ok) {
       mounted = await fill.waitForId(surfaceId, READY_WAIT_MS);
       abierto = mounted !== null;
@@ -54,6 +56,11 @@ export async function runFill(
 
   if (!mounted) return { ok: false, reason: 'surface_gone' };
   if (signal.aborted) return { ok: false, reason: 'user_declined' };
+
+  // Detrás de un diálogo abierto no se escribe: la persona no lo vería, y los
+  // campos del diálogo que se llamen igual se llevarían lo escrito.
+  const covering = coveringModal(mounted.surface);
+  if (covering) return coveredResult(covering);
 
   // Solo lo que ESTA herramienta declaró. Un formulario grande se parte en
   // `fill_x` y `fill_x_2`, y cada parte escribe lo suyo: aceptar aquí una

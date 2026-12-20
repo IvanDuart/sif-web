@@ -24,6 +24,7 @@ export class MascotFillService {
   private readonly openers = new Map<string, FillOpener>();
   private readonly extras = new Map<string, () => unknown>();
   private readonly actions = new Map<string, MascotAction>();
+  private readonly removedListeners = new Set<(id: string) => void>();
 
   // ── El viaje ────────────────────────────────────────────────────────
 
@@ -61,8 +62,19 @@ export class MascotFillService {
     destroyRef.onDestroy(() => {
       // Sólo si sigue siendo el suyo: dos diálogos del mismo id que se solapan
       // al cerrarse y abrirse no deben borrarse el registro el uno al otro.
-      if (this.mounted.get(surface.id)?.surface === surface) this.mounted.delete(surface.id);
+      if (this.mounted.get(surface.id)?.surface !== surface) return;
+      this.mounted.delete(surface.id);
+      for (const listener of [...this.removedListeners]) listener(surface.id);
     });
+  }
+
+  /**
+   * Avisa cada vez que un formulario se desapunta (se cerró su diálogo o se
+   * fue su página). Devuelve cómo dejar de escuchar.
+   */
+  onRemoved(listener: (id: string) => void): () => void {
+    this.removedListeners.add(listener);
+    return () => this.removedListeners.delete(listener);
   }
 
   /** Los formularios que hay montados ahora mismo, listos o no. */

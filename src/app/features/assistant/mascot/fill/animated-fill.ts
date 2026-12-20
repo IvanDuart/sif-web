@@ -138,6 +138,16 @@ function isVisible(element: Element): boolean {
   return rect.width > 0 && rect.height > 0;
 }
 
+/** Por dónde se busca un campo en la pantalla, del más preciso al más suelto. */
+export function anchorSelectors(surfaceId: string, field: FillField): string[] {
+  return [
+    ...(field.anchor ? [field.anchor] : []),
+    `[${FIELD_ATTR}=${quote(`${surfaceId}.${field.key}`)}]`,
+    `[formcontrolname=${quote(field.key)}]`,
+    `[name=${quote(field.key)}]`,
+  ];
+}
+
 /**
  * Dónde está el campo en la pantalla. Se busca por su ancla propia, por el
  * `data-mascot-field` del formulario y por el `formControlName`, que en los
@@ -149,12 +159,7 @@ export function findAnchor(
   field: FillField,
   root: ParentNode = document,
 ): HTMLElement | null {
-  const selectors = [
-    ...(field.anchor ? [field.anchor] : []),
-    `[${FIELD_ATTR}=${quote(`${surfaceId}.${field.key}`)}]`,
-    `[formcontrolname=${quote(field.key)}]`,
-    `[name=${quote(field.key)}]`,
-  ];
+  const selectors = anchorSelectors(surfaceId, field);
   // El diálogo de más arriba primero: un desplegable abierto dentro de un
   // formulario es a su vez un diálogo encima, y el campo puede estar debajo.
   const dialogs = Array.from(root.querySelectorAll('[role="dialog"]')).reverse();

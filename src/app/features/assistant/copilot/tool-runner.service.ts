@@ -6,6 +6,7 @@ import { AssistantService } from '../../../core/api/services/assistant.api';
 import type { ToolResult } from './client-tool.model';
 import { StepLimiter } from './step-limiter.service';
 import { ToolRegistryService } from './tool-registry.service';
+import { outcomeOf, recordToolOutcome } from './tool-telemetry';
 import { WriteWatchService } from './write-watch.service';
 
 /** Lo más largo que se le cuenta al modelo de un fallo nuestro. */
@@ -48,7 +49,9 @@ export class ToolRunnerService {
     this.writes.reset();
     this.running.set({ name: call.name, callId: call.callId, sessionId: this.sessionId });
 
+    const started = Date.now();
     const result = await this.execute(call, controller.signal);
+    recordToolOutcome({ tool: call.name, ...outcomeOf(result), ms: Date.now() - started });
 
     if (this.abort === controller) {
       this.abort = null;

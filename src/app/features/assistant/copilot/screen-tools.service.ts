@@ -3,8 +3,9 @@ import { Injectable, inject } from '@angular/core';
 import type { AssistantClientToolDecl } from '../../../core/api/models/assistant.model';
 import { MascotFillService } from '../mascot/fill/mascot-fill.service';
 import { AssistantFeaturesService } from './assistant-features.service';
-import type { ToolRun } from './client-tool.model';
+import type { ToolResult, ToolRun } from './client-tool.model';
 import { CursorService } from './cursor.service';
+import { HandsOnService } from './hands-on.service';
 import { QuestionService } from './question.service';
 import { actionTool, editTool, fillTools, openTool } from './schema';
 import { runAction } from './tools/action.run';
@@ -33,6 +34,7 @@ export class ScreenToolsService {
   private readonly questions = inject(QuestionService);
   private readonly cursor = inject(CursorService);
   private readonly features = inject(AssistantFeaturesService);
+  private readonly handsOn = inject(HandsOnService);
 
   /** Lo que se puede hacer en esta pantalla, ahora mismo. */
   decls(): AssistantClientToolDecl[] {
@@ -64,16 +66,17 @@ export class ScreenToolsService {
     for (const { surface } of this.fill.surfaces()) {
       const fillMatch = fillTools(surface).find((tool) => tool.decl.name === name);
       if (fillMatch) {
-        return (args, { signal }) => runFill(surface.id, fillMatch.keys, args, {
+        return async (args, { signal }) => this.worked(surface.id, await runFill(surface.id, fillMatch.keys, args, {
             fill: this.fill,
             cursor: this.cursor,
             signal,
             catalog: deps.catalog,
-          });
+          }));
       }
       const edit = editTool(surface);
       if (edit?.decl.name === name) {
-        return (args, { signal }) => runEdit(surface.id, edit.keys, args, { fill: this.fill, signal });
+        return async (args, { signal }) =>
+          this.worked(surface.id, await runEdit(surface.id, edit.keys, args, { fill: this.fill, signal }));
       }
     }
 
@@ -88,5 +91,17 @@ export class ScreenToolsService {
     }
 
     return null;
+  }
+
+  /**
+   * Lo que Nuti escribió queda a su cargo hasta que alguien lo guarde: si la
+   * persona lo guarda o lo cierra a mano, `HandsOnService` lo nota. Se apunta
+   * aunque sólo entrara una parte (`written` sin `ok`).
+   */
+  private worked(surfaceId: string, result: ToolResult): ToolResult {
+    const wrote = result.ok || (Array.isArray(result['written']) && result['written'].length > 0);
+    const mounted = wrote ? this.fill.forId(surfaceId) : null;
+    if (mounted) this.handsOn.markWorked(mounted.surface);
+    return result;
   }
 }

@@ -2,6 +2,7 @@ import { HttpEventType, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { tap } from 'rxjs';
 
+import { HandsOnService } from '../copilot/hands-on.service';
 import { MascotMilestonesService } from './mascot-milestones.service';
 import { MascotReactionsService } from './mascot-reactions.service';
 import { MascotTipsService } from './mascot-tips.service';
@@ -45,8 +46,15 @@ export const mascotWritesInterceptor: HttpInterceptorFn = (request, next) => {
   const milestones = inject(MascotMilestonesService);
   const tips = inject(MascotTipsService);
   const reactions = inject(MascotReactionsService);
+  const handsOn = inject(HandsOnService);
   return next(request).pipe(
+    tap({
+      // El Guardar que pulsó la persona sobre un formulario de Nuti: lo que
+      // falló también hay que saberlo, para no darlo por guardado.
+      error: () => handsOn.noticeWrite(false),
+    }),
     tap((event) => {
+      if (event.type === HttpEventType.Response) handsOn.noticeWrite(event.ok);
       // Solo lo que acabó bien: un guardado que falló no estrenó nada, y
       // ofrecerse a repetir lo que no llegó a pasar es peor que callarse.
       if (event.type !== HttpEventType.Response || !event.ok) return;

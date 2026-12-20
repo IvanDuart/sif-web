@@ -7,6 +7,7 @@ import type { FieldAccess, FillField, FillSurface } from '../mascot/fill/descrip
 import { MascotFillService } from '../mascot/fill/mascot-fill.service';
 import { fitPageContext, serializeValue } from './page-context';
 import { AssistantFeaturesService } from './assistant-features.service';
+import { HandsOnService } from './hands-on.service';
 import { reachableForms } from './reachable-forms';
 import { slugOf } from './tool-names';
 
@@ -26,6 +27,7 @@ export class PageContextService {
   private readonly fill = inject(MascotFillService);
   private readonly title = inject(Title);
   private readonly features = inject(AssistantFeaturesService);
+  private readonly handsOn = inject(HandsOnService);
 
   build(): AssistantPageContext {
     const forms: NonNullable<AssistantPageContext['forms']> = [];
@@ -52,7 +54,15 @@ export class PageContextService {
     // que permite al modelo ir a buscar un formulario que no está delante, y
     // sin él se queda escribiendo por detrás. El backend tampoco lo cuenta
     // contra su presupuesto (`assistant-contract` §3.2).
-    return { ...fitted, reachableForms: reachableForms((requirement) => this.features.has(requirement)) };
+    // Lo que la persona hizo a mano con un formulario de Nuti tampoco se
+    // recorta: sin ello el modelo volvería a guardar lo guardado o daría por
+    // hecho lo que se descartó.
+    const tookOver = this.attempt(() => this.handsOn.context(), undefined);
+    return {
+      ...fitted,
+      ...(tookOver ? { extras: { ...fitted.extras, personTookOver: tookOver } } : {}),
+      reachableForms: reachableForms((requirement) => this.features.has(requirement)),
+    };
   }
 
   private extrasOf(): Record<string, unknown> {

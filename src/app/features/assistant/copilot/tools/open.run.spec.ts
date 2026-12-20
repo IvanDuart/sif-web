@@ -46,6 +46,19 @@ describe('runOpen', () => {
     expect(await run()).toEqual({ ok: false, reason: 'control_gone' });
   });
 
+  it('con un diálogo encima no pulsa el botón de debajo: dice qué lo tapa', async () => {
+    host.innerHTML = `<button data-open>Nueva medición</button>
+      <div role="dialog" aria-modal="true" aria-label="x" style="width:100px;height:100px"><h2>Nueva cita</h2></div>`;
+    const pressed = spyOn(host.querySelector<HTMLElement>('[data-open]')!, 'click');
+    TestBed.runInInjectionContext(() => fill.registerOpener(OPENER));
+
+    const result = await run();
+    expect(result.ok).toBeFalse();
+    expect(result.reason).toBe('covered_by_dialog');
+    expect(result['dialog']).toBe('Nueva cita');
+    expect(pressed).not.toHaveBeenCalled();
+  });
+
   it('un diálogo ya abierto no se vuelve a abrir', async () => {
     host.innerHTML = '<button data-open>Nueva medición</button>';
     const pressed = spyOn(host.querySelector('button')!, 'click');

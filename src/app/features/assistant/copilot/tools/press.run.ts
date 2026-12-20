@@ -60,7 +60,13 @@ export async function runPress(
     const answer = await questions.ask(
       { kind: 'confirm', text: found.label, dangerous: true },
       signal,
+      // Si el control se va (cerraron el diálogo donde estaba), la pregunta se
+      // retira en vez de quedarse esperando un sí que ya no serviría.
+      () => resolvePointable(id) !== 'control_gone',
     );
+    if (!answer.ok && answer.reason === 'gone') {
+      return { ok: false, reason: 'control_gone', control: id, withdrawn: true };
+    }
     if (!answer.ok || answer.value !== YES) {
       return { ok: false, reason: 'user_declined', control: id };
     }

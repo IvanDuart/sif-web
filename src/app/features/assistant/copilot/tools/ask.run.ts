@@ -1,4 +1,5 @@
 import type { ToolResult } from '../client-tool.model';
+import type { HandsOnService } from '../hands-on.service';
 import type { PersonSaveOutcome, PersonSaveService } from '../person-save.service';
 import type { QuestionService } from '../question.service';
 
@@ -27,7 +28,12 @@ function options(raw: unknown): string[] {
  */
 export async function runAskUser(
   args: Record<string, unknown>,
-  { questions, saves, signal }: { questions: QuestionService; saves?: PersonSaveService; signal: AbortSignal },
+  {
+    questions,
+    saves,
+    handsOn,
+    signal,
+  }: { questions: QuestionService; saves?: PersonSaveService; handsOn?: HandsOnService; signal: AbortSignal },
 ): Promise<ToolResult> {
   const text = typeof args['question'] === 'string' ? args['question'].trim() : '';
   if (text === '') return { ok: false, reason: 'tool_error' };
@@ -54,6 +60,16 @@ export async function runAskUser(
     );
     if (save.pressed) return savedByPerson(await save.pressed);
     if (answer.ok) return { ok: true, answer: answer.value };
+    // La persona cerró sin guardar el formulario sobre el que se preguntaba.
+    if (answer.reason === 'gone') {
+      const closed = handsOn?.last();
+      return {
+        ok: false,
+        reason: 'form_closed',
+        ...(closed ? { form: closed.form } : {}),
+        note: 'La persona ha cerrado el formulario sin guardarlo: no se ha guardado nada. No lo vuelvas a abrir ni a rellenar salvo que te lo pida; pregúntale cómo quiere seguir.',
+      };
+    }
     return { ok: false, reason: answer.reason === 'declined' ? 'user_declined' : answer.reason };
   } finally {
     stop?.();
