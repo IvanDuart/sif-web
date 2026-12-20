@@ -19,6 +19,7 @@ import { CursorService } from './copilot/cursor.service';
 import { RouteVeilService } from './copilot/route-veil';
 import { QuestionService } from './copilot/question.service';
 import { runNavigate } from './copilot/tools/navigate.run';
+import { CANVAS_CAPABILITY, CANVAS_TOOL, normalizeCanvas, type NutiCanvas } from './copilot/canvas';
 import { NotificationService } from '../../core/ui';
 import type { MascotMode } from './mascot/mascot-life.service';
 import { ToolRegistryService } from './copilot/tool-registry.service';
@@ -51,6 +52,8 @@ export interface MascotMessage {
   createdAt: string;
   /** La persona cortó la respuesta: lo que hay es solo lo que llegó. */
   stopped?: boolean;
+  /** Lo que dibujó con su respuesta (`draw_canvas`). */
+  canvas?: NutiCanvas | null;
 }
 
 
@@ -121,6 +124,11 @@ export class MascotStateService {
    */
   private readonly activePatientId = signal<string | null>(null);
   readonly messages = signal<MascotMessage[]>([]);
+  /**
+   * Lo que dibujó en el turno en curso, mientras llega el mensaje que lo
+   * guarda. Se ve en cuanto se pinta, no al acabar el turno.
+   */
+  readonly liveCanvas = signal<NutiCanvas | null>(null);
   /**
    * Mensajes que vienen del historial de una visita anterior. La tarjeta no
    * los repite como si acabaran de decirse (P2-14: al abrir Nuti en el panel
@@ -285,6 +293,19 @@ export class MascotStateService {
           closePanel: () => this.closePanel(),
           veil: this.veil,
         }),
+    });
+
+    // `draw_canvas` la declara el backend (`canvas.md`): aquí solo se ejecuta,
+    // y por eso no se ofrece en el catálogo. Pinta lo que llega ya resuelto.
+    this.tools.register({
+      decl: { name: CANVAS_TOOL, description: 'Dibuja una gráfica en el chat', parameters: { type: 'object', properties: {} } },
+      offered: () => false,
+      run: async (args) => {
+        const canvas = normalizeCanvas(args);
+        if (!canvas) return { ok: false, reason: 'tool_error' };
+        this.liveCanvas.set(canvas);
+        return { ok: true };
+      },
     });
 
     // Una escritura que el backend propone dentro del turno (`confirm_action`)
@@ -674,11 +695,13 @@ export class MascotStateService {
     let started = false;
 
     this.runner.startTurn(sessionId);
+    this.liveCanvas.set(null);
     const request = {
       content: text,
       attachmentId,
       clientTools: this.tools.catalog(),
       pageContext: this.pageContext.build(),
+      capabilities: [CANVAS_CAPABILITY],
     };
     this.turn = this.api.streamMessage(tenantId, sessionId, request).subscribe({
       next: (event) => {
@@ -897,7 +920,13 @@ export class MascotStateService {
     this.cursor.release();
     this.sendNextQueued();
     this.dropStream(bubble);
-    this.pushAssistant(turn.assistantMessage);
+    // El lienzo lo guarda el backend con el mensaje; si no viene (un backend
+    // anterior), se le pone el que se vio, para que no desaparezca al acabar.
+    const live = this.liveCanvas();
+    this.liveCanvas.set(null);
+    this.pushAssistant(
+      live && turn.assistantMessage.canvas === undefined ? { ...turn.assistantMessage, canvas: live } : turn.assistantMessage,
+    );
     this.takeSubject(turn);
     this.handleUiActions(turn.uiActions ?? []);
     this.offerAction(turn.pendingAction ?? null);
@@ -1202,6 +1231,7 @@ export class MascotStateService {
       role: message.role === 'USER' ? 'USER' : message.role === 'SYSTEM' ? 'SYSTEM' : 'ASSISTANT',
       content: message.content,
       attachment: message.attachment ?? null,
+      ...(message.canvas !== undefined ? { canvas: normalizeCanvas(message.canvas) } : {}),
       createdAt: message.createdAt,
     };
   }

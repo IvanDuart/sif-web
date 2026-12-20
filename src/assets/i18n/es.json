@@ -2220,7 +2220,10 @@
     "hands_on_discarded": "Vale, has cerrado «{{form}}» sin guardar. No se ha guardado nada.",
     "hands_on_let_go": "Vale, te dejo «{{form}}»: lo llevas tú.",
     "row_mark_new": "Nuevo",
-    "row_mark_changed": "Modificado"
+    "row_mark_changed": "Modificado",
+    "canvas_computed": "Calculado por Nuti",
+    "canvas_unavailable": "Sin datos para esto",
+    "canvas_label": "Gráfica de Nuti"
   },
   "errors": {
     "not_authorized_title": "403",

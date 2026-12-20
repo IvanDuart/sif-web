@@ -25,6 +25,7 @@ import { MascotFillService } from '../mascot/fill/mascot-fill.service';
 import { overlapsBar, type Box } from '../mascot/placement';
 import { MascotActionCard } from '../components/mascot-action-card';
 import { MascotRichText } from '../components/mascot-rich-text';
+import { MascotCanvas } from '../components/mascot-canvas';
 import { MascotStateService } from '../mascot-state.service';
 import { dockPoint, publishDock } from './bar-dock';
 import { stripKind } from './strip-kind';
@@ -55,7 +56,7 @@ function boxOf(element: HTMLElement): Box {
 @Component({
   selector: 'app-mascot-bar',
   standalone: true,
-  imports: [CatalogDebug, DatePipe, FormsModule, TranslocoDirective, MascotActionCard, MascotRichText],
+  imports: [CatalogDebug, DatePipe, FormsModule, TranslocoDirective, MascotActionCard, MascotRichText, MascotCanvas],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.is-compact]': 'compact()',
@@ -132,6 +133,24 @@ export class MascotBar {
       if (messages[at].role === 'ASSISTANT') return messages[at].content;
     }
     return '';
+  });
+
+  /**
+   * Lo que dibujó con la respuesta que se ve: el del turno en curso en cuanto
+   * se pinta y, al acabar, el que guarda su mensaje. Mientras pregunta, o si se
+   * cerró la respuesta, no se enseña.
+   */
+  protected readonly replyCanvas = computed(() => {
+    const live = this.state.liveCanvas();
+    if (live) return live;
+    if (this.state.questions.current()) return null;
+    const messages = this.current();
+    for (let at = messages.length - 1; at >= 0; at -= 1) {
+      const message = messages[at];
+      if (message.role !== 'ASSISTANT') continue;
+      return message.content === this.dismissed() ? null : (message.canvas ?? null);
+    }
+    return null;
   });
 
   protected readonly kind = computed(() =>

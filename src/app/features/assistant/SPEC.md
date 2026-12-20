@@ -183,6 +183,14 @@ ones that raise no error, so four pieces guard against them:
   (Ctrl/⌘-click keeps the browser's behaviour) and `http(s)` opens in a new tab; any other scheme,
   `//host` included, stays plain text. The `navigate` declaration lists the linkable routes, which
   is how the model learns it can offer a link instead of moving the screen.
+- **Charts in the chat** (`copilot/canvas.ts`, `components/mascot-canvas*.ts`,
+  `doc/contrato-api/assistant/canvas.md`). The stream request sends `capabilities: ["canvas"]` and
+  the backend declares `draw_canvas` itself, with the data references already resolved and the limits
+  applied; the browser registers only its runner (`offered: () => false`, so it never enters the
+  catalog). The runner validates the shape again (a closed set of blocks: kpi, line, bars, donut,
+  table, note; never HTML), shows it under the reply as soon as it arrives (`liveCanvas`) and
+  answers `{ok:true}`. The `done` message carries it in `canvas`, and so does the history. Each
+  block says where its numbers come from: the source, «Calculado por Nuti», or «Sin datos».
 
 `assistantWriteInterceptor` adds `X-Assistant-Write: <sessionId>` to writes made while a tool is
 running. It is tracing only: the request is the page's own, with the same permissions, guards and

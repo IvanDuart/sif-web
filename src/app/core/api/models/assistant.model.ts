@@ -181,6 +181,12 @@ export interface AssistantMessageDto {
   content: string;
   /** `null` en todos los que no lo llevan, incluidos todos los del asistente. */
   attachment?: AssistantAttachmentDto | null;
+  /**
+   * Lo que dibujó en ese turno (`draw_canvas`), ya resuelto: la misma forma que
+   * los `args` del `client_tool`. Solo viaja en los mensajes del asistente que
+   * lo tienen (`doc/contrato-api/assistant/canvas.md` §5). Se valida al leerlo.
+   */
+  canvas?: unknown;
   createdAt: string;
 }
 
@@ -330,6 +336,8 @@ export interface AssistantStreamRequest {
   attachmentId?: string | null;
   clientTools?: AssistantClientToolDecl[];
   pageContext?: AssistantPageContext;
+  /** Lo que sabe hacer este cliente además de las herramientas, como `canvas` (`draw_canvas`). */
+  capabilities?: string[];
 }
 
 /** Cómo acabó el envío de un resultado. */

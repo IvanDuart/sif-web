@@ -21,6 +21,9 @@
           }
           <div class="tray__msg" [class.tray__msg--mine]="message.role === 'USER'">
             <app-mascot-rich-text [text]="message.content" />
+            @if (message.canvas; as canvas) {
+              <app-mascot-canvas [canvas]="canvas" />
+            }
           </div>
         }
       </div>
@@ -86,6 +89,11 @@
             <i class="fa-solid fa-xmark" aria-hidden="true"></i>
           </button>
         </div>
+      }
+
+      @if (replyCanvas(); as canvas) {
+        <!-- Lo que dibujó con esa respuesta: debajo, donde se lee junto a ella. -->
+        <app-mascot-canvas class="reply-canvas" [canvas]="canvas" />
       }
 
       @if (state.pendingAction(); as action) {

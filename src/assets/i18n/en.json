@@ -2057,7 +2057,10 @@
     "hands_on_discarded": "OK, you closed “{{form}}” without saving. Nothing was saved.",
     "hands_on_let_go": "OK, I'll leave “{{form}}” to you.",
     "row_mark_new": "New",
-    "row_mark_changed": "Edited"
+    "row_mark_changed": "Edited",
+    "canvas_computed": "Calculated by Nuti",
+    "canvas_unavailable": "No data for this",
+    "canvas_label": "Nuti’s chart"
   },
   "errors": {
     "not_authorized_title": "403",

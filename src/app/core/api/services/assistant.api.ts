@@ -270,6 +270,7 @@ export class AssistantService {
     if (request.attachmentId) body.attachmentId = request.attachmentId;
     if (request.clientTools?.length) body.clientTools = request.clientTools;
     if (request.pageContext) body.pageContext = request.pageContext;
+    if (request.capabilities?.length) body.capabilities = request.capabilities;
 
     return new Observable<AssistantStreamEvent>((subscriber) => {
       let consumed = 0;
