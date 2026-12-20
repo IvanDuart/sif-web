@@ -92,10 +92,14 @@ const EDGE = 90;
  * Las posiciones salen del tamaño de la ventana, no de constantes: en un
  * portátil y en un monitor grande tiene que cruzar lo mismo, que es «todo».
  */
-export function heroSteps(viewport: Viewport): readonly HeroStep[] {
-  // Su esquina está abajo a la derecha, así que cruzar es ir hacia -x y -y.
-  const far = -(viewport.width - EDGE * 2);
-  const high = -(viewport.height - EDGE * 2);
+export function heroSteps(
+  viewport: Viewport,
+  from: { left: boolean; high: boolean } = { left: false, high: false },
+): readonly HeroStep[] {
+  // Cruza hacia el lado contrario de donde descansa: desde su esquina de
+  // siempre (abajo a la derecha), hacia -x y -y.
+  const far = (from.left ? 1 : -1) * (viewport.width - EDGE * 2);
+  const high = (from.high ? 1 : -1) * (viewport.height - EDGE * 2);
   const pose = (over: Partial<HeroPose>): HeroPose => ({ ...HERO_REST, ...over });
 
   return [

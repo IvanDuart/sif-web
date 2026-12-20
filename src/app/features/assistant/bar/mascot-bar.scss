@@ -15,6 +15,17 @@
   pointer-events: none;
 }
 
+/* Con la mascota a la izquierda, la tarjeta se abre en ese lado: así no
+   cruza la pantalla para acoplarse. Le deja sitio por su borde izquierdo
+   (lo que mide la mascota menos lo que entra en la tarjeta). En el móvil
+   la tarjeta ocupa el ancho entero y da igual. */
+@media (width > 640px) {
+  :host(.at-left) {
+    right: auto;
+    left: calc(var(--mascot-gap, 24px) + 38px);
+  }
+}
+
 /* Si la barra tapa el campo que se está rellenando, se encoge. */
 :host(.is-compact) {
   width: min(400px, calc(100vw - 32px));

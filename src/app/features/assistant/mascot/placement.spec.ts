@@ -86,6 +86,14 @@ describe('colocación de la mascota', () => {
     expect(overlapsBar(leftOfBar, bar, viewport)).toBeFalse();
   });
 
+  it('con la mascota a la izquierda, la barra tapa lo de la izquierda y no lo de la derecha', () => {
+    const bar = { width: 560, height: 300 };
+    const bottomLeft = { left: 100, top: 760, width: 200, height: 30 };
+    const bottomRight = { left: 900, top: 760, width: 200, height: 30 };
+    expect(overlapsBar(bottomLeft, bar, viewport, 'left')).toBeTrue();
+    expect(overlapsBar(bottomRight, bar, viewport, 'left')).toBeFalse();
+  });
+
   it('mira hacia el centro de la primera línea del campo, con un vector corto', () => {
     const spot = { left: 200, top: 400 };
     const right = gazeToward(spot, { left: 500, top: 380, width: 200, height: 40 });

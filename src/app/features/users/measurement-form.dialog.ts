@@ -40,6 +40,11 @@ export interface MeasurementFormDialogData {
   userId: string;
   /** Medición a editar. Sin ella el diálogo da de alta una nueva. */
   measurement?: BodyMeasurementDto | null;
+  /**
+   * Altura del perfil del paciente. Es un dato estable: si ya existe, el formulario no la pide y
+   * el alta la toma de aquí. Sólo se pregunta cuando el perfil no la tiene.
+   */
+  profileHeightCm?: number | null;
 }
 
 @Component({
@@ -83,6 +88,10 @@ export class MeasurementFormDialog {
     : false;
   readonly isPending = this.measurement ? isPendingReview(this.measurement) : false;
   readonly correctedByName = actorName(this.measurement?.modifiedBy);
+
+  private readonly profileHeightCm = this.context.data.profileHeightCm ?? null;
+  /** La altura sólo se pide si el perfil del paciente no la tiene. */
+  readonly askHeight = this.profileHeightCm == null;
 
   form = this.fb.group({
     heightCm: [null as number | null, [Validators.min(30), Validators.max(275)]],
@@ -151,7 +160,11 @@ export class MeasurementFormDialog {
     if (this.form.invalid) return;
 
     const raw = this.form.value;
-    const hasMetric = MEASUREMENT_METRIC_FIELDS.some(field => raw[field] != null);
+    // Con la altura oculta, su valor (el congelado de la toma que se edita) no cuenta como dato
+    // introducido: sin otra métrica no hay nada que guardar.
+    const hasMetric = MEASUREMENT_METRIC_FIELDS
+      .filter(field => this.askHeight || field !== 'heightCm')
+      .some(field => raw[field] != null);
     if (!hasMetric) return;
 
     const tenantId = this.tenantCtx.currentTenantId();
@@ -162,6 +175,11 @@ export class MeasurementFormDialog {
     const request: CreateBodyMeasurementRequest = {};
     for (const field of MEASUREMENT_METRIC_FIELDS) {
       request[field as MeasurementMetricField] = raw[field] ?? null;
+    }
+    // Alta sin el campo de altura: se envía la del perfil. En edición se conserva la altura
+    // congelada de la toma, que ya está en el formulario aunque el campo no se vea.
+    if (!this.askHeight && !this.measurement) {
+      request.heightCm = this.profileHeightCm;
     }
 
     if (raw.measuredDate && raw.measuredTime) {

@@ -4,7 +4,8 @@ import { filter } from 'rxjs';
 
 import { MascotFillService } from './fill/mascot-fill.service';
 import { REST_POSE, leanTowards, sectionSteps, type FollowPose } from './mascot-follow';
-import { ORB, restingSpot } from './placement';
+import { ORB } from './placement';
+import { MascotNestService } from './mascot-nest.service';
 
 /** La entrada del menú que está activa: la que se acaba de pulsar. */
 const ACTIVE_ENTRY = '.nav-item.active-link';
@@ -23,6 +24,7 @@ const ACTIVE_ENTRY = '.nav-item.active-link';
 export class MascotFollowService {
   private readonly router = inject(Router);
   private readonly fill = inject(MascotFillService);
+  private readonly nests = inject(MascotNestService);
 
   readonly pose = signal<FollowPose>(REST_POSE);
 
@@ -74,10 +76,7 @@ export class MascotFollowService {
     if (!entry) return 0;
     const box = entry.getBoundingClientRect();
     if (box.width === 0) return 0;
-    const rest = restingSpot({
-      width: document.documentElement.clientWidth,
-      height: document.documentElement.clientHeight,
-    });
+    const rest = this.nests.restSpot();
     return leanTowards(rest.left + ORB / 2, box.left + box.width / 2);
   }
 

@@ -1496,7 +1496,7 @@ export default class UserDetailPage implements OnInit, OnDestroy {
     this.modal.open(MeasurementFormDialog, {
       label: this.transloco.translate('measurements.register'),
       size: 'l',
-      data: { userId: this.userId }
+      data: { userId: this.userId, profileHeightCm: this.user()?.heightCm ?? null }
     }).subscribe(() => {
       this.notify.success(this.transloco.translate('notifications.measurement_registered'), this.transloco.translate('common.success'));
       this.loadMeasurements(0, this.size());
@@ -1509,7 +1509,7 @@ export default class UserDetailPage implements OnInit, OnDestroy {
     this.modal.open(MeasurementFormDialog, {
       label: this.transloco.translate('measurements.edit'),
       size: 'l',
-      data: { userId: this.userId, measurement }
+      data: { userId: this.userId, measurement, profileHeightCm: this.user()?.heightCm ?? null }
     }).subscribe(() => {
       this.notify.success(this.transloco.translate('notifications.measurement_updated'), this.transloco.translate('common.success'));
       // Se recarga la página actual, no la primera, para no sacar al usuario de donde estaba.

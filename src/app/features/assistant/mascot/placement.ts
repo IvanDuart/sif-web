@@ -130,11 +130,17 @@ export function overlapsBar(
   field: Box,
   bar: { width: number; height: number },
   viewport: Viewport,
+  side: 'left' | 'right' = 'right',
 ): boolean {
-  const left = viewport.width - bar.width - REST;
+  // A la izquierda, la tarjeta deja sitio a la mascota por su borde izquierdo.
+  const left = side === 'right' ? viewport.width - bar.width - REST : REST + ORB - BAR_BITE;
+  const right = left + bar.width;
   const top = viewport.height - bar.height - REST;
-  return field.top + field.height > top && field.left + field.width > left && field.left < viewport.width - REST;
+  return field.top + field.height > top && field.left + field.width > left && field.left < right;
 }
+
+/** Lo que la mascota entra en la tarjeta por su borde izquierdo (`bar-dock.ts`). */
+const BAR_BITE = 24;
 
 /**
  * Hacia dónde mirar mientras atiende un campo: un vector corto (como mucho 4 px
@@ -153,7 +159,6 @@ export function gazeToward(spot: Spot, field: Box | null): { dx: number; dy: num
  * El desplazamiento desde su sitio de siempre, que es lo que entiende el
  * `transform` del botón: se mueve con una transición, sin recolocarse.
  */
-export function travelFrom(spot: Spot, viewport: Viewport): { x: number; y: number } {
-  const rest = restingSpot(viewport);
+export function travelFrom(spot: Spot, viewport: Viewport, rest: Spot = restingSpot(viewport)): { x: number; y: number } {
   return { x: spot.left - rest.left, y: spot.top - rest.top };
 }

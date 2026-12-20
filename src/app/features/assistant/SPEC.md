@@ -191,6 +191,17 @@ ones that raise no error, so four pieces guard against them:
   table, note; never HTML), shows it under the reply as soon as it arrives (`liveCanvas`) and
   answers `{ok:true}`. The `done` message carries it in `canvas`, and so does the history. Each
   block says where its numbers come from: the source, «Calculado por Nuti», or «Sin datos».
+- **Her own spot** (`mascot/nest.ts`, `mascot/drag-physics.ts`, `mascot/mascot-drag.ts`,
+  `mascot/mascot-nest.service.ts`). At rest, with nothing open and not working, the person can drag
+  her to either side of the window, at any height, or to a corner; thrown, she follows the throw,
+  and near a corner she goes into it. Alt + an arrow does the same from the keyboard. The click that
+  ends a drag does not open her, and the pointer is only captured once it is a drag, so a plain
+  press still reaches the orb. The spot is remembered in this browser (`sif-mascota-nido`), not in
+  the account. It is published as `--mascot-rest-*` px variables that the button, her notes and
+  what she says while working read; in the usual corner nothing is published and the old CSS rules.
+  On the left the notes and, on desktop, the card open on that side; up high the notes open below.
+  Travels to a field, the section lean and the hero flight are measured from the spot. The name
+  stays «Nuti»: renaming her was ruled out.
 
 `assistantWriteInterceptor` adds `X-Assistant-Write: <sessionId>` to writes made while a tool is
 running. It is tracing only: the request is the page's own, with the same permissions, guards and

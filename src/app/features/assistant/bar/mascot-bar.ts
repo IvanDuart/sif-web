@@ -23,6 +23,7 @@ import { FirstStepsService, firstStepsForUrl, type FirstStep } from '../copilot/
 import { ToolRunnerService } from '../copilot/tool-runner.service';
 import { MascotFillService } from '../mascot/fill/mascot-fill.service';
 import { overlapsBar, type Box } from '../mascot/placement';
+import { MascotNestService } from '../mascot/mascot-nest.service';
 import { MascotActionCard } from '../components/mascot-action-card';
 import { MascotRichText } from '../components/mascot-rich-text';
 import { MascotCanvas } from '../components/mascot-canvas';
@@ -60,12 +61,15 @@ function boxOf(element: HTMLElement): Box {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.is-compact]': 'compact()',
+    '[class.at-left]': 'nests.left()',
   },
   templateUrl: './mascot-bar.html',
   styleUrl: './mascot-bar.scss',
 })
 export class MascotBar {
   readonly state = inject(MascotStateService);
+  /** Dónde descansa la mascota: a la izquierda, la tarjeta se abre en ese lado. */
+  protected readonly nests = inject(MascotNestService);
   private readonly fill = inject(MascotFillService);
   private readonly runner = inject(ToolRunnerService);
   private readonly transloco = inject(TranslocoService);
@@ -323,7 +327,9 @@ export class MascotBar {
         height: document.documentElement.clientHeight,
       };
       this.compact.set(
-        this.working() && !!target && overlapsBar(boxOf(target), this.fullSize, viewport),
+        this.working() &&
+          !!target &&
+          overlapsBar(boxOf(target), this.fullSize, viewport, this.nests.left() && viewport.width > 640 ? 'left' : 'right'),
       );
     };
 

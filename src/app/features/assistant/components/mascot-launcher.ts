@@ -17,6 +17,9 @@ import { TuiButton } from '@taiga-ui/core';
 import { MascotLifeService } from '../mascot/mascot-life.service';
 import { MascotFillService } from '../mascot/fill/mascot-fill.service';
 import { ORB, gazeToward, lookSide, orbBeside, restingLift, travelFrom, type Box, type Spot } from '../mascot/placement';
+import { MascotNestService } from '../mascot/mascot-nest.service';
+import { MascotDrag, type Gaze } from '../mascot/mascot-drag';
+import { nestForArrow } from '../mascot/nest';
 import { MascotLookService } from '../mascot/mascot-look.service';
 import { MascotMoodService } from '../mascot/mascot-mood.service';
 import { HERO_REST, HeroSecret, heroEnabled, heroSteps, heroTransform, type HeroPose } from '../mascot/mascot-hero';
@@ -46,7 +49,7 @@ const AVOID = '[tuiAlert], tui-alert, tui-toast, [role="dialog"]';
  * aparte; aquí sólo se leen del DOM el campo, la ventana y lo que no hay que
  * tapar.
  */
-export function measureBeside(target: HTMLElement): {
+export function measureBeside(target: HTMLElement, rest?: Spot): {
   travel: { x: number; y: number };
   spot: Spot;
   field: Box;
@@ -61,7 +64,7 @@ export function measureBeside(target: HTMLElement): {
   const rect = target.getBoundingClientRect();
   const field: Box = { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
   const spot = orbBeside(field, viewport, avoid);
-  return { travel: travelFrom(spot, viewport), spot, field };
+  return { travel: travelFrom(spot, viewport, rest), spot, field };
 }
 
 export function beside(target: HTMLElement): { x: number; y: number } {
@@ -125,6 +128,8 @@ export function measureRest(fab: HTMLElement): { lift: number; tucked: boolean }
       @if (!state.open() && !fill.target() && !tucked() && state.note(); as note) {
         <div
           class="mascot-note"
+          [class.mascot-note--left]="nests.left()"
+          [class.mascot-note--below]="nests.high()"
           [attr.data-tone]="note.tone ?? 'neutral'"
           [attr.role]="note.actions?.length ? 'alertdialog' : 'status'"
           *transloco="let t"
@@ -162,6 +167,7 @@ export function measureRest(fab: HTMLElement): { lift: number; tucked: boolean }
           role="status"
           [class.mascot-doing--below]="doingBelow()"
           [class.mascot-doing--right]="doingRight()"
+          [class.mascot-doing--left]="nests.left()"
           [style.left.px]="doingRight() ? doingLeft() : null"
           [style.right]="doingRight() ? 'auto' : null"
           [style.transform]="doingTransform()"
@@ -175,7 +181,13 @@ export function measureRest(fab: HTMLElement): { lift: number; tucked: boolean }
         <!-- La pregunta que espera, sobre la mascota cuando está fuera de su
              esquina: la barra la repite con sus botones, pero así se ve que la
              propone ella allí donde está trabajando. -->
-        <div class="mascot-note mascot-speech" aria-hidden="true" [style.transform]="travelTransform()">
+        <div
+          class="mascot-note mascot-speech"
+          aria-hidden="true"
+          [class.mascot-note--left]="nests.left()"
+          [class.mascot-note--below]="nests.high()"
+          [style.transform]="travelTransform()"
+        >
           <p>{{ question.text }}</p>
         </div>
       }
@@ -191,6 +203,10 @@ export function measureRest(fab: HTMLElement): { lift: number; tucked: boolean }
         [class.mascot-fab--catching]="catching()"
         [class.mascot-fab--file-near]="fileNear()"
         [class.mascot-fab--tucked]="tucked()"
+        [class.mascot-fab--dragging]="dragging()"
+        [class.mascot-fab--left]="nests.left()"
+        [class.mascot-fab--movable]="movable()"
+        aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight Alt+ArrowUp Alt+ArrowDown"
         #fab
         (mouseenter)="hover.set(true)"
         (mouseleave)="hover.set(false)"
@@ -249,8 +265,8 @@ export function measureRest(fab: HTMLElement): { lift: number; tucked: boolean }
     /* Lo que va diciendo mientras rellena, junto a ella. */
     .mascot-doing {
       position: fixed;
-      right: 24px;
-      bottom: 94px;
+      right: var(--mascot-rest-right, 24px);
+      bottom: calc(var(--mascot-rest-bottom, 24px) + 70px);
       z-index: 1100;
       max-width: 240px;
       padding: 7px 12px;
@@ -276,7 +292,18 @@ export function measureRest(fab: HTMLElement): { lift: number; tucked: boolean }
     }
 
     .mascot-doing.mascot-doing--below {
-      bottom: calc(var(--bottom-nav-h, 0px) + var(--mascot-gap, 24px) - 34px);
+      bottom: calc(var(--mascot-rest-bottom, calc(var(--bottom-nav-h, 0px) + var(--mascot-gap, 24px))) - 34px);
+    }
+
+    /* Descansando a la izquierda, lo que dice se abre hacia la derecha. */
+    .mascot-doing.mascot-doing--left:not(.mascot-doing--right) {
+      right: auto;
+      left: var(--mascot-rest-left, 24px);
+    }
+
+    .mascot-doing.mascot-doing--left:not(.mascot-doing--right)::after {
+      right: auto;
+      left: 18px;
     }
 
     .mascot-doing.mascot-doing--below::after {
@@ -300,8 +327,9 @@ export function measureRest(fab: HTMLElement): { lift: number; tucked: boolean }
 
     .mascot-fab {
       position: fixed;
-      right: var(--mascot-gap, 24px);
-      bottom: calc(var(--bottom-nav-h, 0px) + var(--mascot-gap, 24px));
+      /* Su sitio: el que publica el nido si la llevaron a otro, o su esquina. */
+      right: var(--mascot-rest-right, var(--mascot-gap, 24px));
+      bottom: var(--mascot-rest-bottom, calc(var(--bottom-nav-h, 0px) + var(--mascot-gap, 24px)));
       z-index: 300;
       display: grid;
       place-items: center;
@@ -332,6 +360,19 @@ export function measureRest(fab: HTMLElement): { lift: number; tucked: boolean }
       }
     }
 
+    /* Se puede coger: el dedo la arrastra en vez de desplazar la página. */
+    .mascot-fab.mascot-fab--movable {
+      touch-action: none;
+    }
+
+    /* Cogida o volando a su nido: la mueve el arrastre, fotograma a fotograma,
+       y una transición propia se le sumaría. Por encima de todo mientras dura. */
+    .mascot-fab.mascot-fab--dragging {
+      z-index: 1100;
+      cursor: grabbing;
+      transition: none;
+    }
+
     /* Un diálogo no le deja hueco: se aparta hasta que se cierre. */
     .mascot-fab.mascot-fab--tucked {
       opacity: 0;
@@ -345,6 +386,12 @@ export function measureRest(fab: HTMLElement): { lift: number; tucked: boolean }
     /* Un clic no deja el anillo del teclado pegado a la mascota. */
     .mascot-fab[data-pointer-focus]:focus-visible {
       outline: none;
+    }
+
+    /* A la izquierda de la ventana, la píldora va a su derecha. */
+    .mascot-fab--left .mascot-hint {
+      right: auto;
+      left: 60px;
     }
 
     /* La píldora de reposo, a su izquierda. */
@@ -427,8 +474,8 @@ export function measureRest(fab: HTMLElement): { lift: number; tucked: boolean }
     /* La nota que la mascota dice por su cuenta, sobre su cabeza. */
     .mascot-note {
       position: fixed;
-      right: var(--mascot-gap, 24px);
-      bottom: calc(var(--bottom-nav-h, 0px) + 96px);
+      right: var(--mascot-rest-right, var(--mascot-gap, 24px));
+      bottom: calc(var(--mascot-rest-bottom, calc(var(--bottom-nav-h, 0px) + 24px)) + 72px);
       z-index: 301;
       display: flex;
       flex-direction: column;
@@ -466,6 +513,29 @@ export function measureRest(fab: HTMLElement): { lift: number; tucked: boolean }
       border-right: 1px solid var(--line);
       border-bottom: 1px solid var(--line);
       transform: rotate(45deg);
+    }
+
+    /* Descansando a la izquierda, la nota se abre hacia la derecha; arriba,
+       por debajo de ella, que por encima no cabe. La cola la sigue. */
+    .mascot-note.mascot-note--left {
+      right: auto;
+      left: var(--mascot-rest-left, 24px);
+    }
+
+    .mascot-note.mascot-note--left::after {
+      right: auto;
+      left: 18px;
+    }
+
+    .mascot-note.mascot-note--below {
+      bottom: auto;
+      top: calc(var(--mascot-rest-top, 24px) + 72px);
+    }
+
+    .mascot-note.mascot-note--below::after {
+      bottom: auto;
+      top: -5.5px;
+      transform: rotate(225deg);
     }
 
     /* La pregunta sobre la mascota no intercepta clics: los botones están en
@@ -575,13 +645,13 @@ export function measureRest(fab: HTMLElement): { lift: number; tucked: boolean }
 
     @media (max-width: 640px) {
       .mascot-fab {
-        right: 16px;
-        bottom: calc(var(--bottom-nav-h, 60px) + 14px + env(safe-area-inset-bottom, 0px));
+        right: var(--mascot-rest-right, 16px);
+        bottom: var(--mascot-rest-bottom, calc(var(--bottom-nav-h, 60px) + 14px + env(safe-area-inset-bottom, 0px)));
       }
 
       .mascot-note {
-        right: 16px;
-        bottom: calc(var(--bottom-nav-h, 60px) + 84px + env(safe-area-inset-bottom, 0px));
+        right: var(--mascot-rest-right, 16px);
+        bottom: calc(var(--mascot-rest-bottom, calc(var(--bottom-nav-h, 60px) + 14px + env(safe-area-inset-bottom, 0px))) + 70px);
       }
     }
 
@@ -657,9 +727,42 @@ export class MascotLauncher implements OnInit {
   );
   /** La mirada 2D hacia el campo (0,0 cuando descansa). */
   protected readonly gaze = computed(() => {
+    const held = this.dragGaze();
+    if (held) return held;
     const spot = this.spot();
     const field = this.field();
     return spot && field ? gazeToward(spot, field) : { dx: 0, dy: 0 };
+  });
+
+  /** Dónde descansa: su esquina o donde la dejó la persona. */
+  protected readonly nests = inject(MascotNestService);
+  /** Cogida o volando a su sitio nuevo. */
+  protected readonly dragging = signal(false);
+  /** Adónde miran sus ojos mientras la llevan. */
+  private readonly dragGaze = signal<Gaze | null>(null);
+  /**
+   * Se puede coger: solo en reposo. Con la conversación abierta está acoplada
+   * a la tarjeta, y trabajando está en el formulario.
+   */
+  protected readonly movable = computed(
+    () => this.resting() && !this.tucked() && !this.fill.filling() && this.fill.target() === null,
+  );
+  private readonly drag = new MascotDrag({
+    enabled: () => this.movable(),
+    still: () => this.prefersReducedMotion(),
+    button: () => this.fab()?.nativeElement ?? null,
+    body: () => this.fab()?.nativeElement.querySelector<HTMLElement>('app-mascot-orb') ?? null,
+    active: (active) => {
+      if (active) {
+        this.dragging.set(true);
+        return;
+      }
+      // El sitio nuevo ya está publicado: se espera a que se pinte ahí antes
+      // de devolverle la transición, o se iría deslizando desde el viejo.
+      requestAnimationFrame(() => requestAnimationFrame(() => this.dragging.set(false)));
+    },
+    look: (gaze) => this.dragGaze.set(gaze),
+    land: (nest) => this.nests.set(nest),
   });
 
   readonly travelTransform = computed(() => {
@@ -758,13 +861,47 @@ export class MascotLauncher implements OnInit {
     onCleanup(() => fab.removeEventListener('click', onClick, true));
   }
 
+  /**
+   * Cogerla y llevarla a otro sitio. Los eventos se escuchan a mano y no en la
+   * plantilla: un `pointermove` por plantilla pasaría por Angular en cada
+   * píxel. El clic que termina un arrastre se corta en CAPTURA, antes de que
+   * llegue al orbe y abra la conversación.
+   */
+  private watchDrag(onCleanup: (fn: () => void) => void): void {
+    const fab = this.fab()?.nativeElement;
+    if (!fab) return;
+    const down = (event: PointerEvent) => this.drag.down(event);
+    const move = (event: PointerEvent) => this.drag.move(event);
+    const up = () => this.drag.up();
+    const click = (event: MouseEvent) => {
+      if (!this.drag.consumeClick()) return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    // Los movimientos y la suelta se escuchan en la ventana: un golpe de
+    // muñeca saca el puntero del botón en un solo evento, antes de que se
+    // capture. Sin pulsación pendiente, `move` y `up` no hacen nada.
+    fab.addEventListener('pointerdown', down);
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+    fab.addEventListener('click', click, true);
+    onCleanup(() => {
+      fab.removeEventListener('pointerdown', down);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+      fab.removeEventListener('click', click, true);
+    });
+  }
+
   private flyHero(): void {
     this.heroTimers.forEach(clearTimeout);
     const viewport = {
       width: document.documentElement.clientWidth,
       height: document.documentElement.clientHeight,
     };
-    this.heroTimers = heroSteps(viewport).map(([ms, pose]) =>
+    this.heroTimers = heroSteps(viewport, { left: this.nests.left(), high: this.nests.high() }).map(([ms, pose]) =>
       setTimeout(() => this.hero.set(pose ?? HERO_REST), ms),
     );
   }
@@ -793,6 +930,8 @@ export class MascotLauncher implements OnInit {
 
     // El botón no existe hasta que se pinta, y puede volver a crearse.
     afterRenderEffect((onCleanup) => this.watchHero(onCleanup));
+    afterRenderEffect((onCleanup) => this.watchDrag(onCleanup));
+    inject(DestroyRef).onDestroy(() => this.drag.dispose());
 
     // Mientras está en pantalla, el final del contenido le deja sitio
     // (`--mascot-clearance` en `styles.less`).
@@ -867,7 +1006,7 @@ export class MascotLauncher implements OnInit {
       this.travelling.set(true);
       let frame = 0;
       const track = () => {
-        const at = measureBeside(target);
+        const at = measureBeside(target, this.nests.restSpot());
         this.travel.set(at.travel);
         this.spot.set(at.spot);
         this.field.set(at.field);
@@ -1017,6 +1156,13 @@ export class MascotLauncher implements OnInit {
 
   protected onFabKeydown(event: KeyboardEvent): void {
     (event.currentTarget as HTMLElement).removeAttribute('data-pointer-focus');
+    // Alt + flecha: a la esquina de ese lado, sin ratón. El viaje lo anima la
+    // transición de siempre del botón.
+    if (!event.altKey || !this.movable()) return;
+    const nest = nestForArrow(this.nests.nest(), event.key);
+    if (!nest) return;
+    event.preventDefault();
+    this.nests.set(nest);
   }
 
   protected onFabBlur(event: FocusEvent): void {
