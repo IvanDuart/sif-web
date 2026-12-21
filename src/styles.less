@@ -619,6 +619,11 @@ table[tuiTable] {
   min-block-size: 32px;
   margin-block: -7px;
 
+  /* Columna no ordenable en este alcance: se lee como texto. */
+  &:disabled {
+    cursor: default;
+  }
+
   &:focus-visible {
     outline: 2px solid var(--tui-primary);
     outline-offset: 2px;

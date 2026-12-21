@@ -280,7 +280,7 @@ export default class EvolutionPage implements OnInit {
       valueText: value == null ? '—' : value.toFixed(1),
       unit: value == null ? '' : def.unit,
       deltaText: isFlat ? null : `${Math.abs(delta as number).toFixed(1)}${def.unit ? ' ' + def.unit : ''}`,
-      deltaClass: isFlat ? 'text-surface-400' : improving ? 'text-ok' : 'text-err-text',
+      deltaClass: isFlat ? 'text-surface-400' : def.neutral ? 'text-ink-2' : improving ? 'text-ok' : 'text-err-text',
       arrow: isFlat ? '' : (delta as number) > 0 ? '▲' : '▼',
     };
   }

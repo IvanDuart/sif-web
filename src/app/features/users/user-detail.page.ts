@@ -449,9 +449,11 @@ export default class UserDetailPage implements OnInit, OnDestroy {
       unit: string;
       /** En el resumen, subir es positivo (agua y masa muscular). */
       higherIsBetter?: boolean;
+      /** Peso e IMC: el cambio no se juzga (guía §2, lenguaje no moralizante). */
+      neutral?: boolean;
     }[] = [
-      { id: 'weight', labelKey: 'users.fig_weight', value: last.weightKg, previous: prev?.weightKg, unit: 'kg' },
-      { id: 'bmi', labelKey: 'users.fig_bmi', value: last.bmi, previous: prev?.bmi, unit: '' },
+      { id: 'weight', labelKey: 'users.fig_weight', value: last.weightKg, previous: prev?.weightKg, unit: 'kg', neutral: true },
+      { id: 'bmi', labelKey: 'users.fig_bmi', value: last.bmi, previous: prev?.bmi, unit: '', neutral: true },
       { id: 'fat', labelKey: 'users.fig_fat', value: last.bodyFatPct, previous: prev?.bodyFatPct, unit: '' },
       { id: 'water', labelKey: 'users.fig_water', value: last.bodyWaterPct, previous: prev?.bodyWaterPct, unit: '', higherIsBetter: true },
       { id: 'muscle', labelKey: 'users.fig_muscle', value: last.muscleMassPct, previous: prev?.muscleMassPct, unit: '', higherIsBetter: true },
@@ -473,7 +475,7 @@ export default class UserDetailPage implements OnInit, OnDestroy {
           deltaText: isFlat
             ? null
             : `${sign}${Math.abs(delta as number).toFixed(1)}${d.unit ? ' ' + d.unit : ''}`,
-          toneClass: isFlat ? 'text-surface-400' : improving ? 'text-ok' : 'text-err-text',
+          toneClass: isFlat ? 'text-surface-400' : d.neutral ? 'text-ink-2' : improving ? 'text-ok' : 'text-err-text',
         };
       });
   });
@@ -1243,8 +1245,13 @@ export default class UserDetailPage implements OnInit, OnDestroy {
     this.loadingAppointments.set(true);
     this.appointmentService.getByPatient(tenantId, this.userId).subscribe({
       next: (res) => {
+        // Sin permiso de centro, el staff ve solo sus citas con el paciente
+        // (guía: la nutricionista ve lo suyo); el propio paciente las ve todas.
+        const me = this.authService.user()?.id;
+        const ownOnly = me !== this.userId && !this.permissionsService.has('MANAGE_TENANT');
+        const visible = (res?.content ?? []).filter(a => !ownOnly || a.nutritionistId === me);
         // Historial de citas: de la más reciente a la más antigua.
-        const sorted = [...(res?.content ?? [])].sort(
+        const sorted = [...visible].sort(
           (a, b) => new Date(b.startTime).getTime() - new Date(a.startTime).getTime()
         );
         this.appointments.set(sorted);

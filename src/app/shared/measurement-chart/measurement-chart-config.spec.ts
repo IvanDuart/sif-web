@@ -92,6 +92,11 @@ describe('buildMeasurementChart', () => {
 });
 
 describe('measurement chart helpers', () => {
+  it('shows weight and BMI changes without judging them', () => {
+    const composition = MEASUREMENT_METRICS.composition;
+    expect(composition.filter((m) => m.neutral).map((m) => m.field)).toEqual(['weightKg', 'bmi']);
+  });
+
   it('has one primary metric per view', () => {
     expect(primaryMetric('composition').field).toBe('weightKg');
     expect(primaryMetric('anthropometry').field).toBe('waistCm');

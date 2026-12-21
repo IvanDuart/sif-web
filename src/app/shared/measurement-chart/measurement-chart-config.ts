@@ -23,13 +23,18 @@ export interface MeasurementMetric {
   higherIsBetter: boolean;
   /** La serie que se enciende de partida y la cifra destacada del historial. */
   primary?: boolean;
+  /**
+   * El cambio se enseña en tono neutro, sin juzgarlo como mejora o empeora:
+   * peso e IMC (guía §2, lenguaje no moralizante).
+   */
+  neutral?: boolean;
 }
 
 /** Métricas de cada vista, en el orden en que se listan. */
 export const MEASUREMENT_METRICS: Record<MeasurementChartKind, readonly MeasurementMetric[]> = {
   composition: [
-    { field: 'weightKg', labelKey: 'evolution.weight', unit: 'kg', higherIsBetter: false, primary: true },
-    { field: 'bmi', labelKey: 'measurements.bmi', unit: '', higherIsBetter: false },
+    { field: 'weightKg', labelKey: 'evolution.weight', unit: 'kg', higherIsBetter: false, primary: true, neutral: true },
+    { field: 'bmi', labelKey: 'measurements.bmi', unit: '', higherIsBetter: false, neutral: true },
     { field: 'bodyFatPct', labelKey: 'evolution.fat_pct', unit: '%', higherIsBetter: false },
     { field: 'muscleMassPct', labelKey: 'evolution.muscle', unit: '%', higherIsBetter: true },
     { field: 'bodyWaterPct', labelKey: 'evolution.water_pct', unit: '%', higherIsBetter: true },

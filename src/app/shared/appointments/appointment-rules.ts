@@ -123,3 +123,45 @@ export function knownNutritionistId(list: AppointmentDto[]): string | null {
   const sorted = [...list].sort((a, b) => new Date(b.startTime).getTime() - new Date(a.startTime).getTime());
   return sorted.find((a) => !!a.nutritionistId)?.nutritionistId ?? null;
 }
+
+/** Fechas de visita de un paciente, las mismas que da el listado del backend. */
+export interface PatientVisitDates {
+  lastVisitDate: string | null;
+  lastNoShowDate: string | null;
+  nextAppointmentDate: string | null;
+}
+
+/**
+ * Última visita, última ausencia y próxima cita de cada paciente, calculadas
+ * sobre las citas que se le pasan (p. ej. solo las de un profesional, para que
+ * la nutricionista vea lo suyo y no las fechas de todo el centro).
+ */
+export function visitDatesByPatient(
+  list: readonly AppointmentDto[],
+  now = new Date(),
+): Map<string, PatientVisitDates> {
+  const byPatient = new Map<string, AppointmentDto[]>();
+  for (const appointment of list) {
+    if (!appointment.patientId) continue;
+    const group = byPatient.get(appointment.patientId) ?? [];
+    group.push(appointment);
+    byPatient.set(appointment.patientId, group);
+  }
+  const latest = (group: AppointmentDto[], status: AppointmentDto['status']) =>
+    group
+      .filter((a) => a.status === status && new Date(a.startTime).getTime() <= now.getTime())
+      .reduce<string | null>(
+        (best, a) => (best === null || new Date(a.startTime) > new Date(best) ? a.startTime : best),
+        null,
+      );
+
+  const result = new Map<string, PatientVisitDates>();
+  byPatient.forEach((group, patientId) => {
+    result.set(patientId, {
+      lastVisitDate: latest(group, 'COMPLETED'),
+      lastNoShowDate: latest(group, 'NO_SHOW'),
+      nextAppointmentDate: nextAppointment(group, now)?.startTime ?? null,
+    });
+  });
+  return result;
+}

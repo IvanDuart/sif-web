@@ -262,7 +262,7 @@
                   class="w-32"
                   [attr.aria-sort]="isSorted('lastVisitDate') ? (sortDirection() === 'ASC' ? 'ascending' : 'descending') : null"
                 >
-                  <button type="button" class="sort-header" (click)="onSort('lastVisitDate')">
+                  <button type="button" class="sort-header" [disabled]="!canSort('lastVisitDate')" (click)="onSort('lastVisitDate')">
                     {{ t('patients.col_last_visit') }}
                     <i
                       class="fa-solid text-[10px]"
@@ -279,7 +279,7 @@
                   class="w-32 hidden 2xl:table-cell"
                   [attr.aria-sort]="isSorted('lastNoShowDate') ? (sortDirection() === 'ASC' ? 'ascending' : 'descending') : null"
                 >
-                  <button type="button" class="sort-header" (click)="onSort('lastNoShowDate')">
+                  <button type="button" class="sort-header" [disabled]="!canSort('lastNoShowDate')" (click)="onSort('lastNoShowDate')">
                     {{ t('patients.col_last_no_show') }}
                     <i
                       class="fa-solid text-[10px]"
@@ -296,7 +296,7 @@
                   class="w-32"
                   [attr.aria-sort]="isSorted('nextAppointmentDate') ? (sortDirection() === 'ASC' ? 'ascending' : 'descending') : null"
                 >
-                  <button type="button" class="sort-header" (click)="onSort('nextAppointmentDate')">
+                  <button type="button" class="sort-header" [disabled]="!canSort('nextAppointmentDate')" (click)="onSort('nextAppointmentDate')">
                     {{ t('patients.col_next_appointment') }}
                     <i
                       class="fa-solid text-[10px]"

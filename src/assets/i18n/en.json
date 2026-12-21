@@ -73,7 +73,6 @@
     "short_settings": "Settings",
     "short_admin": "Admin",
     "short_appointments": "Calendar",
-    "short_my_appointments": "Visits",
     "short_shopping_list": "Shopping",
     "short_diets": "Diets",
     "my_diary": "My Diary",
@@ -2137,7 +2136,79 @@
     "answer_placeholder": "Type your answer…",
     "queue_placeholder": "Add another instruction…",
     "resume": "Resume",
-    "wardrobe": "Change look",
+    "wardrobe": {
+      "wear": "Choose companion",
+      "wearing": "With you in clinic",
+      "hint": "Try them with the arrows or tap their gestures. Nothing changes until you confirm.",
+      "skins": {
+        "manzana": {
+          "name": "Apple",
+          "blurb": "A cheerful apple, always up for a snack.",
+          "trait": "Classic and friendly · Reacts with energy"
+        },
+        "naranja": {
+          "name": "Orange",
+          "blurb": "A bright orange, with vitamins for the whole day.",
+          "trait": "Restless spark · Celebrates with stars"
+        },
+        "pina": {
+          "name": "Pineapple",
+          "blurb": "A round pineapple with a taste for the tropics.",
+          "trait": "Proud and tropical · Hops around"
+        },
+        "melon": {
+          "name": "Melon",
+          "blurb": "A calm melon, the kind that cools down an afternoon.",
+          "trait": "Easygoing · Moves calmly"
+        },
+        "brocoli": {
+          "name": "Broccoli",
+          "blurb": "A broccoli with plenty of florets and even more energy.",
+          "trait": "Calm and observant · Smiles inside"
+        },
+        "zanahoria": {
+          "name": "Carrot",
+          "blurb": "A sharp-eyed carrot that always sees the plan clearly.",
+          "trait": "Quick and direct · Always attentive"
+        },
+        "semilla": {
+          "name": "Seed",
+          "blurb": "A seed about to sprout: everything is still to come.",
+          "trait": "Curious and eager · Amazed by everything"
+        },
+        "aguacate": {
+          "name": "Avocado",
+          "blurb": "Creamy, balanced and the clinic favourite.",
+          "trait": "Balanced · Radiates calm and warmth"
+        },
+        "arandano": {
+          "name": "Blueberry",
+          "blurb": "Small but packed with antioxidants and good humour.",
+          "trait": "Lively · Jumps for joy with sparkles"
+        },
+        "gota": {
+          "name": "Water drop",
+          "blurb": "Fresh and light, so you never forget to hydrate.",
+          "trait": "Refreshing · Fluid and crystal clear"
+        }
+      },
+      "accessories": {
+        "orejas": "Cat ears",
+        "chef": "Chef hat",
+        "gafas": "Clinic glasses",
+        "cinta": "Measuring tape",
+        "flor": "Botanical flower"
+      },
+      "moods": {
+        "blush": "Blush",
+        "happy": "Happy",
+        "water": "Drink water",
+        "proud": "Strength",
+        "notes": "Take notes",
+        "phone": "Check phone",
+        "sleeping": "Sleep"
+      }
+    },
     "hide": "Hide",
     "navigating": "One moment, heading to the screen…",
     "navigating_to": "One moment, heading to {{place}}…",
@@ -2157,7 +2228,38 @@
     "row_mark_changed": "Edited",
     "canvas_computed": "Calculated by Nuti",
     "canvas_unavailable": "No data for this",
-    "canvas_label": "Nuti’s chart"
+    "canvas_label": "Nuti’s chart",
+    "wardrobe_moods": "Try expressions",
+    "skin_aguacate": "Avocado",
+    "skin_aguacate_desc": "Creamy, balanced and the clinic favourite.",
+    "skin_arandano": "Blueberry",
+    "skin_arandano_desc": "Small but packed with antioxidants and good humour.",
+    "skin_gota": "Water drop",
+    "skin_gota_desc": "Fresh and light, so you never forget to hydrate.",
+    "drop_hint": "Drop an InBody report, lab results or a PDF diet here",
+    "first_steps": {
+      "tour_label": "Take the tour",
+      "tour_prompt": "Give me a tour of the app",
+      "menu_empty_label": "Fill the gaps in the menu",
+      "menu_empty_prompt": "Fill the gaps in this week's menu with ",
+      "menu_shopping_label": "Generate the shopping list",
+      "menu_shopping_prompt": "Generate the shopping list for this menu",
+      "patient_measurement_label": "Log a measurement",
+      "patient_measurement_prompt": "Log a measurement for this patient: ",
+      "patient_evolution_label": "See the progress",
+      "patient_evolution_prompt": "Tell me how this patient is progressing",
+      "patient_appointment_label": "Book an appointment",
+      "patient_appointment_prompt": "Book a follow-up appointment for this patient",
+      "agenda_appointment_label": "Create an appointment",
+      "agenda_appointment_prompt": "Create an appointment with ",
+      "agenda_note_label": "Add a note",
+      "agenda_note_prompt": "Add a calendar note for "
+    },
+    "tips": {
+      "meal_create": "Tell me the dishes for the week or which gaps to fill, and I'll add them for you.",
+      "recipe_create": "I can create complete recipes if you tell me the ingredients or drop a photo of the dish.",
+      "recipe_create_prompt": "Create a recipe for "
+    }
   },
   "errors": {
     "not_authorized_title": "403",

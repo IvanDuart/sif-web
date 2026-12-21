@@ -9,6 +9,7 @@ import {
   nextAppointment,
   statusAppearance,
   statusKey,
+  visitDatesByPatient,
 } from './appointment-rules';
 
 const NOW = new Date('2026-12-06T12:00:00Z');
@@ -94,5 +95,28 @@ describe('appointment rules', () => {
   it('takes the nutritionist of the most recent appointment', () => {
     expect(knownNutritionistId([appt('a', '2026-01-01T09:00:00Z', 'COMPLETED', 'old'), appt('b', '2026-11-01T09:00:00Z', 'COMPLETED', 'new')])).toBe('new');
     expect(knownNutritionistId([])).toBeNull();
+  });
+
+  it('works out last visit, last no-show and next appointment per patient', () => {
+    const forPatient = (a: AppointmentDto, patientId: string | null) => ({ ...a, patientId });
+    const dates = visitDatesByPatient(
+      [
+        forPatient(appt('a', '2026-11-01T09:00:00Z', 'COMPLETED'), 'p1'),
+        forPatient(appt('b', '2026-11-20T09:00:00Z', 'COMPLETED'), 'p1'),
+        forPatient(appt('c', '2026-11-10T09:00:00Z', 'NO_SHOW'), 'p1'),
+        forPatient(appt('d', '2026-12-20T09:00:00Z', 'SCHEDULED'), 'p1'),
+        forPatient(appt('e', '2026-12-10T09:00:00Z', 'SCHEDULED'), 'p1'),
+        forPatient(appt('f', '2026-12-08T09:00:00Z', 'CANCELLED'), 'p2'),
+        forPatient(appt('g', '2026-12-09T09:00:00Z', 'COMPLETED'), null),
+      ],
+      NOW,
+    );
+    expect(dates.get('p1')).toEqual({
+      lastVisitDate: '2026-11-20T09:00:00Z',
+      lastNoShowDate: '2026-11-10T09:00:00Z',
+      nextAppointmentDate: '2026-12-10T09:00:00Z',
+    });
+    expect(dates.get('p2')).toEqual({ lastVisitDate: null, lastNoShowDate: null, nextAppointmentDate: null });
+    expect(dates.size).toBe(2);
   });
 });

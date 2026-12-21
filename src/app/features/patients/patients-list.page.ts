@@ -14,6 +14,9 @@ import { TenantContextService } from '../../core/tenant/tenant-context.service';
 import { AppUserDto, ClinicalStatus } from '../../core/api/models/user.model';
 import { IfPermissionDirective } from '../../core/permissions/if-permission.directive';
 import { PermissionsService } from '../../core/permissions/permissions.service';
+import { AuthService } from '../../core/auth/auth.service';
+import { AppointmentService } from '../../core/api/services/appointment.api';
+import { PatientVisitDates, visitDatesByPatient } from '../../shared/appointments/appointment-rules';
 import { EmptyState } from '../../shared/ui/empty-state';
 import { PaginationFooter } from '../../shared/ui/pagination-footer';
 import { NotificationService, ModalService, ConfirmService } from '../../core/ui';
@@ -56,6 +59,11 @@ const DEFAULT_DIR: Record<string, 'ASC' | 'DESC'> = {
 };
 
 const DAY_MS = 86_400_000;
+
+/** Columnas de fechas de cita: sin permiso de centro se calculan en cliente y no se ordenan. */
+const VISIT_SORT_KEYS = new Set(['lastVisitDate', 'lastNoShowDate', 'nextAppointmentDate']);
+/** Citas propias que se leen para calcular las fechas (pasadas y futuras, por separado). */
+const OWN_VISITS_PAGE_SIZE = 500;
 
 /** Diferencia en días naturales entre hoy y `iso` (negativo = pasado, null = sin fecha). */
 function dayDiff(iso: string | null | undefined): number | null {
@@ -126,6 +134,16 @@ export default class PatientsListPage implements OnInit {
   private readonly transloco = inject(TranslocoService);
   private readonly permissionsService = inject(PermissionsService);
   private readonly route = inject(ActivatedRoute);
+  private readonly authService = inject(AuthService);
+  private readonly appointmentService = inject(AppointmentService);
+
+  /**
+   * Sin permiso de centro, las fechas de cita son solo las del propio
+   * profesional (guía: la nutricionista ve lo suyo). El backend las calcula
+   * para todo el centro, así que aquí se recalculan con sus citas.
+   */
+  readonly ownScope = computed(() => !this.permissionsService.has('MANAGE_TENANT'));
+  private readonly ownVisits = signal<ReadonlyMap<string, PatientVisitDates> | null>(null);
 
   constructor() {
     // Nuti puede buscar y filtrar el listado como lo haría la persona: lo que
@@ -178,14 +196,14 @@ export default class PatientsListPage implements OnInit {
       (this.permissionsService.has('MANAGE_TENANT') || this.permissionsService.has('MANAGE_USER'));
   });
 
-  sortKey = signal<string>('lastVisitDate');
-  sortDirection = signal<'ASC' | 'DESC'>('DESC');
+  sortKey = signal<string>(this.ownScope() ? 'firstName' : 'lastVisitDate');
+  sortDirection = signal<'ASC' | 'DESC'>(this.ownScope() ? 'ASC' : 'DESC');
 
   /** Selección múltiple para las acciones en lote. */
   readonly selectedIds = signal<ReadonlySet<string>>(new Set<string>());
 
   /** Filas listas para pintar (fechas relativas ya resueltas). */
-  readonly rows = computed<PatientRowVm[]>(() => this.users().map(user => ({
+  readonly rows = computed<PatientRowVm[]>(() => this.users().map(raw => this.scoped(raw)).map(user => ({
     user,
     lastVisit: relativeStamp(user.lastVisitDate, 'past'),
     lastNoShow: relativeStamp(user.lastNoShowDate, 'past'),
@@ -227,6 +245,43 @@ export default class PatientsListPage implements OnInit {
     });
 
     this.reload();
+    if (this.ownScope()) this.loadOwnVisits();
+  }
+
+  /** Sortable salvo las fechas de cita cuando se calculan en cliente. */
+  canSort(key: string): boolean {
+    return !(this.ownScope() && VISIT_SORT_KEYS.has(key));
+  }
+
+  /** El paciente con las fechas de cita propias cuando no hay permiso de centro. */
+  private scoped(user: AppUserDto): AppUserDto {
+    if (!this.ownScope()) return user;
+    const own = this.ownVisits()?.get(user.id);
+    return {
+      ...user,
+      lastVisitDate: own?.lastVisitDate ?? null,
+      lastNoShowDate: own?.lastNoShowDate ?? null,
+      nextAppointmentDate: own?.nextAppointmentDate ?? null,
+    };
+  }
+
+  private loadOwnVisits() {
+    const tenantId = this.tenantCtx.currentTenantId();
+    const me = this.authService.user()?.id;
+    if (!tenantId || !me) return;
+    const now = new Date();
+    // Un día de margen: una cita que ya empezó y no ha terminado sigue siendo la próxima.
+    const since = new Date(now.getTime() - DAY_MS).toISOString();
+    forkJoin([
+      this.appointmentService.getByNutritionist(tenantId, me, undefined, now.toISOString(), undefined, 0, OWN_VISITS_PAGE_SIZE, ['startTime,DESC']),
+      this.appointmentService.getByNutritionist(tenantId, me, since, undefined, undefined, 0, OWN_VISITS_PAGE_SIZE, ['startTime,ASC']),
+    ]).subscribe({
+      next: ([past, upcoming]) => {
+        const byId = new Map([...(past.content ?? []), ...(upcoming.content ?? [])].map(a => [a.id, a]));
+        this.ownVisits.set(visitDatesByPatient([...byId.values()], now));
+      },
+      error: () => this.ownVisits.set(new Map()),
+    });
   }
 
   /** Recarga listado y contadores (búsqueda, filtro, orden o página). */
@@ -302,6 +357,7 @@ export default class PatientsListPage implements OnInit {
   }
 
   onSort(key: string) {
+    if (!this.canSort(key)) return;
     if (this.sortKey() === key) {
       this.sortDirection.set(this.sortDirection() === 'ASC' ? 'DESC' : 'ASC');
     } else {
@@ -415,7 +471,7 @@ export default class PatientsListPage implements OnInit {
 
   /** Exporta en cliente solo las filas marcadas (mismas columnas que el export del backend). */
   exportSelection() {
-    const selected = this.users().filter(u => this.selectedIds().has(u.id));
+    const selected = this.users().filter(u => this.selectedIds().has(u.id)).map(u => this.scoped(u));
     if (selected.length === 0) return;
 
     const header = ['Nombre', 'Apellidos', 'Email', 'Telefono', 'Estado', 'Estado clinico', 'Edad', 'Profesional', 'Ultima visita', 'Ultima ausencia', 'Proxima cita'];
