@@ -14,6 +14,7 @@ import { MascotFillService } from '../assistant/mascot/fill/mascot-fill.service'
 import { formAccess } from '../assistant/mascot/fill/descriptor';
 import { mealTemplateSurface } from '../assistant/mascot/fill/surfaces/meal-template.surface';
 
+import { FieldErrorLink } from '../../shared/ui/field-error-link';
 export interface MealTemplateFormDialogInput {
   templateId: string;
   meal?: MealTemplate;
@@ -41,7 +42,7 @@ function contentRequired(control: AbstractControl): ValidationErrors | null {
     TuiButton,
     TuiDropdown,
     TuiTextfield,
-    TuiError,
+    TuiError, FieldErrorLink,
     TuiInput,
     TuiLabel,
     TuiSelect,

@@ -31,6 +31,7 @@ import {
 import { NotificationService } from '../../core/ui';
 import { formatInstantWithTime } from '../../shared/utils/date';
 
+import { FieldErrorLink } from '../../shared/ui/field-error-link';
 export interface ClinicalStatusDialogInput {
   patientId: string;
   patientName: string;
@@ -52,7 +53,7 @@ export interface ClinicalStatusDialogInput {
     TuiButton,
     TuiDropdown,
     TuiTextfield,
-    TuiError,
+    TuiError, FieldErrorLink,
     TuiLabel,
     TuiSelect,
     TuiDataListWrapper,

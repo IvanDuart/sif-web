@@ -3,7 +3,6 @@ import { DatePipe } from '@angular/common';
 import { RouterOutlet, RouterModule, Router } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { animate } from 'motion';
 import { forkJoin } from 'rxjs';
 
 import { TuiAvatar, TuiProgressBar, TuiSegmented } from '@taiga-ui/kit';
@@ -668,6 +667,7 @@ export class Shell implements OnInit, OnDestroy, AfterViewInit {
     this.dragCurrentY = 0;
     this.dragVelocity = 0;
     this.dragLastMoveTime = performance.now();
+    void import('motion'); // precarga: llega antes de soltar el dedo
   }
 
   onMobileMenuDragMove(event: PointerEvent): void {
@@ -705,7 +705,10 @@ export class Shell implements OnInit, OnDestroy, AfterViewInit {
 
     // Scoped DESIGN.md §6 exception: velocity-projected spring, not the
     // standard fixed-duration curve, because this is gesture feedback.
-    animate(panel, { y: target }, { type: 'spring', bounce: 0.2, duration: 0.4, velocity: this.dragVelocity })
+    // `motion` se carga al soltar el gesto (solo móvil): fuera del bundle inicial.
+    const velocity = this.dragVelocity;
+    void import('motion')
+      .then(({ animate }) => animate(panel, { y: target }, { type: 'spring', bounce: 0.2, duration: 0.4, velocity }))
       .then(() => {
         panel.style.transform = '';
         if (dismiss) this.closeMobileMenu(true);

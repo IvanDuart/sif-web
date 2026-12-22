@@ -13,6 +13,7 @@ import { formAccess } from '../../assistant/mascot/fill/descriptor';
 import { MascotFillService } from '../../assistant/mascot/fill/mascot-fill.service';
 import { scheduleAssignmentSurface } from '../../assistant/mascot/fill/surfaces/schedule-assignment.surface';
 
+import { FieldErrorLink } from '../../../shared/ui/field-error-link';
 export interface AssignmentFormDialogInput {
   schedules: ScheduleDto[];
   assignment?: TenantScheduleAssignmentDto;
@@ -24,7 +25,7 @@ export interface AssignmentFormDialogInput {
   imports: [
     ReactiveFormsModule, TranslocoDirective,
     TuiButton, TuiTextfield, TuiDropdown, TuiFilterByInputPipe,
-    TuiComboBox, TuiDataListWrapper, TuiChevron, TuiInputDate, TuiCheckbox, TuiError,
+    TuiComboBox, TuiDataListWrapper, TuiChevron, TuiInputDate, TuiCheckbox, TuiError, FieldErrorLink,
   ],
   templateUrl: './assignment-form.dialog.html',
 })

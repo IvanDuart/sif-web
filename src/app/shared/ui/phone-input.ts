@@ -1,4 +1,4 @@
-import { Component, computed, forwardRef, signal } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, forwardRef, inject, signal } from '@angular/core';
 import { ControlValueAccessor, FormControl, FormsModule, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { MaskitoDirective } from '@maskito/angular';
@@ -51,6 +51,7 @@ const PHONE_COUNTRIES: PhoneCountry[] = [
 
 @Component({
   selector: 'app-phone-input',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [
     ReactiveFormsModule,
@@ -95,6 +96,8 @@ export class PhoneInput implements ControlValueAccessor {
   private onChange: (value: string | null) => void = () => undefined;
   private onTouched: () => void = () => undefined;
   private writing = false;
+  /** OnPush: writeValue/setDisabledState llegan desde el formulario padre. */
+  private readonly cdr = inject(ChangeDetectorRef);
 
   constructor() {
     this.countryControl.valueChanges.subscribe((iso) => {
@@ -122,6 +125,7 @@ export class PhoneInput implements ControlValueAccessor {
     this.countryControl.setValue(iso, { emitEvent: false });
     this.numberControl.setValue(national, { emitEvent: false });
     this.writing = false;
+    this.cdr.markForCheck();
   }
 
   registerOnChange(fn: (value: string | null) => void): void {
@@ -140,6 +144,7 @@ export class PhoneInput implements ControlValueAccessor {
       this.countryControl.enable();
       this.numberControl.enable();
     }
+    this.cdr.markForCheck();
   }
 
   onNumberBlur(): void {

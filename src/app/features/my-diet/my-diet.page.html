@@ -157,13 +157,16 @@
                   }
 
                   <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
-                    <textarea
-                      rows="2"
-                      class="w-full rounded-md border border-line bg-surface-0 px-3 py-2 text-sm outline-none focus:border-primary-400 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-surface-900"
-                      [ngModel]="row.notes"
-                      (ngModelChange)="setDiaryNotes(row.mealId, $event)"
-                      [placeholder]="t('diary.notes_placeholder')"
-                    ></textarea>
+                    <tui-textfield tuiTextfieldSize="m" [tuiTextfieldCleaner]="false">
+                      <textarea
+                        tuiTextarea
+                        [min]="2"
+                        [ngModel]="row.notes"
+                        (ngModelChange)="setDiaryNotes(row.mealId, $event)"
+                        [placeholder]="t('diary.notes_placeholder')"
+                        [attr.aria-label]="t('diary.notes_placeholder')"
+                      ></textarea>
+                    </tui-textfield>
 
                     <div class="flex flex-col gap-2 sm:items-end">
                       @if (row.photoUrl) {

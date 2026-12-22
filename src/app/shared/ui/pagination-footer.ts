@@ -1,4 +1,4 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { TuiButton } from '@taiga-ui/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
@@ -9,6 +9,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
  */
 @Component({
   selector: 'app-pagination-footer',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [TuiButton, TranslocoPipe],
   templateUrl: './pagination-footer.html',

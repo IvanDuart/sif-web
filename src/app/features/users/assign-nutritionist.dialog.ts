@@ -13,6 +13,7 @@ import { formAccess } from '../assistant/mascot/fill/descriptor';
 import { MascotFillService } from '../assistant/mascot/fill/mascot-fill.service';
 import { assignNutritionistSurface } from '../assistant/mascot/fill/surfaces/assign-nutritionist.surface';
 
+import { FieldErrorLink } from '../../shared/ui/field-error-link';
 export interface AssignNutritionistDialogInput {
   patientId: string;
   patientName: string;
@@ -33,7 +34,7 @@ export interface AssignNutritionistDialogInput {
     TuiButton,
     TuiDropdown,
     TuiTextfield,
-    TuiError,
+    TuiError, FieldErrorLink,
     TuiLabel,
     TuiSelect,
     TuiDataListWrapper,

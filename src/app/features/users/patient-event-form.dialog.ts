@@ -5,19 +5,20 @@ import { formAccess } from '../assistant/mascot/fill/descriptor';
 import { MascotFillService } from '../assistant/mascot/fill/mascot-fill.service';
 import { PATIENT_EVENT_SURFACE } from '../assistant/mascot/fill/surfaces/patient-event.surface';
 import { injectContext } from '@taiga-ui/polymorpheus';
-import { TuiDialogContext, TuiDropdown, TuiTextfield, TuiLabel, TuiButton, TuiError } from '@taiga-ui/core';
-import { TuiInputDate } from '@taiga-ui/kit';
+import { TuiDialogContext, TuiDropdown, TuiTextfield, TuiLabel, TuiButton, TuiError, TuiInput } from '@taiga-ui/core';
+import { TuiInputDate, TuiTextarea } from '@taiga-ui/kit';
 import { TuiDay } from '@taiga-ui/cdk';
 import { NotificationService } from '../../core/ui/notification.service';
 import { PatientEventService } from '../../core/api/services/patient-event.api';
 import { PatientEventDto, CreatePatientEventRequest, UpdatePatientEventRequest } from '../../core/api/models/patient-event.model';
 import { TenantContextService } from '../../core/tenant/tenant-context.service';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { FieldErrorLink } from '../../shared/ui/field-error-link';
 
 @Component({
   selector: 'app-patient-event-form-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, TranslocoDirective, TuiButton, TuiTextfield, TuiInputDate, TuiDropdown, TuiLabel, TuiError],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, TranslocoDirective, TuiButton, TuiTextfield, TuiInputDate, TuiDropdown, TuiLabel, TuiError, FieldErrorLink, TuiInput, TuiTextarea],
   templateUrl: './patient-event-form.dialog.html'
 })
 export class PatientEventFormDialog {

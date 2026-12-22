@@ -10,6 +10,7 @@ import { UserType, Gender } from '../../core/api/models/user.model';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { PhoneInput } from '../../shared/ui/phone-input';
 
+import { FieldErrorLink } from '../../shared/ui/field-error-link';
 export interface InviteUserDialogInput {
   lockedUserType?: UserType;
 }
@@ -24,7 +25,7 @@ export interface InviteUserDialogInput {
     TuiButton,
     TuiInput,
     TuiDropdown,
-    TuiError,
+    TuiError, FieldErrorLink,
     TuiInputDate,
     TuiSelect,
     TuiDataListWrapper,

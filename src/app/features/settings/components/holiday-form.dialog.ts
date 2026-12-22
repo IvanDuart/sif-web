@@ -11,6 +11,7 @@ import { NotificationService } from '../../../core/ui';
 import { formAccess } from '../../assistant/mascot/fill/descriptor';
 import { MascotFillService } from '../../assistant/mascot/fill/mascot-fill.service';
 import { holidaySurface } from '../../assistant/mascot/fill/surfaces/holiday.surface';
+import { FieldErrorLink } from '../../../shared/ui/field-error-link';
 
 @Component({
   selector: 'app-holiday-form-dialog',
@@ -18,7 +19,7 @@ import { holidaySurface } from '../../assistant/mascot/fill/surfaces/holiday.sur
   imports: [
     ReactiveFormsModule, TranslocoDirective,
     TuiButton, TuiTextfield, TuiDropdown, TuiFilterByInputPipe, TuiInput,
-    TuiComboBox, TuiDataListWrapper, TuiChevron, TuiInputDate, TuiError,
+    TuiComboBox, TuiDataListWrapper, TuiChevron, TuiInputDate, TuiError, FieldErrorLink,
   ],
   templateUrl: './holiday-form.dialog.html',
 })

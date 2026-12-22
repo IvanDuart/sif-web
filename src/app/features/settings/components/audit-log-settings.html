@@ -8,41 +8,30 @@
 
   <!-- Filtros -->
   <form class="data-card grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" (ngSubmit)="search()">
-    <label class="flex flex-col gap-1 text-xs font-medium text-surface-500">
-      {{ t('audit.filter_entity') }}
-      <select name="entity" [(ngModel)]="entity"
-        class="rounded-sm border border-line bg-surface-0 px-2 py-2 text-sm text-surface-900 dark:bg-surface-800 dark:text-surface-0">
-        <option value="">{{ t('audit.all') }}</option>
-        @for (e of entities; track e) {
-          <option [value]="e">{{ entityLabel(e) }}</option>
-        }
-      </select>
-    </label>
-    <label class="flex flex-col gap-1 text-xs font-medium text-surface-500">
-      {{ t('audit.filter_action') }}
-      <select name="action" [(ngModel)]="action"
-        class="rounded-sm border border-line bg-surface-0 px-2 py-2 text-sm text-surface-900 dark:bg-surface-800 dark:text-surface-0">
-        <option value="">{{ t('audit.all') }}</option>
-        @for (a of actions; track a) {
-          <option [value]="a">{{ t('audit.action_' + a.toLowerCase()) }}</option>
-        }
-      </select>
-    </label>
-    <label class="flex flex-col gap-1 text-xs font-medium text-surface-500">
-      {{ t('audit.filter_actor') }}
-      <input name="actor" type="search" [(ngModel)]="actor" [placeholder]="t('audit.filter_actor_placeholder')"
-        class="rounded-sm border border-line bg-surface-0 px-2 py-2 text-sm text-surface-900 dark:bg-surface-800 dark:text-surface-0" />
-    </label>
-    <label class="flex flex-col gap-1 text-xs font-medium text-surface-500">
-      {{ t('audit.filter_from') }}
-      <input name="from" type="date" [(ngModel)]="from"
-        class="rounded-sm border border-line bg-surface-0 px-2 py-2 text-sm text-surface-900 dark:bg-surface-800 dark:text-surface-0" />
-    </label>
-    <label class="flex flex-col gap-1 text-xs font-medium text-surface-500">
-      {{ t('audit.filter_to') }}
-      <input name="to" type="date" [(ngModel)]="to"
-        class="rounded-sm border border-line bg-surface-0 px-2 py-2 text-sm text-surface-900 dark:bg-surface-800 dark:text-surface-0" />
-    </label>
+    <tui-textfield tuiChevron [stringify]="entityStringify" [tuiTextfieldCleaner]="false">
+      <label tuiLabel for="auditEntity">{{ t('audit.filter_entity') }}</label>
+      <input id="auditEntity" name="entity" tuiSelect [(ngModel)]="entity" />
+      <tui-data-list-wrapper *tuiDropdown [items]="entityItems" />
+    </tui-textfield>
+    <tui-textfield tuiChevron [stringify]="actionStringify" [tuiTextfieldCleaner]="false">
+      <label tuiLabel for="auditAction">{{ t('audit.filter_action') }}</label>
+      <input id="auditAction" name="action" tuiSelect [(ngModel)]="action" />
+      <tui-data-list-wrapper *tuiDropdown [items]="actionItems" />
+    </tui-textfield>
+    <tui-textfield>
+      <label tuiLabel for="auditActor">{{ t('audit.filter_actor') }}</label>
+      <input id="auditActor" name="actor" type="search" tuiInput [(ngModel)]="actor" [placeholder]="t('audit.filter_actor_placeholder')" />
+    </tui-textfield>
+    <tui-textfield>
+      <label tuiLabel for="auditFrom">{{ t('audit.filter_from') }}</label>
+      <input id="auditFrom" name="from" tuiInputDate [(ngModel)]="from" />
+      <tui-calendar *tuiDropdown />
+    </tui-textfield>
+    <tui-textfield>
+      <label tuiLabel for="auditTo">{{ t('audit.filter_to') }}</label>
+      <input id="auditTo" name="to" tuiInputDate [(ngModel)]="to" />
+      <tui-calendar *tuiDropdown />
+    </tui-textfield>
     <div class="flex items-end gap-2">
       <button type="submit" tuiButton appearance="primary" size="m">
         <i class="fa-solid fa-magnifying-glass mr-1" aria-hidden="true"></i>{{ t('audit.search') }}
@@ -83,27 +72,27 @@
               <span><i class="fa-solid fa-network-wired mr-1 opacity-70" aria-hidden="true"></i>{{ entry.ip }}</span>
             }
             @if (changeRows(entry).length > 0) {
-              <button type="button" class="ml-auto text-primary-700 hover:underline dark:text-primary-300"
+              <button type="button" tuiButton appearance="flat" size="xs" class="ml-auto"
                 [attr.aria-expanded]="isExpanded(entry.id)" (click)="toggle(entry.id)">
                 {{ isExpanded(entry.id) ? t('audit.hide_changes') : t('audit.show_changes', { n: changeRows(entry).length }) }}
               </button>
             }
           </div>
           @if (isExpanded(entry.id)) {
-            <table class="w-full text-left text-xs">
-              <thead class="text-surface-400">
+            <table tuiTable size="s" class="w-full text-xs">
+              <thead>
                 <tr>
-                  <th class="py-1 pr-3 font-medium">{{ t('audit.field') }}</th>
-                  <th class="py-1 pr-3 font-medium">{{ t('audit.before') }}</th>
-                  <th class="py-1 font-medium">{{ t('audit.after') }}</th>
+                  <th tuiTh scope="col">{{ t('audit.field') }}</th>
+                  <th tuiTh scope="col">{{ t('audit.before') }}</th>
+                  <th tuiTh scope="col">{{ t('audit.after') }}</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody tuiTbody>
                 @for (row of changeRows(entry); track row.field) {
-                  <tr class="align-top">
-                    <td class="py-1 pr-3 font-mono text-surface-600 dark:text-surface-300">{{ row.field }}</td>
-                    <td class="py-1 pr-3 break-all text-surface-500">{{ row.before }}</td>
-                    <td class="py-1 break-all text-surface-900 dark:text-surface-0">{{ row.after }}</td>
+                  <tr tuiTr class="align-top">
+                    <td tuiTd class="font-mono text-surface-600 dark:text-surface-300">{{ row.field }}</td>
+                    <td tuiTd class="break-all text-surface-500">{{ row.before }}</td>
+                    <td tuiTd class="break-all text-surface-900 dark:text-surface-0">{{ row.after }}</td>
                   </tr>
                 }
               </tbody>

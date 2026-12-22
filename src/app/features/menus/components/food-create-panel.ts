@@ -8,6 +8,7 @@ import { FoodDto } from '../../../core/api/models/food.model';
 import { CreateFoodRequest, FoodService } from '../../../core/api/services/food.api';
 import { TenantContextService } from '../../../core/tenant/tenant-context.service';
 
+import { FieldErrorLink } from '../../../shared/ui/field-error-link';
 /**
  * Alta de un alimento que no está en BEDCA, en línea dentro de la fila que se
  * estaba editando.
@@ -20,7 +21,7 @@ import { TenantContextService } from '../../../core/tenant/tenant-context.servic
 @Component({
   selector: 'app-food-create-panel',
   standalone: true,
-  imports: [FormsModule, ReactiveFormsModule, TranslocoDirective, TuiButton, TuiInput, TuiTextfield, TuiError],
+  imports: [FormsModule, ReactiveFormsModule, TranslocoDirective, TuiButton, TuiInput, TuiTextfield, TuiError, FieldErrorLink],
   templateUrl: './food-create-panel.html',
 })
 export class FoodCreatePanel {

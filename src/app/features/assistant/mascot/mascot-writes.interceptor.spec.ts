@@ -42,8 +42,8 @@ describe('el aviso de que algo se ha guardado', () => {
 
   afterEach(() => backend.verify());
 
-  /** Lanza la petición y la contesta bien o mal. */
-  function run(method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, ok = true): void {
+  /** Lanza la petición, la contesta bien o mal y espera a que el aviso (cargado aparte) llegue. */
+  async function run(method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, ok = true): Promise<void> {
     const calls = {
       GET: () => http.get(url),
       POST: () => http.post(url, {}),
@@ -54,38 +54,40 @@ describe('el aviso de que algo se ha guardado', () => {
     const open = backend.expectOne(url);
     if (ok) open.flush({});
     else open.flush('', { status: 500, statusText: 'Server Error' });
+    await import('./mascot-writes.handler');
+    await new Promise((resolve) => setTimeout(resolve));
   }
 
-  it('avisa cuando se guarda algo', () => {
-    run('POST', '/api/tenant/t1/appointments');
+  it('avisa cuando se guarda algo', async () => {
+    await run('POST', '/api/tenant/t1/appointments');
 
     expect(milestones.scheduleRefresh).toHaveBeenCalledTimes(1);
     // A los tips les dice además qué y dónde: a ellos sí les importa.
     expect(tips.noticeWrite).toHaveBeenCalledWith('POST', '/api/tenant/t1/appointments');
   });
 
-  it('avisa también al borrar', () => {
-    run('DELETE', '/api/tenant/t1/menus/m1');
+  it('avisa también al borrar', async () => {
+    await run('DELETE', '/api/tenant/t1/menus/m1');
 
     expect(milestones.scheduleRefresh).toHaveBeenCalledTimes(1);
   });
 
-  it('no avisa por leer', () => {
-    run('GET', '/api/tenant/t1/appointments');
+  it('no avisa por leer', async () => {
+    await run('GET', '/api/tenant/t1/appointments');
 
     expect(milestones.scheduleRefresh).not.toHaveBeenCalled();
   });
 
-  it('no avisa si el guardado falló', () => {
-    run('POST', '/api/tenant/t1/appointments', false);
+  it('no avisa si el guardado falló', async () => {
+    await run('POST', '/api/tenant/t1/appointments', false);
 
     expect(milestones.scheduleRefresh).not.toHaveBeenCalled();
     expect(tips.noticeWrite).not.toHaveBeenCalled();
   });
 
-  it('no cuenta lo que escribe la propia mascota', () => {
-    run('POST', '/api/tenant/t1/assistant/milestones/first_menu/celebrated');
-    run('PUT', '/api/tenant/t1/assistant/preferences');
+  it('no cuenta lo que escribe la propia mascota', async () => {
+    await run('POST', '/api/tenant/t1/assistant/milestones/first_menu/celebrated');
+    await run('PUT', '/api/tenant/t1/assistant/preferences');
 
     expect(milestones.scheduleRefresh).not.toHaveBeenCalled();
     expect(tips.noticeWrite).not.toHaveBeenCalled();

@@ -8,6 +8,7 @@ import { ExchangeService } from '../../../core/api/services/exchange.api';
 import { ExchangeGroupDto } from '../../../core/api/models/exchange.model';
 import { TenantContextService } from '../../../core/tenant/tenant-context.service';
 import { NotificationService } from '../../../core/ui';
+import { FieldErrorLink } from '../../../shared/ui/field-error-link';
 
 @Component({
   selector: 'app-exchange-group-form-dialog',
@@ -19,7 +20,7 @@ import { NotificationService } from '../../../core/ui';
     TuiTextfield,
     TuiLabel,
     TuiButton,
-    TuiError,
+    TuiError, FieldErrorLink,
     TuiInputColor,
   ],
   templateUrl: './exchange-group-form.dialog.html',

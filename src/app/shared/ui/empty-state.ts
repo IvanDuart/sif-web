@@ -1,8 +1,9 @@
-import { Component, booleanAttribute, input, output } from '@angular/core';
+import { Component, booleanAttribute, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { TuiButton } from '@taiga-ui/core';
 
 @Component({
   selector: 'app-empty-state',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [TuiButton],
   templateUrl: './empty-state.html'

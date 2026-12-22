@@ -2,7 +2,6 @@ import { HttpEventType, type HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { finalize, tap } from 'rxjs';
 
-import { ToolRunnerService } from './tool-runner.service';
 import { WriteWatchService } from './write-watch.service';
 
 /** La cabecera que marca una escritura salida de una herramienta de la mascota. */
@@ -19,21 +18,21 @@ const WRITE_METHODS = ['POST', 'PUT', 'PATCH', 'DELETE'];
  * único que añade es poder responder a «¿esto lo guardó una persona o lo
  * guardó la mascota?» cuando alguien lo pregunte dentro de tres meses.
  *
- * La ventana es la de `ToolRunnerService.running`: mientras una herramienta se
+ * La ventana es la de `ToolRunnerService.running` (guardada en `WriteWatchService`): mientras una herramienta se
  * está ejecutando. Lo que la persona haga fuera de esa ventana no se marca,
  * aunque la mascota esté abierta.
  */
 export const assistantWriteInterceptor: HttpInterceptorFn = (req, next) => {
   if (!WRITE_METHODS.includes(req.method)) return next(req);
 
-  const running = inject(ToolRunnerService).running();
+  const writes = inject(WriteWatchService);
+  const running = writes.running();
   if (!running) return next(req);
 
   // Las del propio asistente no se marcan: marcar la entrega del resultado de
   // una herramienta como «escritura de la mascota» sería ruido.
   if (req.url.includes('/assistant/')) return next(req);
 
-  const writes = inject(WriteWatchService);
   const marked = running.sessionId === ''
     ? req
     : req.clone({ setHeaders: { [ASSISTANT_WRITE_HEADER]: running.sessionId } });

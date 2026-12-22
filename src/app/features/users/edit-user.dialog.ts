@@ -1,7 +1,7 @@
 import { Component, inject, computed } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { injectContext } from '@taiga-ui/polymorpheus';
-import { TuiDialogContext, TuiButton, TuiInput, TuiDropdown } from '@taiga-ui/core';
+import { TuiDialogContext, TuiButton, TuiInput, TuiDropdown, TuiError } from '@taiga-ui/core';
 import { TuiInputDate, TuiSelect, TuiDataListWrapper, TuiChevron } from '@taiga-ui/kit';
 import { TuiDay } from '@taiga-ui/cdk';
 import { NotificationService } from '../../core/ui/notification.service';
@@ -21,7 +21,7 @@ export interface EditUserDialogInput {
 @Component({
   selector: 'app-edit-user',
   standalone: true,
-  imports: [FormsModule, ReactiveFormsModule, TranslocoDirective, TuiButton, TuiInput, TuiDropdown, TuiInputDate, TuiSelect, TuiDataListWrapper, TuiChevron, PhoneInput],
+  imports: [FormsModule, ReactiveFormsModule, TranslocoDirective, TuiButton, TuiInput, TuiDropdown, TuiInputDate, TuiSelect, TuiDataListWrapper, TuiChevron, PhoneInput, TuiError],
   templateUrl: './edit-user.dialog.html'
 })
 export class EditUserDialog {

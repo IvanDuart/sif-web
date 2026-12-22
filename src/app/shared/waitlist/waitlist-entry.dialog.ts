@@ -2,8 +2,25 @@ import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, injec
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { TuiButton, type TuiDialogContext } from '@taiga-ui/core';
-import { TuiChip } from '@taiga-ui/kit';
+import { TuiDay, TuiTime } from '@taiga-ui/cdk';
+import {
+  TuiButton,
+  TuiCheckbox,
+  TuiDropdown,
+  TuiInput,
+  TuiLabel,
+  TuiTextfield,
+  type TuiDialogContext,
+} from '@taiga-ui/core';
+import {
+  TuiChevron,
+  TuiChip,
+  TuiDataListWrapper,
+  TuiInputDate,
+  TuiInputTime,
+  TuiSelect,
+  TuiTextarea,
+} from '@taiga-ui/kit';
 import { injectContext } from '@taiga-ui/polymorpheus';
 import { Subject, debounceTime, distinctUntilChanged, of, switchMap } from 'rxjs';
 
@@ -22,7 +39,7 @@ import { TenantContextService } from '../../core/tenant/tenant-context.service';
 import { NotificationService } from '../../core/ui';
 import { isActiveAppointment } from '../appointments/appointment-rules';
 import { currentDateLocale } from '../utils/date';
-import { shortTime } from './waitlist-format';
+import { dayToIso, parseDay, parseTime, timeToString } from './waitlist-format';
 
 export interface WaitlistEntryDialogData {
   /** Entrada a editar; sin ella se crea una nueva. */
@@ -40,9 +57,11 @@ interface Option {
   label: string;
 }
 
-/** Clases de los controles nativos (fecha, hora, selector), alineadas con el resto de formularios. */
-export const WAITLIST_INPUT_CLASS =
-  'w-full rounded-sm border border-line bg-surface-0 px-3 py-2 text-sm text-surface-900 dark:bg-surface-800 dark:text-surface-0';
+/** Opción de un `tuiSelect`; `id: null` es «cualquiera» / «ninguna». */
+interface SelectOption {
+  id: string | null;
+  label: string;
+}
 
 /**
  * Alta o edición de una entrada de lista de espera (P10).
@@ -54,7 +73,23 @@ export const WAITLIST_INPUT_CLASS =
   selector: 'app-waitlist-entry-dialog',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslocoDirective, TuiButton, TuiChip],
+  imports: [
+    FormsModule,
+    TranslocoDirective,
+    TuiButton,
+    TuiCheckbox,
+    TuiChevron,
+    TuiChip,
+    TuiDataListWrapper,
+    TuiDropdown,
+    TuiInput,
+    TuiInputDate,
+    TuiInputTime,
+    TuiLabel,
+    TuiSelect,
+    TuiTextarea,
+    TuiTextfield,
+  ],
   template: `
     <div *transloco="let t" class="flex flex-col gap-4">
       @if (data.staff && !isEdit) {
@@ -68,13 +103,15 @@ export const WAITLIST_INPUT_CLASS =
               </button>
             </div>
           } @else {
-            <input
-              id="wlPatientSearch"
-              type="search"
-              [class]="inputClass"
-              [placeholder]="t('waitlist.search_patient')"
-              [ngModel]="patientQuery()"
-              (ngModelChange)="onPatientSearch($event)" />
+            <tui-textfield class="w-full" [tuiTextfieldCleaner]="false">
+              <input
+                id="wlPatientSearch"
+                type="search"
+                tuiInput
+                [placeholder]="t('waitlist.search_patient')"
+                [ngModel]="patientQuery()"
+                (ngModelChange)="onPatientSearch($event)" />
+            </tui-textfield>
             @if (patientOptions().length > 0) {
               <ul class="max-h-48 divide-y divide-line overflow-y-auto rounded-sm border border-line">
                 @for (option of patientOptions(); track option.id) {
@@ -96,18 +133,18 @@ export const WAITLIST_INPUT_CLASS =
       }
 
       @if (data.staff) {
-        <div class="flex flex-col gap-1.5">
-          <label class="text-xs text-surface-500" for="wlNutritionist">{{ t('waitlist.field_nutritionist') }}</label>
-          <select id="wlNutritionist" [class]="inputClass" [ngModel]="nutritionistId()" (ngModelChange)="nutritionistId.set($event)">
-            <option [ngValue]="null">{{ t('waitlist.any_nutritionist') }}</option>
-            @for (option of nutritionists(); track option.id) {
-              <option [ngValue]="option.id">{{ option.label }}</option>
-            }
-          </select>
-        </div>
+        <tui-textfield class="w-full" tuiChevron [stringify]="stringifyOption" [tuiTextfieldCleaner]="false">
+          <label tuiLabel for="wlNutritionist">{{ t('waitlist.field_nutritionist') }}</label>
+          <input
+            id="wlNutritionist"
+            tuiSelect
+            [ngModel]="selectedNutritionist()"
+            (ngModelChange)="nutritionistId.set($event?.id ?? null)" />
+          <tui-data-list-wrapper *tuiDropdown [items]="nutritionistOptions()" />
+        </tui-textfield>
       } @else if (data.knownNutritionist; as known) {
         <label class="flex items-center gap-2 text-sm">
-          <input type="checkbox" [checked]="!!nutritionistId()" (change)="toggleOwnNutritionist(known.id)" />
+          <input type="checkbox" tuiCheckbox [ngModel]="!!nutritionistId()" (ngModelChange)="toggleOwnNutritionist(known.id)" />
           {{ t('waitlist.only_with', { name: known.name }) }}
         </label>
       }
@@ -131,41 +168,51 @@ export const WAITLIST_INPUT_CLASS =
       </fieldset>
 
       <div class="grid grid-cols-2 gap-3">
-        <div class="flex flex-col gap-1.5">
-          <label class="text-xs text-surface-500" for="wlTimeFrom">{{ t('waitlist.field_time_from') }}</label>
-          <input id="wlTimeFrom" type="time" [class]="inputClass" [ngModel]="timeFrom()" (ngModelChange)="timeFrom.set($event)" />
-        </div>
-        <div class="flex flex-col gap-1.5">
-          <label class="text-xs text-surface-500" for="wlTimeTo">{{ t('waitlist.field_time_to') }}</label>
-          <input id="wlTimeTo" type="time" [class]="inputClass" [ngModel]="timeTo()" (ngModelChange)="timeTo.set($event)" />
-        </div>
-        <div class="flex flex-col gap-1.5">
-          <label class="text-xs text-surface-500" for="wlFrom">{{ t('waitlist.field_available_from') }}</label>
-          <input id="wlFrom" type="date" [class]="inputClass" [ngModel]="availableFrom()" (ngModelChange)="availableFrom.set($event)" />
-        </div>
-        <div class="flex flex-col gap-1.5">
-          <label class="text-xs text-surface-500" for="wlUntil">{{ t('waitlist.field_available_until') }}</label>
-          <input id="wlUntil" type="date" [class]="inputClass" [ngModel]="availableUntil()" (ngModelChange)="availableUntil.set($event)" />
-        </div>
+        <tui-textfield class="w-full">
+          <label tuiLabel for="wlTimeFrom">{{ t('waitlist.field_time_from') }}</label>
+          <input id="wlTimeFrom" tuiInputTime [ngModel]="timeFrom()" (ngModelChange)="timeFrom.set($event)" />
+        </tui-textfield>
+        <tui-textfield class="w-full">
+          <label tuiLabel for="wlTimeTo">{{ t('waitlist.field_time_to') }}</label>
+          <input id="wlTimeTo" tuiInputTime [ngModel]="timeTo()" (ngModelChange)="timeTo.set($event)" />
+        </tui-textfield>
+        <tui-textfield class="w-full">
+          <label tuiLabel for="wlFrom">{{ t('waitlist.field_available_from') }}</label>
+          <input id="wlFrom" tuiInputDate [ngModel]="availableFrom()" (ngModelChange)="availableFrom.set($event)" />
+          <tui-calendar *tuiDropdown />
+        </tui-textfield>
+        <tui-textfield class="w-full">
+          <label tuiLabel for="wlUntil">{{ t('waitlist.field_available_until') }}</label>
+          <input id="wlUntil" tuiInputDate [ngModel]="availableUntil()" (ngModelChange)="availableUntil.set($event)" />
+          <tui-calendar *tuiDropdown />
+        </tui-textfield>
       </div>
 
       @if (appointmentOptions().length > 0) {
         <div class="flex flex-col gap-1.5">
-          <label class="text-xs text-surface-500" for="wlAppointment">{{ t('waitlist.field_appointment') }}</label>
-          <select id="wlAppointment" [class]="inputClass" [ngModel]="appointmentId()" (ngModelChange)="appointmentId.set($event)">
-            <option [ngValue]="null">{{ t('waitlist.no_appointment') }}</option>
-            @for (option of appointmentOptions(); track option.id) {
-              <option [ngValue]="option.id">{{ option.label }}</option>
-            }
-          </select>
+          <tui-textfield class="w-full" tuiChevron [stringify]="stringifyOption" [tuiTextfieldCleaner]="false">
+            <label tuiLabel for="wlAppointment">{{ t('waitlist.field_appointment') }}</label>
+            <input
+              id="wlAppointment"
+              tuiSelect
+              [ngModel]="selectedAppointment()"
+              (ngModelChange)="appointmentId.set($event?.id ?? null)" />
+            <tui-data-list-wrapper *tuiDropdown [items]="appointmentSelectOptions()" />
+          </tui-textfield>
           <p class="text-xs text-surface-400">{{ t('waitlist.appointment_hint') }}</p>
         </div>
       }
 
-      <div class="flex flex-col gap-1.5">
-        <label class="text-xs text-surface-500" for="wlNotes">{{ t('waitlist.field_notes') }}</label>
-        <textarea id="wlNotes" rows="2" maxlength="2000" [class]="inputClass" [ngModel]="notes()" (ngModelChange)="notes.set($event)"></textarea>
-      </div>
+      <tui-textfield class="w-full">
+        <label tuiLabel for="wlNotes">{{ t('waitlist.field_notes') }}</label>
+        <textarea
+          id="wlNotes"
+          tuiTextarea
+          [minRows]="2"
+          maxlength="2000"
+          [ngModel]="notes()"
+          (ngModelChange)="notes.set($event ?? '')"></textarea>
+      </tui-textfield>
 
       @if (error()) {
         <p class="text-sm text-[color:var(--err)]" role="alert">{{ error() }}</p>
@@ -196,7 +243,6 @@ export class WaitlistEntryDialog implements OnInit {
   readonly isEdit = !!this.data.entry;
 
   protected readonly days = DAYS_OF_WEEK;
-  protected readonly inputClass = WAITLIST_INPUT_CLASS;
 
   readonly patient = signal<Option | null>(null);
   readonly patientQuery = signal('');
@@ -206,10 +252,10 @@ export class WaitlistEntryDialog implements OnInit {
 
   readonly nutritionistId = signal<string | null>(null);
   readonly selectedDays = signal<DayOfWeek[]>([]);
-  readonly timeFrom = signal('');
-  readonly timeTo = signal('');
-  readonly availableFrom = signal('');
-  readonly availableUntil = signal('');
+  readonly timeFrom = signal<TuiTime | null>(null);
+  readonly timeTo = signal<TuiTime | null>(null);
+  readonly availableFrom = signal<TuiDay | null>(null);
+  readonly availableUntil = signal<TuiDay | null>(null);
   readonly appointmentId = signal<string | null>(null);
   readonly notes = signal('');
 
@@ -230,11 +276,35 @@ export class WaitlistEntryDialog implements OnInit {
       }))
   );
 
+  /** «Cualquier nutricionista» + el staff del centro, para el `tuiSelect`. */
+  readonly nutritionistOptions = computed<SelectOption[]>(() => [
+    { id: null, label: this.transloco.translate('waitlist.any_nutritionist') },
+    ...this.nutritionists(),
+  ]);
+  readonly selectedNutritionist = computed(
+    () => this.nutritionistOptions().find(o => o.id === this.nutritionistId()) ?? null
+  );
+
+  /** «Ninguna» + las citas activas del paciente, para el `tuiSelect`. */
+  readonly appointmentSelectOptions = computed<SelectOption[]>(() => [
+    { id: null, label: this.transloco.translate('waitlist.no_appointment') },
+    ...this.appointmentOptions(),
+  ]);
+  readonly selectedAppointment = computed(
+    () => this.appointmentSelectOptions().find(o => o.id === this.appointmentId()) ?? null
+  );
+
+  protected readonly stringifyOption = (option: SelectOption): string => option.label;
+
   /** Clave i18n del motivo por el que no se puede guardar, o vacío. */
   readonly blockingReason = computed(() => {
     if (this.data.staff && !this.isEdit && !this.patient()) return 'waitlist.needs_patient';
-    if (this.timeFrom() && this.timeTo() && this.timeTo() <= this.timeFrom()) return 'waitlist.needs_time_order';
-    if (this.availableFrom() && this.availableUntil() && this.availableUntil() < this.availableFrom()) {
+    const timeFrom = timeToString(this.timeFrom());
+    const timeTo = timeToString(this.timeTo());
+    if (timeFrom && timeTo && timeTo <= timeFrom) return 'waitlist.needs_time_order';
+    const from = dayToIso(this.availableFrom());
+    const until = dayToIso(this.availableUntil());
+    if (from && until && until < from) {
       return 'waitlist.needs_date_order';
     }
     return '';
@@ -245,10 +315,10 @@ export class WaitlistEntryDialog implements OnInit {
     if (entry) {
       this.nutritionistId.set(entry.nutritionistId);
       this.selectedDays.set([...entry.preferredDays]);
-      this.timeFrom.set(shortTime(entry.preferredTimeFrom));
-      this.timeTo.set(shortTime(entry.preferredTimeTo));
-      this.availableFrom.set(entry.availableFrom ?? '');
-      this.availableUntil.set(entry.availableUntil ?? '');
+      this.timeFrom.set(parseTime(entry.preferredTimeFrom));
+      this.timeTo.set(parseTime(entry.preferredTimeTo));
+      this.availableFrom.set(parseDay(entry.availableFrom));
+      this.availableUntil.set(parseDay(entry.availableUntil));
       this.appointmentId.set(entry.appointmentId);
       this.notes.set(entry.notes ?? '');
       if (this.data.staff) this.loadPatientAppointments(entry.patientId);
@@ -311,11 +381,11 @@ export class WaitlistEntryDialog implements OnInit {
       nutritionistId: this.nutritionistId(),
       typeId: this.data.entry?.typeId ?? null,
       appointmentId: this.appointmentId(),
-      availableFrom: this.availableFrom() || null,
-      availableUntil: this.availableUntil() || null,
+      availableFrom: dayToIso(this.availableFrom()) || null,
+      availableUntil: dayToIso(this.availableUntil()) || null,
       preferredDays: this.selectedDays(),
-      preferredTimeFrom: this.timeFrom() || null,
-      preferredTimeTo: this.timeTo() || null,
+      preferredTimeFrom: timeToString(this.timeFrom()) || null,
+      preferredTimeTo: timeToString(this.timeTo()) || null,
       notes: this.notes().trim() || null,
     };
 

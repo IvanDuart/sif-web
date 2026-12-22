@@ -11,6 +11,7 @@ import { TenantContextService } from '../../../core/tenant/tenant-context.servic
 import { NotificationService } from '../../../core/ui';
 import { MarkdownView } from '../../../shared/ui/markdown-view/markdown-view';
 
+import { FieldErrorLink } from '../../../shared/ui/field-error-link';
 export interface ConsentDocumentDialogData {
   /** `edit` exige `document`; `create` admite texto de partida. */
   mode: 'create' | 'edit';
@@ -34,7 +35,7 @@ export interface ConsentDocumentDialogData {
     ReactiveFormsModule,
     TranslocoDirective,
     TuiButton,
-    TuiError,
+    TuiError, FieldErrorLink,
     TuiInput,
     TuiLabel,
     TuiTextfield,

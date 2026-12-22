@@ -1,3 +1,4 @@
+import { TuiDay, TuiTime } from '@taiga-ui/cdk';
 import { DAYS_OF_WEEK, DayOfWeek, WaitlistEntryDto } from '../../core/api/models/waitlist.model';
 
 /**
@@ -65,4 +66,35 @@ export function localToIso(date: string, time: string): string | null {
   if (!date || !time) return null;
   const value = new Date(`${date}T${time}:00`);
   return Number.isNaN(value.getTime()) ? null : value.toISOString();
+}
+
+/** `YYYY-MM-DD` → `TuiDay` para `tuiInputDate`. `null` si está vacío o no es válida. */
+export function parseDay(value: string | null | undefined): TuiDay | null {
+  if (!value) return null;
+  try {
+    return TuiDay.jsonParse(value.slice(0, 10));
+  } catch {
+    return null;
+  }
+}
+
+/** `TuiDay` → `YYYY-MM-DD`, o vacío. */
+export function dayToIso(day: TuiDay | null | undefined): string {
+  return day ? day.toJSON() : '';
+}
+
+/** `HH:mm[:ss]` → `TuiTime` para `tuiInputTime`. `null` si está vacío o no es válida. */
+export function parseTime(value: string | null | undefined): TuiTime | null {
+  const short = shortTime(value);
+  if (!short) return null;
+  try {
+    return TuiTime.fromString(short);
+  } catch {
+    return null;
+  }
+}
+
+/** `TuiTime` → `HH:mm`, o vacío. */
+export function timeToString(time: TuiTime | null | undefined): string {
+  return time ? time.toString('HH:MM') : '';
 }

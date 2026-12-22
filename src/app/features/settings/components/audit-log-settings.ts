@@ -1,7 +1,10 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { TuiButton } from '@taiga-ui/core';
+import { TuiButton, TuiDropdown, TuiInput, TuiLabel, TuiTextfield } from '@taiga-ui/core';
+import { TuiChevron, TuiDataListWrapper, TuiInputDate, TuiSelect } from '@taiga-ui/kit';
+import { TuiDay } from '@taiga-ui/cdk';
+import { TuiTable } from '@taiga-ui/addon-table';
 
 import { AuditLogService } from '../../../core/api/services/audit-log.api';
 import {
@@ -33,7 +36,10 @@ interface ChangeRow {
 @Component({
   selector: 'app-audit-log-settings',
   standalone: true,
-  imports: [FormsModule, TranslocoDirective, TuiButton, EmptyState],
+  imports: [
+    FormsModule, TranslocoDirective, TuiButton, TuiTable, EmptyState,
+    TuiTextfield, TuiLabel, TuiInput, TuiDropdown, TuiChevron, TuiSelect, TuiDataListWrapper, TuiInputDate,
+  ],
   templateUrl: './audit-log-settings.html',
 })
 export class AuditLogSettings implements OnInit {
@@ -47,9 +53,17 @@ export class AuditLogSettings implements OnInit {
   entity = '';
   action: AuditAction | '' = '';
   actor = '';
-  /** `yyyy-MM-dd` de los `<input type="date">`; se convierten a instantes al consultar. */
-  from = '';
-  to = '';
+  /** Días locales; se convierten a instantes (inicio y fin del día) al consultar. */
+  from: TuiDay | null = null;
+  to: TuiDay | null = null;
+
+  /** `''` = «Todas»: los selectores de Taiga necesitan un valor para esa opción. */
+  readonly entityItems: string[] = ['', ...AUDITED_ENTITIES];
+  readonly actionItems: (AuditAction | '')[] = ['', ...this.actions];
+  readonly entityStringify = (entity: string): string =>
+    entity ? this.entityLabel(entity) : this.transloco.translate('audit.all');
+  readonly actionStringify = (action: AuditAction | ''): string =>
+    this.transloco.translate(action ? `audit.action_${action.toLowerCase()}` : 'audit.all');
 
   readonly entries = signal<AuditLogEntry[]>([]);
   readonly total = signal(0);
@@ -81,8 +95,8 @@ export class AuditLogSettings implements OnInit {
     this.entity = '';
     this.action = '';
     this.actor = '';
-    this.from = '';
-    this.to = '';
+    this.from = null;
+    this.to = null;
     this.search();
   }
 
@@ -107,8 +121,8 @@ export class AuditLogSettings implements OnInit {
       entity: this.entity || undefined,
       action: this.action || undefined,
       actor: this.actor.trim() || undefined,
-      from: this.from ? new Date(`${this.from}T00:00:00`).toISOString() : undefined,
-      to: this.to ? new Date(`${this.to}T23:59:59.999`).toISOString() : undefined,
+      from: this.from ? this.from.toLocalNativeDate().toISOString() : undefined,
+      to: this.to ? new Date(this.to.append({ day: 1 }).toLocalNativeDate().getTime() - 1).toISOString() : undefined,
       page,
       size: PAGE_SIZE,
     };

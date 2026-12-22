@@ -12,6 +12,7 @@ import { formAccess } from '../../assistant/mascot/fill/descriptor';
 import { MascotFillService } from '../../assistant/mascot/fill/mascot-fill.service';
 import { APPOINTMENT_TYPE_SURFACE } from '../../assistant/mascot/fill/surfaces/appointment-type.surface';
 
+import { FieldErrorLink } from '../../../shared/ui/field-error-link';
 export interface AppointmentTypeFormDialogInput {
   appointmentType?: AppointmentTypeDto;
 }
@@ -27,7 +28,7 @@ export interface AppointmentTypeFormDialogInput {
     TuiLabel,
     TuiButton,
     TuiSwitch,
-    TuiError,
+    TuiError, FieldErrorLink,
     TuiInputColor,
   ],
   templateUrl: './appointment-type-form.dialog.html'

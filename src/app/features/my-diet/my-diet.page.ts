@@ -5,8 +5,8 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { SkeletonComponent } from 'boneyard-js/angular';
-import { TuiButton, TuiDataList, TuiDropdown } from '@taiga-ui/core';
-import { TuiBadge, TuiButtonLoading } from '@taiga-ui/kit';
+import { TuiButton, TuiDataList, TuiDropdown, TuiTextfield } from '@taiga-ui/core';
+import { TuiBadge, TuiButtonLoading, TuiTextarea } from '@taiga-ui/kit';
 import { Subscription, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 
@@ -69,7 +69,7 @@ interface DiaryRowVm {
 @Component({
   selector: 'app-my-diet',
   standalone: true,
-  imports: [RouterModule, FormsModule, TranslocoDirective, SkeletonComponent, EmptyState, LiveIndicator, DietDayView, TuiDropdown, TuiDataList, TuiButton, TuiButtonLoading, TuiBadge],
+  imports: [RouterModule, FormsModule, TranslocoDirective, SkeletonComponent, EmptyState, LiveIndicator, DietDayView, TuiDropdown, TuiDataList, TuiButton, TuiButtonLoading, TuiBadge, TuiTextfield, TuiTextarea],
   templateUrl: './my-diet.page.html',
 })
 export default class MyDietPage implements OnInit, OnDestroy {

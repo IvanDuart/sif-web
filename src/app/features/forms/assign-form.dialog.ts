@@ -20,6 +20,7 @@ import { TenantContextService } from '../../core/tenant/tenant-context.service';
 import { NotificationService } from '../../core/ui';
 import { formErrorMessage } from './form-errors';
 
+import { FieldErrorLink } from '../../shared/ui/field-error-link';
 export interface AssignFormDialogInput {
   userId: string;
   patientName: string;
@@ -39,7 +40,7 @@ export interface AssignFormDialogInput {
     TuiButton,
     TuiCalendar,
     TuiDropdown,
-    TuiError,
+    TuiError, FieldErrorLink,
     TuiLabel,
     TuiTextfield,
     TuiChevron,

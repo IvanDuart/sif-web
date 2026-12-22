@@ -203,12 +203,15 @@
                 (change)="toggleSeriesRow(i)" />
 
               @if (row.editing) {
-                <input
-                  type="datetime-local"
-                  class="rounded-sm border border-line bg-surface-0 px-2 py-1 text-sm dark:bg-surface-800"
-                  [value]="toLocalInput(row.startTime)"
-                  [attr.aria-label]="t('appointments.series_move')"
-                  (change)="moveSeriesRow(i, $any($event).target.value)" />
+                <tui-textfield tuiTextfieldSize="s" class="w-56">
+                  <input
+                    tuiInputDateTime
+                    [ngModel]="seriesDayTime(row.startTime)"
+                    [ngModelOptions]="{ standalone: true }"
+                    [attr.aria-label]="t('appointments.series_move')"
+                    (ngModelChange)="moveSeriesRowTo(i, $event)" />
+                  <tui-calendar *tuiDropdown />
+                </tui-textfield>
               } @else {
                 <span class="text-sm tabular-nums" [class.text-surface-400]="!row.included">
                   {{ formatSeriesDate(row.startTime) }}

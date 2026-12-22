@@ -26,6 +26,12 @@ export class WriteWatchService {
    * mandó nada» (el formulario tenía errores) de «mandó algo y aún no ha vuelto».
    */
   readonly inFlight = signal(0);
+  /**
+   * La herramienta en curso. La escribe `ToolRunnerService` (que la expone como
+   * `running`); vive aquí para que el interceptor no arrastre el runner, y con
+   * él toda la mascota, al bundle inicial.
+   */
+  readonly running = signal<{ name: string; callId: string; sessionId: string } | null>(null);
 
   /** Empieza a vigilar de cero: lo de la herramienta anterior no cuenta. */
   reset(): void {

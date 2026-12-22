@@ -1,7 +1,16 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { TuiButton, type TuiDialogContext } from '@taiga-ui/core';
+import { TuiDay, TuiTime } from '@taiga-ui/cdk';
+import {
+  TuiButton,
+  TuiCheckbox,
+  TuiDropdown,
+  TuiLabel,
+  TuiTextfield,
+  type TuiDialogContext,
+} from '@taiga-ui/core';
+import { TuiChevron, TuiDataListWrapper, TuiInputDate, TuiInputTime, TuiSelect } from '@taiga-ui/kit';
 import { injectContext } from '@taiga-ui/polymorpheus';
 
 import { WaitlistService } from '../../../core/api/services/waitlist.api';
@@ -12,8 +21,7 @@ import { TenantContextService } from '../../../core/tenant/tenant-context.servic
 import { AuthService } from '../../../core/auth/auth.service';
 import { NotificationService } from '../../../core/ui';
 import { currentDateLocale } from '../../../shared/utils/date';
-import { WAITLIST_INPUT_CLASS } from '../../../shared/waitlist/waitlist-entry.dialog';
-import { localToIso, summarizeEntry, toDateInput } from '../../../shared/waitlist/waitlist-format';
+import { dayToIso, localToIso, summarizeEntry, timeToString } from '../../../shared/waitlist/waitlist-format';
 
 export interface WaitlistOfferDialogData {
   /** Hueco ya conocido (p. ej. la cita recién cancelada). Sin él se elige a mano. */
@@ -24,6 +32,11 @@ export interface WaitlistOfferDialogData {
   sourceAppointmentId?: string | null;
   /** Candidatos ya consultados, para no repetir la petición. */
   candidates?: WaitlistEntryDto[];
+}
+
+interface NutritionistOption {
+  id: string;
+  label: string;
 }
 
 interface CandidateRow {
@@ -42,7 +55,20 @@ interface CandidateRow {
   selector: 'app-waitlist-offer-dialog',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslocoDirective, TuiButton],
+  imports: [
+    FormsModule,
+    TranslocoDirective,
+    TuiButton,
+    TuiCheckbox,
+    TuiChevron,
+    TuiDataListWrapper,
+    TuiDropdown,
+    TuiInputDate,
+    TuiInputTime,
+    TuiLabel,
+    TuiSelect,
+    TuiTextfield,
+  ],
   template: `
     <div *transloco="let t" class="flex flex-col gap-4">
       @if (fixedSlot) {
@@ -51,26 +77,28 @@ interface CandidateRow {
         </p>
       } @else {
         <div class="grid grid-cols-2 gap-3">
-          <div class="col-span-2 flex flex-col gap-1.5">
-            <label class="text-xs text-surface-500" for="woNutri">{{ t('waitlist.field_nutritionist') }}</label>
-            <select id="woNutri" [class]="inputClass" [ngModel]="nutritionistId()" (ngModelChange)="nutritionistId.set($event); clearCandidates()">
-              @for (option of nutritionists(); track option.id) {
-                <option [ngValue]="option.id">{{ option.label }}</option>
-              }
-            </select>
-          </div>
-          <div class="col-span-2 flex flex-col gap-1.5">
-            <label class="text-xs text-surface-500" for="woDate">{{ t('waitlist.field_date') }}</label>
-            <input id="woDate" type="date" [class]="inputClass" [ngModel]="date()" (ngModelChange)="date.set($event); clearCandidates()" />
-          </div>
-          <div class="flex flex-col gap-1.5">
-            <label class="text-xs text-surface-500" for="woFrom">{{ t('waitlist.field_start') }}</label>
-            <input id="woFrom" type="time" [class]="inputClass" [ngModel]="start()" (ngModelChange)="start.set($event); clearCandidates()" />
-          </div>
-          <div class="flex flex-col gap-1.5">
-            <label class="text-xs text-surface-500" for="woTo">{{ t('waitlist.field_end') }}</label>
-            <input id="woTo" type="time" [class]="inputClass" [ngModel]="end()" (ngModelChange)="end.set($event); clearCandidates()" />
-          </div>
+          <tui-textfield class="col-span-2 w-full" tuiChevron [stringify]="stringifyOption" [tuiTextfieldCleaner]="false">
+            <label tuiLabel for="woNutri">{{ t('waitlist.field_nutritionist') }}</label>
+            <input
+              id="woNutri"
+              tuiSelect
+              [ngModel]="selectedNutritionist()"
+              (ngModelChange)="nutritionistId.set($event?.id ?? null); clearCandidates()" />
+            <tui-data-list-wrapper *tuiDropdown [items]="nutritionists()" />
+          </tui-textfield>
+          <tui-textfield class="col-span-2 w-full">
+            <label tuiLabel for="woDate">{{ t('waitlist.field_date') }}</label>
+            <input id="woDate" tuiInputDate [ngModel]="date()" (ngModelChange)="date.set($event); clearCandidates()" />
+            <tui-calendar *tuiDropdown />
+          </tui-textfield>
+          <tui-textfield class="w-full">
+            <label tuiLabel for="woFrom">{{ t('waitlist.field_start') }}</label>
+            <input id="woFrom" tuiInputTime [ngModel]="start()" (ngModelChange)="start.set($event); clearCandidates()" />
+          </tui-textfield>
+          <tui-textfield class="w-full">
+            <label tuiLabel for="woTo">{{ t('waitlist.field_end') }}</label>
+            <input id="woTo" tuiInputTime [ngModel]="end()" (ngModelChange)="end.set($event); clearCandidates()" />
+          </tui-textfield>
         </div>
         @if (rows() === null) {
           <button tuiButton type="button" appearance="secondary" size="m" [disabled]="!canSearch() || loading()" (click)="search()">
@@ -88,7 +116,13 @@ interface CandidateRow {
             <ul class="max-h-[40vh] divide-y divide-line overflow-y-auto rounded-sm border border-line">
               @for (row of list; track row.entry.id; let i = $index) {
                 <li class="flex items-start gap-3 px-3 py-2">
-                  <input type="checkbox" class="mt-1" [checked]="row.selected" [attr.aria-label]="row.entry.patientName" (change)="toggle(i)" />
+                  <input
+                    type="checkbox"
+                    tuiCheckbox
+                    class="mt-1"
+                    [ngModel]="row.selected"
+                    [attr.aria-label]="row.entry.patientName"
+                    (ngModelChange)="toggle(i)" />
                   <div class="min-w-0">
                     <p class="text-sm font-medium">{{ row.entry.patientName }}</p>
                     <p class="text-xs text-surface-500">{{ summary(row.entry) }}</p>
@@ -131,13 +165,17 @@ export class WaitlistOfferDialog implements OnInit {
   readonly context = injectContext<TuiDialogContext<WaitlistOfferDto | undefined, WaitlistOfferDialogData>>();
   readonly data = this.context.data ?? {};
   readonly fixedSlot = !!(this.data.nutritionistId && this.data.startTime && this.data.endTime);
-  protected readonly inputClass = WAITLIST_INPUT_CLASS;
 
-  readonly nutritionists = signal<{ id: string; label: string }[]>([]);
+  readonly nutritionists = signal<NutritionistOption[]>([]);
   readonly nutritionistId = signal<string | null>(this.data.nutritionistId ?? this.auth.user()?.id ?? null);
-  readonly date = signal(toDateInput(new Date()));
-  readonly start = signal('');
-  readonly end = signal('');
+  readonly selectedNutritionist = computed(
+    () => this.nutritionists().find(o => o.id === this.nutritionistId()) ?? null
+  );
+  readonly date = signal<TuiDay | null>(TuiDay.currentLocal());
+  readonly start = signal<TuiTime | null>(null);
+  readonly end = signal<TuiTime | null>(null);
+
+  protected readonly stringifyOption = (option: NutritionistOption): string => option.label;
 
   readonly rows = signal<CandidateRow[] | null>(null);
   readonly loading = signal(false);
@@ -153,8 +191,9 @@ export class WaitlistOfferDialog implements OnInit {
       return { nutritionistId: this.data.nutritionistId!, startTime: this.data.startTime!, endTime: this.data.endTime! };
     }
     const nutritionistId = this.nutritionistId();
-    const startTime = localToIso(this.date(), this.start());
-    const endTime = localToIso(this.date(), this.end());
+    const date = dayToIso(this.date());
+    const startTime = localToIso(date, timeToString(this.start()));
+    const endTime = localToIso(date, timeToString(this.end()));
     if (!nutritionistId || !startTime || !endTime || endTime <= startTime) return null;
     return { nutritionistId, startTime, endTime };
   });

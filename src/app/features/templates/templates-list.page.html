@@ -164,7 +164,7 @@
                       </ng-template>
                     </div>
                   </td>
-                  <td tuiTd class="font-medium">{{ template.name }}</td>
+                  <td tuiTd class="font-medium"><a class="row-link" [routerLink]="['/templates', template.id]">{{ template.name }}</a></td>
                   <td tuiTd class="text-surface-500 dark:text-surface-400">{{ template.description || '—' }}</td>
                   <td tuiTd class="tabular-nums text-surface-500 dark:text-surface-400 whitespace-nowrap">
                     {{ template.createdAt | date:'mediumDate' }}
@@ -180,9 +180,10 @@
           @for (template of templates(); track template.id) {
             <article
               class="cursor-pointer rounded-md border border-line bg-surface-0 p-3 transition-colors hover:border-line-strong dark:bg-surface-800"
+              tabindex="-1"
               [routerLink]="['/templates', template.id]"
             >
-              <p class="font-medium text-surface-900 dark:text-surface-0">{{ template.name }}</p>
+              <a class="row-link font-medium text-surface-900 dark:text-surface-0" [routerLink]="['/templates', template.id]">{{ template.name }}</a>
               @if (template.description) {
                 <p class="mt-0.5 truncate text-xs text-surface-400">{{ template.description }}</p>
               }

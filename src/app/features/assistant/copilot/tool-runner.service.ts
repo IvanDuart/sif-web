@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import type { AssistantClientToolCall, ToolResultDelivery } from '../../../core/api/models/assistant.model';
@@ -29,7 +29,7 @@ export class ToolRunnerService {
   private readonly writes = inject(WriteWatchService);
 
   /** La herramienta que se está ejecutando, para la UI y para `X-Assistant-Write`. */
-  readonly running = signal<{ name: string; callId: string; sessionId: string } | null>(null);
+  readonly running = this.writes.running;
 
   private abort: AbortController | null = null;
   private readonly ran = new Set<string>();

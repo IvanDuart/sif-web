@@ -228,6 +228,10 @@
   --tui-status-positive: var(--ok);
   --tui-status-negative: var(--err);
   --tui-status-warning: var(--warn);
+  /* El rojo propio de Taiga (botones *-destructive, tui-error) daba 4.03:1;
+     el de la Guía pasa AA en claro y en oscuro. */
+  --tui-text-negative: var(--err-text);
+  --tui-text-negative-hover: color-mix(in srgb, var(--err-text) 80%, var(--ink));
 }
 
 /* Los iconos sueltos (⋮, editar, llave) son acciones secundarias: tinta
@@ -595,6 +599,33 @@ table[tuiTable] {
   tbody tr[tuiTr]:last-child td[tuiTd] {
     border-bottom: none !important;
   }
+}
+
+/* Filas y tarjetas clicables: el ratón usa toda la fila, pero el teclado y
+   los lectores llegan por este enlace del nombre (la fila no es tab stop). */
+.row-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 2px;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tui-border-focus);
+    outline-offset: 2px;
+  }
+}
+
+/* Campo obligatorio: `FieldErrorLink` marca el control con aria-required y la
+   etiqueta lleva el mismo asterisco que los formularios de cita. */
+tui-textfield:has([aria-required='true']) > label[tuiLabel]::after {
+  content: '*' / ''; /* el lector ya anuncia «obligatorio» por aria-required */
+  color: var(--err-text);
+  margin-inline-start: 0.15em;
 }
 
 /* Cabecera ordenable: el botón es el control real (foco y teclado), y la

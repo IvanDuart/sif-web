@@ -1,7 +1,8 @@
 import { Component, DestroyRef, OnInit, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { TuiButton } from '@taiga-ui/core';
+import { TuiButton, TuiTextfield } from '@taiga-ui/core';
+import { TuiInputNumber } from '@taiga-ui/kit';
 
 import { ExchangeService } from '../../../core/api/services/exchange.api';
 import { ExchangeGroupDto } from '../../../core/api/models/exchange.model';
@@ -23,7 +24,7 @@ interface ExchangeRow {
 @Component({
   selector: 'app-meal-exchanges-editor',
   standalone: true,
-  imports: [FormsModule, TranslocoDirective, TuiButton],
+  imports: [FormsModule, TranslocoDirective, TuiButton, TuiTextfield, TuiInputNumber],
   templateUrl: './meal-exchanges-editor.html',
 })
 export class MealExchangesEditor implements OnInit {

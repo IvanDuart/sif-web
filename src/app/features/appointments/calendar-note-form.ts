@@ -11,8 +11,8 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { TuiButton, TuiDropdown, TuiLabel, TuiTextfield, TuiInput } from '@taiga-ui/core';
-import { TuiChip, TuiInputDate, TuiInputTime, TuiSwitch, TuiTextarea, TuiBadge } from '@taiga-ui/kit';
+import { TuiButton, TuiCheckbox, TuiDropdown, TuiLabel, TuiTextfield, TuiInput } from '@taiga-ui/core';
+import { TuiChip, TuiInputDate, TuiInputDateTime, TuiInputTime, TuiSwitch, TuiTextarea, TuiBadge } from '@taiga-ui/kit';
 import { TuiDay, TuiTime } from '@taiga-ui/cdk';
 
 import { CalendarNoteService } from '../../core/api/services/calendar-note.api';
@@ -45,6 +45,7 @@ import { bindingAccess } from '../assistant/mascot/fill/descriptor';
 import { MascotFillService } from '../assistant/mascot/fill/mascot-fill.service';
 import { CALENDAR_NOTE_SURFACE } from '../assistant/mascot/fill/surfaces/calendar-note.surface';
 
+import { DayTime, dayTimeToLocalInput, isoToDayTime } from '../../shared/utils/day-time';
 /**
  * Opciones de aviso push.
  *
@@ -96,6 +97,8 @@ interface SeriesRow {
     TuiInput,
     TuiInputDate,
     TuiInputTime,
+    TuiInputDateTime,
+    TuiCheckbox,
     TuiLabel,
     TuiSwitch,
     TuiTextarea,
@@ -538,11 +541,24 @@ export class CalendarNoteForm {
     }) ?? null);
   }
 
-  /** Valor para un `<input type="datetime-local">` en hora local. */
-  toLocalInput(iso: string): string {
-    const d = new Date(iso);
-    const pad = (n: number) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  private readonly seriesDayTimes = new Map<string, DayTime>();
+
+  /**
+   * Valor de `tuiInputDateTime` para una fecha de la serie. Se guarda por instante:
+   * un array nuevo en cada ciclo haría que ngModel reescribiera lo que se teclea.
+   */
+  seriesDayTime(iso: string): DayTime {
+    let value = this.seriesDayTimes.get(iso);
+    if (!value) {
+      value = isoToDayTime(iso);
+      this.seriesDayTimes.set(iso, value);
+    }
+    return value;
+  }
+
+  /** Mueve la fecha en cuanto el campo tiene fecha y hora completas. */
+  moveSeriesRowTo(index: number, value: DayTime | null): void {
+    this.moveSeriesRow(index, dayTimeToLocalInput(value));
   }
 
   formatSeriesDate(iso: string): string {

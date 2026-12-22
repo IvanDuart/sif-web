@@ -1,9 +1,10 @@
-import { Component, signal, input, inject, OnInit } from '@angular/core';
+import { Component, signal, input, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { TenantBrandingService } from '../../core/api/services/tenant-branding.api';
 import { TenantContextService } from '../../core/tenant/tenant-context.service';
 
 @Component({
   selector: 'app-tenant-logo',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   templateUrl: './tenant-logo.html'
 })

@@ -315,6 +315,7 @@
                 <tr
                   tuiTr
                   class="cursor-pointer transition-colors"
+                  tabindex="-1"
                   [routerLink]="['/users', row.user.id]">
                   <td tuiTd (click)="$event.stopPropagation()">
                     <input
@@ -334,9 +335,9 @@
                         {{ getInitials(row.user.firstName, row.user.lastName) }}
                       </span>
                       <div class="min-w-0">
-                        <p class="truncate font-medium text-surface-900 dark:text-surface-0" [class.text-surface-400]="row.user.enabled === false">
+                        <a class="row-link truncate font-medium text-surface-900 dark:text-surface-0" [class.text-surface-400]="row.user.enabled === false" [routerLink]="['/users', row.user.id]">
                           {{ row.user.firstName }} {{ row.user.lastName }}
-                        </p>
+                        </a>
                         <p class="truncate text-xs text-surface-400">{{ row.user.email }}</p>
                         <!-- Sin la columna «Acceso» (tablet), la excepción sigue a la vista. -->
                         @if (row.user.enabled === false) {
@@ -461,6 +462,7 @@
           @for (row of rows(); track row.user.id) {
             <article
               class="rounded-md border border-line bg-surface-0 dark:bg-surface-800 p-3"
+              tabindex="-1"
               [routerLink]="['/users', row.user.id]"
             >
               <div class="flex items-start justify-between gap-2">
@@ -472,9 +474,9 @@
                     {{ getInitials(row.user.firstName, row.user.lastName) }}
                   </span>
                   <div class="min-w-0">
-                    <p class="truncate font-medium text-surface-900 dark:text-surface-0">
+                    <a class="row-link truncate font-medium text-surface-900 dark:text-surface-0" [routerLink]="['/users', row.user.id]">
                       {{ row.user.firstName }} {{ row.user.lastName }}
-                    </p>
+                    </a>
                     <p class="truncate text-xs text-surface-400">{{ row.user.email }}</p>
                   </div>
                 </div>

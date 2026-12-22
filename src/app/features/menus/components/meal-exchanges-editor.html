@@ -38,16 +38,17 @@
             aria-hidden="true"
           ></span>
           <span class="min-w-0 flex-1 truncate text-[13px]">{{ row.group.name }}</span>
-          <input
-            type="number"
-            min="0"
-            step="0.5"
-            class="w-20 rounded-sm border border-line bg-surface-0 px-2 py-1 text-right text-[13px] tabular-nums outline-none focus:border-primary-400 dark:bg-surface-900"
-            [(ngModel)]="row.targetRations"
-            [attr.data-mascot-field]="'meal-exchanges.' + keyOf(row.group.id)"
-            [disabled]="!canManage()"
-            [attr.aria-label]="t('diet_detail.exchanges.target_rations') + ' ' + row.group.name"
-          />
+          <tui-textfield tuiTextfieldSize="s" class="w-20 shrink-0" [tuiTextfieldCleaner]="false">
+            <input
+              tuiInputNumber
+              class="text-right tabular-nums"
+              [min]="0"
+              [(ngModel)]="row.targetRations"
+              [attr.data-mascot-field]="'meal-exchanges.' + keyOf(row.group.id)"
+              [disabled]="!canManage()"
+              [attr.aria-label]="t('diet_detail.exchanges.target_rations') + ' ' + row.group.name"
+            />
+          </tui-textfield>
         </label>
       }
     </div>

@@ -2,7 +2,7 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { TuiButton, TuiInput, TuiLabel, TuiTextfield } from '@taiga-ui/core';
-import { TuiSwitch, TuiTextarea } from '@taiga-ui/kit';
+import { TuiSwitch, TuiTextarea, TuiChip } from '@taiga-ui/kit';
 
 import { AssistantService } from '../../../core/api/services/assistant.api';
 import { TenantContextService } from '../../../core/tenant/tenant-context.service';
@@ -38,6 +38,7 @@ import {
     TuiTextfield,
     TuiSwitch,
     TuiTextarea,
+    TuiChip,
     MascotOrb,
   ],
   templateUrl: './assistant-settings.html',

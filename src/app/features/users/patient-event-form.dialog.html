@@ -1,26 +1,17 @@
 <div *transloco="let t">
   <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4 mt-2">
-    <div class="flex flex-col gap-1.5">
-      <label for="eventTitle" class="text-sm font-medium text-surface-700 dark:text-surface-200">{{ t('patient_events.title_field') }}</label>
-      <input
-        id="eventTitle"
-        type="text"
-        formControlName="title"
-        class="w-full rounded-lg border border-surface-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-        [placeholder]="t('patient_events.title_field')" />
+    <div>
+      <tui-textfield>
+        <label tuiLabel for="eventTitle">{{ t('patient_events.title_field') }}</label>
+        <input id="eventTitle" tuiInput formControlName="title" />
+      </tui-textfield>
       <tui-error formControlName="title" />
     </div>
 
-    <div class="flex flex-col gap-1.5">
-      <label for="eventDescription" class="text-sm font-medium text-surface-700 dark:text-surface-200">{{ t('patient_events.description') }}</label>
-      <textarea
-        id="eventDescription"
-        formControlName="description"
-        rows="3"
-        class="w-full rounded-lg border border-surface-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-        [placeholder]="t('patient_events.description')">
-      </textarea>
-    </div>
+    <tui-textfield>
+      <label tuiLabel for="eventDescription">{{ t('patient_events.description') }}</label>
+      <textarea id="eventDescription" tuiTextarea formControlName="description" [min]="3"></textarea>
+    </tui-textfield>
 
     <tui-textfield>
       <label tuiLabel for="eventStartDate">{{ t('patient_events.start_time') }}</label>
