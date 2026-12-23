@@ -4,6 +4,7 @@ import {
   DEFAULT_FILL_TIMING,
   STILL_TIMING,
   WRITTEN_ATTR,
+  fieldLabel,
   findAnchor,
   playFill,
   playOpen,
@@ -75,6 +76,15 @@ describe('relleno animado de la mascota', () => {
     it('no confunde dos formularios que llaman igual a un campo', () => {
       host.innerHTML = '<input data-mascot-field="otro.notes" />';
       expect(findAnchor('measurement', field('notes'))).toBeNull();
+    });
+
+    it('nombra el campo por el texto de su etiqueta encima, sin lo que hay dentro del campo', () => {
+      host.innerHTML = `
+        <label tuiLabel for="weight">
+          <span>Peso (kg)</span>
+          <tui-textfield><input id="weight" formcontrolname="weightKg" /><span>kg</span></tui-textfield>
+        </label>`;
+      expect(fieldLabel(host.querySelector('input'), field('weightKg'))).toBe('Peso (kg)');
     });
   });
 

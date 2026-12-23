@@ -454,8 +454,21 @@ export function fieldLabel(anchor: HTMLElement | null, field: FillField): string
   if (!anchor) return field.key;
   const id = anchor.getAttribute('id');
   const label = id ? document.querySelector<HTMLElement>(`label[for=${quote(id)}]`) : null;
-  const text = (label ?? anchor.closest('label'))?.textContent?.trim();
+  const text = labelText(label ?? anchor.closest('label'));
   return text && text.length > 0 ? text : field.key;
+}
+
+/**
+ * El texto de una etiqueta sin lo que lleva dentro el campo: con la etiqueta
+ * encima (`<label tuiLabel><span>Texto</span><tui-textfield>…`) el label
+ * envuelve también al control y su `textContent` arrastraría sufijos o
+ * contenido del campo.
+ */
+function labelText(label: HTMLElement | null): string | undefined {
+  if (!label) return undefined;
+  if (!label.querySelector('tui-textfield')) return label.textContent?.trim();
+  const own = Array.from(label.childNodes).filter((node) => node.nodeName !== 'TUI-TEXTFIELD');
+  return own.map((node) => node.textContent ?? '').join(' ').replace(/\s+/g, ' ').trim();
 }
 
 /**
