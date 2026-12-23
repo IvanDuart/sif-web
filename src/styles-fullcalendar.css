@@ -479,6 +479,14 @@
     z-index: 30 !important;
   }
 
+  /* Cada columna de eventos (`z-index: 3`) es su propio contexto de apilado:
+     el z-index de arriba solo gana dentro de su día y la columna siguiente,
+     posterior en el DOM, se pintaba encima de la cita ensanchada. Se sube la
+     columna entera (por encima también de la línea de «ahora», `z-index: 4`). */
+  .fc .fc-timegrid-col-events:has(.fc-event--appointment:hover) {
+    z-index: 5;
+  }
+
   .fc .fc-timegrid-event-harness > .fc-timegrid-event.fc-event--appointment:hover {
     min-width: 11rem;
     min-height: 2.75rem;

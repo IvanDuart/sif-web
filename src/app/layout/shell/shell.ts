@@ -115,7 +115,7 @@ const SUPERADMIN_TENANT_PAGE = 50;
     BillingBanner
   ],
   templateUrl: './shell.html',
-  styleUrls: ['./shell.scss']
+  styleUrls: ['./shell.scss', './shell-menus.scss']
 })
 export class Shell implements OnInit, OnDestroy, AfterViewInit {
   private readonly overlayLayer = inject(OverlayLayerService);
