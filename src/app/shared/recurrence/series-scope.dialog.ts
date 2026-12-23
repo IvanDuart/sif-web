@@ -27,10 +27,10 @@ export interface SeriesScopeData {
         {{ t(context.data?.hintKey ?? 'recurrence.scope_hint') }}
       </p>
       <div class="flex flex-col gap-2">
-        <button tuiButton type="button" appearance="secondary" size="m" (click)="choose('THIS')">
+        <button tuiButton type="button" appearance="secondary" (click)="choose('THIS')">
           <i class="fa-regular fa-calendar mr-2" aria-hidden="true"></i>{{ t('recurrence.scope_this') }}
         </button>
-        <button tuiButton type="button" appearance="primary" size="m" (click)="choose('FOLLOWING')">
+        <button tuiButton type="button" appearance="primary" (click)="choose('FOLLOWING')">
           <i class="fa-solid fa-forward mr-2" aria-hidden="true"></i>{{ t('recurrence.scope_following') }}
         </button>
       </div>

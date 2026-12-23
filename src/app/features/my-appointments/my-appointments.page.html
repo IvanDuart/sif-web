@@ -2,7 +2,7 @@
   <app-page-header [title]="t('my_appointments.title')" [description]="t('my_appointments.subtitle')">
     <!-- Con una cita activa, pedir otra da 409: se ofrece reagendarla en su fila. -->
     @if (canWrite() && state() === 'ready' && !groups().active) {
-      <button type="button" tuiButton appearance="primary" size="m" (click)="requestAppointment()">
+      <button type="button" tuiButton appearance="primary" (click)="requestAppointment()">
         <i class="fa-solid fa-plus mr-2" aria-hidden="true"></i>
         {{ t('my_appointments.request') }}
       </button>

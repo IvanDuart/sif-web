@@ -1,16 +1,20 @@
 <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4 mt-2">
-  <tui-textfield class="w-full">
-    <label tuiLabel for="name">{{ 'templates.form_name_label' | transloco }}</label>
-    <input id="name" tuiInput formControlName="name" />
-  </tui-textfield>
+  <label tuiLabel for="name" class="w-full">
+    <span>{{ 'templates.form_name_label' | transloco }}</span>
+    <tui-textfield>
+      <input id="name" tuiInput formControlName="name" />
+    </tui-textfield>
+  </label>
 
-  <tui-textfield class="w-full">
-    <label tuiLabel for="description">{{ 'templates.form_description_label' | transloco }}</label>
-    <textarea id="description" tuiTextarea formControlName="description" rows="4"></textarea>
-  </tui-textfield>
+  <label tuiLabel for="description" class="w-full">
+    <span>{{ 'templates.form_description_label' | transloco }}</span>
+    <tui-textfield>
+      <textarea id="description" tuiTextarea formControlName="description" rows="4"></textarea>
+    </tui-textfield>
+  </label>
 
   <div class="flex justify-end gap-2 mt-4 pt-4 border-t border-line">
-    <button type="button" tuiButton appearance="secondary" size="m" (click)="cancel()">{{ 'common.cancel' | transloco }}</button>
-    <button type="submit" tuiButton size="m" data-mascot-submit="template" [disabled]="form.invalid">{{ 'templates.form_save' | transloco }}</button>
+    <button type="button" tuiButton appearance="secondary" (click)="cancel()">{{ 'common.cancel' | transloco }}</button>
+    <button type="submit" tuiButton data-mascot-submit="template" [disabled]="form.invalid">{{ 'templates.form_save' | transloco }}</button>
   </div>
 </form>

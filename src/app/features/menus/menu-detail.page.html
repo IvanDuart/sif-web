@@ -53,7 +53,7 @@
         <div class="flex shrink-0 flex-wrap gap-2 sm:justify-end">
           @if (canManageTemplate()) {
             <button
-              tuiButton appearance="secondary" size="m"
+              tuiButton appearance="secondary"
               data-mascot-point="convert-to-template"
               type="button"
               (click)="convertToTemplate()">
@@ -101,7 +101,7 @@
             >
               <button
                 *appIfPermission="'VIEW_MENU'"
-                tuiButton size="m"
+                tuiButton
                 [disabled]="generatingList()"
                 data-mascot-point="generate-shopping-list"
               >

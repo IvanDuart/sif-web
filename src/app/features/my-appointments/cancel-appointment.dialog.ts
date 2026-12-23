@@ -17,24 +17,26 @@ import { TranslocoDirective } from '@jsverse/transloco';
     <div class="flex flex-col gap-4" *transloco="let t">
       <p class="text-sm text-surface-700 dark:text-surface-300">{{ t('my_appointments.cancel_confirm') }}</p>
       <div>
-        <label for="cancelReason" class="mb-2 block text-xs text-surface-500">{{ t('my_appointments.cancel_reason') }}</label>
-        <tui-textfield class="w-full" [tuiTextfieldCleaner]="false">
-          <textarea
-            id="cancelReason"
-            tuiTextarea
-            [min]="2"
-            [max]="5"
-            maxlength="500"
-            [ngModel]="reason()"
-            (ngModelChange)="reason.set($event)"
-          ></textarea>
-        </tui-textfield>
+        <label tuiLabel for="cancelReason" class="mb-2 w-full">
+          <span>{{ t('my_appointments.cancel_reason') }}</span>
+          <tui-textfield [tuiTextfieldCleaner]="false">
+            <textarea
+              id="cancelReason"
+              tuiTextarea
+              [min]="2"
+              [max]="5"
+              maxlength="500"
+              [ngModel]="reason()"
+              (ngModelChange)="reason.set($event)"
+            ></textarea>
+          </tui-textfield>
+        </label>
       </div>
       <div class="flex justify-end gap-2 border-t border-line pt-4">
-        <button type="button" tuiButton appearance="secondary" size="m" (click)="context.$implicit.complete()">
+        <button type="button" tuiButton appearance="secondary" (click)="context.$implicit.complete()">
           {{ t('my_appointments.keep') }}
         </button>
-        <button type="button" tuiButton appearance="secondary-destructive" size="m" (click)="context.completeWith(reason().trim())">
+        <button type="button" tuiButton appearance="secondary-destructive" (click)="context.completeWith(reason().trim())">
           {{ t('my_appointments.cancel') }}
         </button>
       </div>

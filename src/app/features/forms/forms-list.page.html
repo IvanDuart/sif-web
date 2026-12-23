@@ -22,7 +22,7 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-2.5 lg:ml-auto">
-      <button type="button" tuiButton size="m" (click)="create()">
+      <button type="button" tuiButton (click)="create()">
         <i class="fa-solid fa-plus mr-1" aria-hidden="true"></i>
         {{ t('forms.create') }}
       </button>
@@ -35,7 +35,7 @@
     @if (loadError()) {
       <div class="data-card flex flex-col items-start gap-3">
         <p class="text-sm text-surface-600 dark:text-surface-300">{{ t('forms.load_error') }}</p>
-        <button type="button" tuiButton appearance="secondary" size="m" (click)="load()">
+        <button type="button" tuiButton appearance="secondary" (click)="load()">
           <i class="fa-solid fa-rotate-right mr-1" aria-hidden="true"></i>
           {{ t('common.retry') }}
         </button>

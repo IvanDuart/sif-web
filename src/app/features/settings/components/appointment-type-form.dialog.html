@@ -1,70 +1,78 @@
 <div *transloco="let t" class="w-full">
   <form [formGroup]="form" (ngSubmit)="save()" class="flex flex-col gap-4 mt-2">
     <div>
-      <tui-textfield class="w-full">
-        <label tuiLabel for="typeName">{{ t('appointment_types.name') }}</label>
-        <input
-          id="typeName"
-          tuiInput
-          formControlName="name"
-          data-mascot-field="appointment-type.name" />
-      </tui-textfield>
+      <label tuiLabel for="typeName" class="w-full">
+        <span>{{ t('appointment_types.name') }}</span>
+        <tui-textfield>
+          <input
+            id="typeName"
+            tuiInput
+            formControlName="name"
+            data-mascot-field="appointment-type.name" />
+        </tui-textfield>
+      </label>
       <tui-error formControlName="name" />
     </div>
 
     <div>
-      <tui-textfield class="w-full">
-        <label tuiLabel for="typeDuration">{{ t('appointment_types.duration') }}</label>
-        <input
-          id="typeDuration"
-          tuiInput
-          type="number"
-          formControlName="durationMinutes"
-          data-mascot-field="appointment-type.durationMinutes"
-          min="1"
-          max="480"
-          step="5"
-          class="tabular-nums" />
-      </tui-textfield>
+      <label tuiLabel for="typeDuration" class="w-full">
+        <span>{{ t('appointment_types.duration') }}</span>
+        <tui-textfield>
+          <input
+            id="typeDuration"
+            tuiInput
+            type="number"
+            formControlName="durationMinutes"
+            data-mascot-field="appointment-type.durationMinutes"
+            min="1"
+            max="480"
+            step="5"
+            class="tabular-nums" />
+        </tui-textfield>
+      </label>
       <tui-error formControlName="durationMinutes" />
     </div>
 
     <div>
-      <tui-textfield class="w-full">
-        <label tuiLabel for="typePrice">{{ t('appointment_types.price') }}</label>
-        <input
-          id="typePrice"
-          tuiInput
-          type="number"
-          formControlName="price"
-          data-mascot-field="appointment-type.price"
-          min="0"
-          step="0.01"
-          placeholder="50.00"
-          class="tabular-nums" />
-      </tui-textfield>
+      <label tuiLabel for="typePrice" class="w-full">
+        <span>{{ t('appointment_types.price') }}</span>
+        <tui-textfield>
+          <input
+            id="typePrice"
+            tuiInput
+            type="number"
+            formControlName="price"
+            data-mascot-field="appointment-type.price"
+            min="0"
+            step="0.01"
+            placeholder="50.00"
+            class="tabular-nums" />
+        </tui-textfield>
+      </label>
       <tui-error formControlName="price" />
     </div>
 
-    <tui-textfield class="w-full">
-      <label tuiLabel for="typeColor">{{ t('appointment_types.color') }}</label>
-      <input
-        id="typeColor"
-        tuiInputColor
-        formControlName="color"
-        data-mascot-field="appointment-type.color"
-        placeholder="#2F6FB8" />
-      <datalist id="appointmentTypeColors">
-        <option value="#6B54C4"></option>
-        <option value="#C43D3D"></option>
-        <option value="#12957A"></option>
-        <option value="#B07D08"></option>
-        <option value="#2F6FB8"></option>
-        <option value="#3F8A2C"></option>
-        <option value="#C7537F"></option>
-        <option value="#2A8FB0"></option>
-      </datalist>
-    </tui-textfield>
+    <label tuiLabel for="typeColor" class="w-full">
+      <span>{{ t('appointment_types.color') }}</span>
+      <tui-textfield>
+        <input
+          id="typeColor"
+          tuiInputColor
+          formControlName="color"
+          data-mascot-field="appointment-type.color"
+          placeholder="#2F6FB8" />
+        <datalist id="appointmentTypeColors">
+          <option value="#6B54C4"></option>
+          <option value="#C43D3D"></option>
+          <option value="#12957A"></option>
+          <option value="#B07D08"></option>
+          <option value="#2F6FB8"></option>
+          <option value="#3F8A2C"></option>
+          <option value="#C7537F"></option>
+          <option value="#2A8FB0"></option>
+        </datalist>
+      </tui-textfield>
+    </label>
 
     <div class="flex items-center gap-3 py-1">
       <input
@@ -82,14 +90,12 @@
       <button
         tuiButton
         appearance="secondary"
-        size="m"
         type="button"
         (click)="context.$implicit.complete()">
         {{ t('common.cancel') }}
       </button>
       <button
         tuiButton
-        size="m"
         type="submit"
         data-mascot-submit="appointment-type"
         [disabled]="form.invalid || saving()">

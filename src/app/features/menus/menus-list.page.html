@@ -26,7 +26,6 @@
         *appIfPermission="'MANAGE_MENU'"
         tuiButton
         appearance="secondary"
-        size="m"
         type="button"
         data-mascot-point="menus-upload"
         (click)="uploadMenu()"
@@ -38,7 +37,6 @@
         *appIfPermission="'MANAGE_MENU'"
         tuiButton
         appearance="primary"
-        size="m"
         type="button"
         data-mascot-point="menus-new"
         (click)="createMenu()"
@@ -55,7 +53,7 @@
       <input tuiInput type="search" [formControl]="searchControl" [placeholder]="t('diets.search_placeholder')" [attr.aria-label]="t('diets.search_placeholder')" />
     </tui-textfield>
 
-    <tui-segmented
+    <tui-segmented size="m"
       [activeItemIndex]="filterIndex()"
       (activeItemIndexChange)="setStatusFilterIndex($event)"
     >

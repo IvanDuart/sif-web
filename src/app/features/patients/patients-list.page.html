@@ -22,7 +22,6 @@
       <button
         tuiButton
         appearance="secondary"
-        size="m"
         type="button"
         (click)="exportCsv()"
         [disabled]="exporting() || users().length === 0"
@@ -35,7 +34,6 @@
         *appIfPermission="'MANAGE_USER'"
         tuiButton
         appearance="secondary"
-        size="m"
         type="button"
         (click)="openRevoked()"
       >
@@ -46,7 +44,6 @@
         *appIfPermission="'INVITE_USER'"
         tuiButton
         appearance="primary"
-        size="m"
         type="button"
         (click)="showInviteDialog()"
       >
@@ -62,7 +59,7 @@
       <input tuiInput type="search" data-mascot-field="patients-filters.search" [formControl]="searchControl" [placeholder]="t('patients.search_placeholder')" [attr.aria-label]="t('patients.search_placeholder')" />
     </tui-textfield>
 
-    <tui-segmented
+    <tui-segmented size="m"
       data-mascot-field="patients-filters.status"
       [activeItemIndex]="filterIndex()"
       (activeItemIndexChange)="setStatusFilterIndex($event)"

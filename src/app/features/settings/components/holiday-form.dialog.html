@@ -1,28 +1,34 @@
 <div *transloco="let t" class="w-full">
   <form [formGroup]="form" (ngSubmit)="save()" class="flex flex-col gap-4 mt-2">
     <div>
-      <tui-textfield class="w-full">
-        <label tuiLabel for="holidayDate">{{ t('schedule_settings.holiday_date') }}</label>
-        <input id="holidayDate" tuiInputDate formControlName="holidayDate" />
-        <tui-calendar *tuiDropdown />
-      </tui-textfield>
+      <label tuiLabel for="holidayDate" class="w-full">
+        <span>{{ t('schedule_settings.holiday_date') }}</span>
+        <tui-textfield>
+          <input id="holidayDate" tuiInputDate formControlName="holidayDate" />
+          <tui-calendar *tuiDropdown />
+        </tui-textfield>
+      </label>
       <tui-error formControlName="holidayDate" />
     </div>
 
     <div>
-      <tui-textfield class="w-full">
-        <label tuiLabel for="holidayDescription">{{ t('schedule_settings.description') }}</label>
-        <input id="holidayDescription" tuiInput formControlName="description" />
-      </tui-textfield>
+      <label tuiLabel for="holidayDescription" class="w-full">
+        <span>{{ t('schedule_settings.description') }}</span>
+        <tui-textfield>
+          <input id="holidayDescription" tuiInput formControlName="description" />
+        </tui-textfield>
+      </label>
       <tui-error formControlName="description" />
     </div>
 
     <div>
-      <tui-textfield tuiChevron class="w-full">
-        <label tuiLabel for="holidayType">{{ t('schedule_settings.type') }}</label>
-        <input id="holidayType" tuiComboBox formControlName="type" />
-        <tui-data-list-wrapper *tuiDropdown [items]="typeLabels() | tuiFilterByInput" />
-      </tui-textfield>
+      <label tuiLabel for="holidayType" class="w-full">
+        <span>{{ t('schedule_settings.type') }}</span>
+        <tui-textfield tuiChevron>
+          <input id="holidayType" tuiComboBox formControlName="type" />
+          <tui-data-list-wrapper *tuiDropdown [items]="typeLabels() | tuiFilterByInput" />
+        </tui-textfield>
+      </label>
       <tui-error formControlName="type" />
     </div>
 
@@ -30,14 +36,12 @@
       <button
         tuiButton
         appearance="secondary"
-        size="m"
         type="button"
         (click)="context.$implicit.complete()">
         {{ t('common.cancel') }}
       </button>
       <button
         tuiButton
-        size="m"
         type="submit"
         data-mascot-submit="holiday"
         [disabled]="form.invalid || saving()">

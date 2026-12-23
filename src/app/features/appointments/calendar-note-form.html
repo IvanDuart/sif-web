@@ -1,16 +1,18 @@
 <div *transloco="let t" class="flex flex-col gap-4">
 
   <!-- Título -->
-  <tui-textfield class="w-full">
-    <label tuiLabel for="noteTitle">{{ t('calendar_notes.field_title') }}</label>
-    <input
-      id="noteTitle"
-      tuiInput
-      [ngModel]="title()"
-      (ngModelChange)="title.set($event)"
-      [placeholder]="t('calendar_notes.field_title_placeholder')"
-      [maxlength]="maxTitle" />
-  </tui-textfield>
+  <label tuiLabel for="noteTitle" class="w-full">
+    <span>{{ t('calendar_notes.field_title') }}</span>
+    <tui-textfield>
+      <input
+        id="noteTitle"
+        tuiInput
+        [ngModel]="title()"
+        (ngModelChange)="title.set($event)"
+        [placeholder]="t('calendar_notes.field_title_placeholder')"
+        [maxlength]="maxTitle" />
+    </tui-textfield>
+  </label>
 
   <!-- Todo el día -->
   <label class="flex items-center gap-3 text-sm text-surface-700 dark:text-surface-200">
@@ -24,34 +26,40 @@
 
   <!-- Fecha y horas -->
   <div class="flex flex-col gap-4 sm:flex-row sm:flex-wrap">
-    <tui-textfield class="w-full sm:flex-1 sm:min-w-[160px]">
-      <label tuiLabel for="noteDate">{{ t('calendar_notes.field_date') }}</label>
-      <input
-        id="noteDate"
-        tuiInputDate
-        [ngModel]="day()"
-        (ngModelChange)="day.set($event)" />
-      <tui-calendar *tuiDropdown />
-    </tui-textfield>
+    <label tuiLabel for="noteDate" class="w-full sm:flex-1 sm:min-w-[160px]">
+      <span>{{ t('calendar_notes.field_date') }}</span>
+      <tui-textfield>
+        <input
+          id="noteDate"
+          tuiInputDate
+          [ngModel]="day()"
+          (ngModelChange)="day.set($event)" />
+        <tui-calendar *tuiDropdown />
+      </tui-textfield>
+    </label>
 
     @if (!allDay()) {
-      <tui-textfield class="w-full sm:flex-1 sm:min-w-[120px]">
-        <label tuiLabel for="noteStart">{{ t('calendar_notes.field_start') }}</label>
-        <input
-          id="noteStart"
-          tuiInputTime
-          [ngModel]="startTime()"
-          (ngModelChange)="startTime.set($event)" />
-      </tui-textfield>
+      <label tuiLabel for="noteStart" class="w-full sm:flex-1 sm:min-w-[120px]">
+        <span>{{ t('calendar_notes.field_start') }}</span>
+        <tui-textfield>
+          <input
+            id="noteStart"
+            tuiInputTime
+            [ngModel]="startTime()"
+            (ngModelChange)="startTime.set($event)" />
+        </tui-textfield>
+      </label>
 
-      <tui-textfield class="w-full sm:flex-1 sm:min-w-[120px]">
-        <label tuiLabel for="noteEnd">{{ t('calendar_notes.field_end') }}</label>
-        <input
-          id="noteEnd"
-          tuiInputTime
-          [ngModel]="endTime()"
-          (ngModelChange)="endTime.set($event)" />
-      </tui-textfield>
+      <label tuiLabel for="noteEnd" class="w-full sm:flex-1 sm:min-w-[120px]">
+        <span>{{ t('calendar_notes.field_end') }}</span>
+        <tui-textfield>
+          <input
+            id="noteEnd"
+            tuiInputTime
+            [ngModel]="endTime()"
+            (ngModelChange)="endTime.set($event)" />
+        </tui-textfield>
+      </label>
     }
   </div>
 
@@ -146,14 +154,16 @@
   </fieldset>
 
   <!-- Descripción -->
-  <tui-textfield class="w-full">
-    <label tuiLabel for="noteDescription">{{ t('calendar_notes.field_description') }}</label>
-    <textarea
-      id="noteDescription"
-      tuiTextarea
-      [ngModel]="description()"
-      (ngModelChange)="description.set($event)"></textarea>
-  </tui-textfield>
+  <label tuiLabel for="noteDescription" class="w-full">
+    <span>{{ t('calendar_notes.field_description') }}</span>
+    <tui-textfield>
+      <textarea
+        id="noteDescription"
+        tuiTextarea
+        [ngModel]="description()"
+        (ngModelChange)="description.set($event)"></textarea>
+    </tui-textfield>
+  </label>
 
   @if (error()) {
     <p class="text-sm text-[color:var(--err)]" role="alert">{{ error() }}</p>
@@ -237,7 +247,6 @@
         tuiButton
         type="button"
         appearance="primary"
-        size="m"
         [disabled]="selectedSeriesCount() < 1 || saving()"
         (click)="confirmSeries()">
         {{ saving() ? t('common.loading') : (isFollowingMode()
@@ -251,7 +260,6 @@
         tuiButton
         type="button"
         appearance="primary"
-        size="m"
         [disabled]="!canSave()"
         data-mascot-submit="calendar-note"
         (click)="submit()">

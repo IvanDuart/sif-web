@@ -17,7 +17,6 @@
         <button
           tuiButton
           appearance="primary"
-          size="m"
           type="button"
           class="sm:shrink-0"
           data-mascot-open="schedule"
@@ -159,7 +158,6 @@
         <button
           tuiButton
           appearance="primary"
-          size="m"
           type="button"
           class="sm:shrink-0"
           data-mascot-open="schedule-assignment"
@@ -307,7 +305,7 @@
           <p class="mt-1 text-[13px] text-surface-400">{{ t('schedule_settings.subtitle') }}</p>
         </div>
         <div class="flex flex-wrap gap-2 sm:shrink-0">
-          <button tuiButton appearance="secondary" size="m" type="button" [disabled]="importingHolidays()" (click)="importHolidays()">
+          <button tuiButton appearance="secondary" type="button" [disabled]="importingHolidays()" (click)="importHolidays()">
             @if (importingHolidays()) {
               <i class="fa-solid fa-spinner fa-spin mr-1" aria-hidden="true"></i>
               {{ t('schedule_settings.importing_holidays') }}
@@ -319,7 +317,6 @@
           <button
             tuiButton
             appearance="primary"
-            size="m"
             type="button"
             data-mascot-open="holiday"
             (click)="showHolidayForm()">

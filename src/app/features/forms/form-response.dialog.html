@@ -6,7 +6,7 @@
   } @else if (loadError()) {
     <div class="flex flex-col items-start gap-3 py-4">
       <p class="text-sm text-surface-600 dark:text-surface-300">{{ t('forms.detail_load_error') }}</p>
-      <button type="button" tuiButton appearance="secondary" size="m" (click)="load()">
+      <button type="button" tuiButton appearance="secondary" (click)="load()">
         <i class="fa-solid fa-rotate-right mr-1" aria-hidden="true"></i>
         {{ t('common.retry') }}
       </button>
@@ -96,7 +96,7 @@
       }
 
       <div class="flex justify-end border-t border-line pt-4">
-        <button type="button" tuiButton appearance="secondary" size="m" (click)="close()">
+        <button type="button" tuiButton appearance="secondary" (click)="close()">
           {{ t('common.close') }}
         </button>
       </div>

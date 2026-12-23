@@ -34,7 +34,7 @@
             <button
               *appIfPermission="'MANAGE_USER'"
               type="button"
-              tuiButton appearance="secondary" size="m"
+              tuiButton appearance="secondary"
               (click)="showEditDialog()">
               <i class="fa-solid fa-pen-to-square mr-1" aria-hidden="true"></i>
               {{ t('users.edit') }}
@@ -42,7 +42,7 @@
             <button
               *appIfPermission="'MANAGE_APPOINTMENTS'"
               type="button"
-              tuiButton appearance="secondary" size="m"
+              tuiButton appearance="secondary"
               (click)="showNewAppointmentDialog()">
               <i class="fa-solid fa-calendar-plus mr-1" aria-hidden="true"></i>
               {{ t('appointments.new_appointment') }}
@@ -59,7 +59,7 @@
             >
               <button
                 type="button"
-                tuiButton appearance="flat" size="m"
+                tuiButton appearance="flat"
                 [attr.title]="t('users.more_actions')"
                 [attr.aria-label]="t('users.more_actions')"
                 class="icon-action"

@@ -33,7 +33,7 @@
   </p>
 
   @if (actionLabel()) {
-    <button tuiButton type="button" size="m" (click)="action.emit()">
+    <button tuiButton type="button" (click)="action.emit()">
       <span class="inline-flex items-center gap-2">
         <i [class]="actionIcon()" aria-hidden="true"></i>
         {{ actionLabel() }}

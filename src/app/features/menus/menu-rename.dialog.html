@@ -1,16 +1,20 @@
 <div class="flex flex-col gap-4 mt-2">
-  <tui-textfield class="w-full">
-    <label tuiLabel for="menuName">{{ 'diets.menu_name' | transloco }}</label>
-    <input tuiInput id="menuName" [ngModel]="name()" (ngModelChange)="name.set($event)" [placeholder]="'diets.menu_name_placeholder' | transloco" />
-  </tui-textfield>
+  <label tuiLabel for="menuName" class="w-full">
+    <span>{{ 'diets.menu_name' | transloco }}</span>
+    <tui-textfield>
+      <input tuiInput id="menuName" [ngModel]="name()" (ngModelChange)="name.set($event)" [placeholder]="'diets.menu_name_placeholder' | transloco" />
+    </tui-textfield>
+  </label>
 
-  <tui-textfield class="w-full" [tuiTextfieldCleaner]="false">
-    <label tuiLabel for="menuDescription">{{ 'diets.menu_description' | transloco }}</label>
-    <input tuiInput id="menuDescription" [ngModel]="description()" (ngModelChange)="description.set($event)" [placeholder]="'diets.menu_description_placeholder' | transloco" />
-  </tui-textfield>
+  <label tuiLabel for="menuDescription" class="w-full">
+    <span>{{ 'diets.menu_description' | transloco }}</span>
+    <tui-textfield [tuiTextfieldCleaner]="false">
+      <input tuiInput id="menuDescription" [ngModel]="description()" (ngModelChange)="description.set($event)" [placeholder]="'diets.menu_description_placeholder' | transloco" />
+    </tui-textfield>
+  </label>
 
   <div class="flex justify-end gap-2 mt-4 pt-4 border-t border-line">
-    <button type="button" tuiButton appearance="secondary" size="m" (click)="cancel()">{{ 'common.cancel' | transloco }}</button>
-    <button type="button" tuiButton size="m" [disabled]="!name().trim() || saving()" [class.loading]="saving()" data-mascot-submit="menu-rename" (click)="submit()">{{ 'common.save' | transloco }}</button>
+    <button type="button" tuiButton appearance="secondary" (click)="cancel()">{{ 'common.cancel' | transloco }}</button>
+    <button type="button" tuiButton [disabled]="!name().trim() || saving()" [class.loading]="saving()" data-mascot-submit="menu-rename" (click)="submit()">{{ 'common.save' | transloco }}</button>
   </div>
 </div>

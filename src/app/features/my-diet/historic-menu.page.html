@@ -24,7 +24,7 @@
         </p>
       </div>
       @if (!isActive(menu) && canWrite()) {
-        <button type="button" tuiButton appearance="primary" size="m" [loading]="activating()" (click)="activate()">
+        <button type="button" tuiButton appearance="primary" [loading]="activating()" (click)="activate()">
           <i class="fa-solid fa-circle-check mr-2" aria-hidden="true"></i>
           {{ t('menu_history_patient.activate_this') }}
         </button>

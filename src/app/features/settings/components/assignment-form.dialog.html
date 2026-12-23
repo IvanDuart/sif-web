@@ -1,20 +1,24 @@
 <div *transloco="let t" class="w-full">
   <form [formGroup]="form" (ngSubmit)="save()" class="flex flex-col gap-4 mt-2">
     <div>
-      <tui-textfield tuiChevron class="w-full">
-        <label tuiLabel for="assignmentScheduleId">{{ t('schedule_settings.select_schedule') }}</label>
-        <input id="assignmentScheduleId" tuiComboBox formControlName="scheduleId" />
-        <tui-data-list-wrapper *tuiDropdown [items]="scheduleLabels() | tuiFilterByInput" />
-      </tui-textfield>
+      <label tuiLabel for="assignmentScheduleId" class="w-full">
+        <span>{{ t('schedule_settings.select_schedule') }}</span>
+        <tui-textfield tuiChevron>
+          <input id="assignmentScheduleId" tuiComboBox formControlName="scheduleId" />
+          <tui-data-list-wrapper *tuiDropdown [items]="scheduleLabels() | tuiFilterByInput" />
+        </tui-textfield>
+      </label>
       <tui-error formControlName="scheduleId" />
     </div>
 
     <div>
-      <tui-textfield class="w-full">
-        <label tuiLabel for="assignmentValidFrom">{{ t('schedule_settings.valid_from') }}</label>
-        <input id="assignmentValidFrom" tuiInputDate formControlName="validFrom" />
-        <tui-calendar *tuiDropdown />
-      </tui-textfield>
+      <label tuiLabel for="assignmentValidFrom" class="w-full">
+        <span>{{ t('schedule_settings.valid_from') }}</span>
+        <tui-textfield>
+          <input id="assignmentValidFrom" tuiInputDate formControlName="validFrom" />
+          <tui-calendar *tuiDropdown />
+        </tui-textfield>
+      </label>
       <tui-error formControlName="validFrom" />
     </div>
 
@@ -31,20 +35,22 @@
 
     @if (!indefiniteCtrl.value) {
       <div>
-        <tui-textfield class="w-full">
-          <label tuiLabel for="assignmentValidTo">{{ t('schedule_settings.valid_to') }}</label>
-          <input id="assignmentValidTo" tuiInputDate formControlName="validTo" />
-          <tui-calendar *tuiDropdown />
-        </tui-textfield>
+        <label tuiLabel for="assignmentValidTo" class="w-full">
+          <span>{{ t('schedule_settings.valid_to') }}</span>
+          <tui-textfield>
+            <input id="assignmentValidTo" tuiInputDate formControlName="validTo" />
+            <tui-calendar *tuiDropdown />
+          </tui-textfield>
+        </label>
         <tui-error formControlName="validTo" />
       </div>
     }
 
     <div class="flex justify-end gap-2 mt-4 pt-4 border-t border-line">
-      <button tuiButton appearance="secondary" size="m" type="button" (click)="context.$implicit.complete()">
+      <button tuiButton appearance="secondary" type="button" (click)="context.$implicit.complete()">
         {{ t('common.cancel') }}
       </button>
-      <button tuiButton size="m" type="submit" data-mascot-submit="schedule-assignment" [disabled]="form.invalid || saving()">
+      <button tuiButton type="submit" data-mascot-submit="schedule-assignment" [disabled]="form.invalid || saving()">
         @if (saving()) {
           <i class="fa-solid fa-spinner fa-spin mr-1.5" aria-hidden="true"></i>
         }

@@ -1,15 +1,19 @@
 <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4 mt-2">
-  <tui-textfield class="w-full">
-    <label tuiLabel for="name">{{ 'diets.form_name_label' | transloco }}</label>
-    <input id="name" formControlName="name" tuiInput [placeholder]="'diets.form_name_placeholder' | transloco" />
-  </tui-textfield>
+  <label tuiLabel for="name" class="w-full">
+    <span>{{ 'diets.form_name_label' | transloco }}</span>
+    <tui-textfield>
+      <input id="name" formControlName="name" tuiInput [placeholder]="'diets.form_name_placeholder' | transloco" />
+    </tui-textfield>
+  </label>
 
   <div class="field flex flex-col gap-1.5">
-    <label for="appUserId" class="text-sm font-medium text-surface-700 dark:text-surface-300">{{ 'diets.form_patient_label' | transloco }}</label>
-    <tui-textfield tuiChevron [stringify]="userStringify">
-      <input id="appUserId" formControlName="appUserId" tuiComboBox (input)="onPatientSearch($any($event).target.value)" [placeholder]="'diets.form_select_patient' | transloco" />
-      <tui-data-list-wrapper *tuiDropdown [items]="users()"></tui-data-list-wrapper>
-    </tui-textfield>
+    <label tuiLabel for="appUserId">
+      <span>{{ 'diets.form_patient_label' | transloco }}</span>
+      <tui-textfield tuiChevron [stringify]="userStringify">
+        <input id="appUserId" formControlName="appUserId" tuiComboBox (input)="onPatientSearch($any($event).target.value)" [placeholder]="'diets.form_select_patient' | transloco" />
+        <tui-data-list-wrapper *tuiDropdown [items]="users()"></tui-data-list-wrapper>
+      </tui-textfield>
+    </label>
   </div>
 
   <label class="flex items-center gap-2 mt-2 cursor-pointer">
@@ -18,7 +22,7 @@
   </label>
 
   <div class="flex justify-end gap-2 mt-4 pt-4 border-t border-line">
-    <button type="button" tuiButton appearance="secondary" size="m" (click)="cancel()">{{ 'common.cancel' | transloco }}</button>
-    <button type="submit" tuiButton size="m" [disabled]="form.invalid" [class.loading]="saving()">{{ 'diets.form_create' | transloco }}</button>
+    <button type="button" tuiButton appearance="secondary" (click)="cancel()">{{ 'common.cancel' | transloco }}</button>
+    <button type="submit" tuiButton [disabled]="form.invalid" [class.loading]="saving()">{{ 'diets.form_create' | transloco }}</button>
   </div>
 </form>

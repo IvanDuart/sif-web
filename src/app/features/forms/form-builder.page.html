@@ -21,11 +21,11 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-2.5 lg:ml-auto">
-      <button type="button" tuiButton appearance="secondary" size="m" (click)="showPreview.set(!showPreview())">
+      <button type="button" tuiButton appearance="secondary" (click)="showPreview.set(!showPreview())">
         <i class="fa-solid fa-eye mr-1" aria-hidden="true"></i>
         {{ showPreview() ? t('forms.hide_preview') : t('forms.show_preview') }}
       </button>
-      <button type="button" tuiButton size="m" [disabled]="saving() || loading()" (click)="save()">
+      <button type="button" tuiButton [disabled]="saving() || loading()" (click)="save()">
         @if (saving()) {
           <i class="fa-solid fa-spinner fa-spin mr-1.5" aria-hidden="true"></i>
         }
@@ -42,11 +42,11 @@
     <div class="data-card flex flex-col items-start gap-3">
       <p class="text-sm text-surface-600 dark:text-surface-300">{{ t('forms.load_error') }}</p>
       <div class="flex gap-2">
-        <button type="button" tuiButton appearance="secondary" size="m" (click)="retry()">
+        <button type="button" tuiButton appearance="secondary" (click)="retry()">
           <i class="fa-solid fa-rotate-right mr-1" aria-hidden="true"></i>
           {{ t('common.retry') }}
         </button>
-        <button type="button" tuiButton appearance="flat" size="m" (click)="back()">{{ t('common.cancel') }}</button>
+        <button type="button" tuiButton appearance="flat" (click)="back()">{{ t('common.cancel') }}</button>
       </div>
     </div>
   } @else {
@@ -84,31 +84,35 @@
         <!-- Datos de la plantilla -->
         <section class="data-card space-y-4">
           <div class="flex flex-col gap-1.5">
-            <label for="formName" class="text-[13px] font-medium text-surface-500">{{ t('forms.field_name') }}</label>
-            <tui-textfield class="w-full">
-              <input
-                id="formName"
-                tuiInput
-                maxlength="200"
-                autocomplete="off"
-                [ngModel]="name()"
-                (ngModelChange)="name.set($event)"
-                [placeholder]="t('forms.name_placeholder')" />
-            </tui-textfield>
+            <label tuiLabel for="formName" class="w-full">
+              <span>{{ t('forms.field_name') }}</span>
+              <tui-textfield>
+                <input
+                  id="formName"
+                  tuiInput
+                  maxlength="200"
+                  autocomplete="off"
+                  [ngModel]="name()"
+                  (ngModelChange)="name.set($event)"
+                  [placeholder]="t('forms.name_placeholder')" />
+              </tui-textfield>
+            </label>
           </div>
 
           <div class="flex flex-col gap-1.5">
-            <label for="formDescription" class="text-[13px] font-medium text-surface-500">{{ t('forms.field_description') }}</label>
-            <tui-textfield class="w-full" [tuiTextfieldCleaner]="false">
-              <textarea
-                id="formDescription"
-                tuiTextarea
-                rows="2"
-                maxlength="1000"
-                [ngModel]="description()"
-                (ngModelChange)="description.set($event)"
-                [placeholder]="t('forms.description_placeholder')"></textarea>
-            </tui-textfield>
+            <label tuiLabel for="formDescription" class="w-full">
+              <span>{{ t('forms.field_description') }}</span>
+              <tui-textfield [tuiTextfieldCleaner]="false">
+                <textarea
+                  id="formDescription"
+                  tuiTextarea
+                  rows="2"
+                  maxlength="1000"
+                  [ngModel]="description()"
+                  (ngModelChange)="description.set($event)"
+                  [placeholder]="t('forms.description_placeholder')"></textarea>
+              </tui-textfield>
+            </label>
             <p class="text-[11.5px] text-surface-400">{{ t('forms.description_hint') }}</p>
           </div>
         </section>
@@ -173,50 +177,50 @@
 
               <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div class="flex flex-col gap-1.5 md:col-span-2">
-                  <label [for]="'question-label-' + index" class="text-[13px] font-medium text-surface-500">
-                    {{ t('forms.field_label') }}
+                  <label tuiLabel [for]="'question-label-' + index" class="w-full">
+                    <span>{{ t('forms.field_label') }}</span>
+                    <tui-textfield>
+                      <input
+                        [id]="'question-label-' + index"
+                        tuiInput
+                        [maxlength]="maxLabelLength"
+                        autocomplete="off"
+                        [ngModel]="question.label"
+                        (ngModelChange)="setLabel(index, $event)"
+                        [placeholder]="t('forms.label_placeholder')" />
+                    </tui-textfield>
                   </label>
-                  <tui-textfield class="w-full">
-                    <input
-                      [id]="'question-label-' + index"
-                      tuiInput
-                      [maxlength]="maxLabelLength"
-                      autocomplete="off"
-                      [ngModel]="question.label"
-                      (ngModelChange)="setLabel(index, $event)"
-                      [placeholder]="t('forms.label_placeholder')" />
-                  </tui-textfield>
                   <p class="text-[11.5px] text-surface-400">{{ t('forms.id_hint') }}</p>
                 </div>
 
                 <div class="flex flex-col gap-1.5">
-                  <label [for]="'question-help-' + index" class="text-[13px] font-medium text-surface-500">
-                    {{ t('forms.field_help') }}
+                  <label tuiLabel [for]="'question-help-' + index" class="w-full">
+                    <span>{{ t('forms.field_help') }}</span>
+                    <tui-textfield>
+                      <input
+                        [id]="'question-help-' + index"
+                        tuiInput
+                        maxlength="300"
+                        autocomplete="off"
+                        [ngModel]="question.help ?? ''"
+                        (ngModelChange)="setHelp(index, $event)"
+                        [placeholder]="t('forms.help_placeholder')" />
+                    </tui-textfield>
                   </label>
-                  <tui-textfield class="w-full">
-                    <input
-                      [id]="'question-help-' + index"
-                      tuiInput
-                      maxlength="300"
-                      autocomplete="off"
-                      [ngModel]="question.help ?? ''"
-                      (ngModelChange)="setHelp(index, $event)"
-                      [placeholder]="t('forms.help_placeholder')" />
-                  </tui-textfield>
                 </div>
 
                 <div class="flex flex-col gap-1.5">
-                  <label [for]="'question-type-' + index" class="text-[13px] font-medium text-surface-500">
-                    {{ t('forms.field_type') }}
+                  <label tuiLabel [for]="'question-type-' + index" class="w-full">
+                    <span>{{ t('forms.field_type') }}</span>
+                    <tui-textfield tuiChevron [stringify]="typeStringify">
+                      <input
+                        [id]="'question-type-' + index"
+                        tuiSelect
+                        [ngModel]="question.type"
+                        (ngModelChange)="setType(index, $event)" />
+                      <tui-data-list-wrapper *tuiDropdown [items]="typeValues" />
+                    </tui-textfield>
                   </label>
-                  <tui-textfield class="w-full" tuiChevron [stringify]="typeStringify">
-                    <input
-                      [id]="'question-type-' + index"
-                      tuiSelect
-                      [ngModel]="question.type"
-                      (ngModelChange)="setType(index, $event)" />
-                    <tui-data-list-wrapper *tuiDropdown [items]="typeValues" />
-                  </tui-textfield>
                 </div>
 
                 <div class="flex items-center gap-2.5 md:col-span-2">
@@ -283,39 +287,45 @@
               @if (question.type === 'NUMBER') {
                 <div class="grid grid-cols-2 gap-3 rounded-md border border-line p-3 sm:grid-cols-3">
                   <div class="flex flex-col gap-1.5">
-                    <label [for]="'question-min-' + index" class="text-[12px] font-medium text-surface-500">{{ t('forms.field_min') }}</label>
-                    <tui-textfield class="w-full">
-                      <input
-                        [id]="'question-min-' + index"
-                        tuiInput
-                        type="number"
-                        [ngModel]="question.min ?? null"
-                        (ngModelChange)="setNumber(index, 'min', $event)" />
-                    </tui-textfield>
+                    <label tuiLabel [for]="'question-min-' + index" class="w-full">
+                      <span>{{ t('forms.field_min') }}</span>
+                      <tui-textfield>
+                        <input
+                          [id]="'question-min-' + index"
+                          tuiInput
+                          type="number"
+                          [ngModel]="question.min ?? null"
+                          (ngModelChange)="setNumber(index, 'min', $event)" />
+                      </tui-textfield>
+                    </label>
                   </div>
                   <div class="flex flex-col gap-1.5">
-                    <label [for]="'question-max-' + index" class="text-[12px] font-medium text-surface-500">{{ t('forms.field_max') }}</label>
-                    <tui-textfield class="w-full">
-                      <input
-                        [id]="'question-max-' + index"
-                        tuiInput
-                        type="number"
-                        [ngModel]="question.max ?? null"
-                        (ngModelChange)="setNumber(index, 'max', $event)" />
-                    </tui-textfield>
+                    <label tuiLabel [for]="'question-max-' + index" class="w-full">
+                      <span>{{ t('forms.field_max') }}</span>
+                      <tui-textfield>
+                        <input
+                          [id]="'question-max-' + index"
+                          tuiInput
+                          type="number"
+                          [ngModel]="question.max ?? null"
+                          (ngModelChange)="setNumber(index, 'max', $event)" />
+                      </tui-textfield>
+                    </label>
                   </div>
                   <div class="col-span-2 flex flex-col gap-1.5 sm:col-span-1">
-                    <label [for]="'question-unit-' + index" class="text-[12px] font-medium text-surface-500">{{ t('forms.field_unit') }}</label>
-                    <tui-textfield class="w-full">
-                      <input
-                        [id]="'question-unit-' + index"
-                        tuiInput
-                        maxlength="16"
-                        autocomplete="off"
-                        [ngModel]="question.unit ?? ''"
-                        (ngModelChange)="setUnit(index, $event)"
-                        placeholder="kg" />
-                    </tui-textfield>
+                    <label tuiLabel [for]="'question-unit-' + index" class="w-full">
+                      <span>{{ t('forms.field_unit') }}</span>
+                      <tui-textfield>
+                        <input
+                          [id]="'question-unit-' + index"
+                          tuiInput
+                          maxlength="16"
+                          autocomplete="off"
+                          [ngModel]="question.unit ?? ''"
+                          (ngModelChange)="setUnit(index, $event)"
+                          placeholder="kg" />
+                      </tui-textfield>
+                    </label>
                   </div>
                 </div>
               }
@@ -324,50 +334,58 @@
               @if (question.type === 'SCALE') {
                 <div class="grid grid-cols-2 gap-3 rounded-md border border-line p-3 sm:grid-cols-4">
                   <div class="flex flex-col gap-1.5">
-                    <label [for]="'question-scale-min-' + index" class="text-[12px] font-medium text-surface-500">{{ t('forms.field_min') }}</label>
-                    <tui-textfield class="w-full">
-                      <input
-                        [id]="'question-scale-min-' + index"
-                        tuiInput
-                        type="number"
-                        [ngModel]="question.min ?? null"
-                        (ngModelChange)="setNumber(index, 'min', $event)" />
-                    </tui-textfield>
+                    <label tuiLabel [for]="'question-scale-min-' + index" class="w-full">
+                      <span>{{ t('forms.field_min') }}</span>
+                      <tui-textfield>
+                        <input
+                          [id]="'question-scale-min-' + index"
+                          tuiInput
+                          type="number"
+                          [ngModel]="question.min ?? null"
+                          (ngModelChange)="setNumber(index, 'min', $event)" />
+                      </tui-textfield>
+                    </label>
                   </div>
                   <div class="flex flex-col gap-1.5">
-                    <label [for]="'question-scale-max-' + index" class="text-[12px] font-medium text-surface-500">{{ t('forms.field_max') }}</label>
-                    <tui-textfield class="w-full">
-                      <input
-                        [id]="'question-scale-max-' + index"
-                        tuiInput
-                        type="number"
-                        [ngModel]="question.max ?? null"
-                        (ngModelChange)="setNumber(index, 'max', $event)" />
-                    </tui-textfield>
+                    <label tuiLabel [for]="'question-scale-max-' + index" class="w-full">
+                      <span>{{ t('forms.field_max') }}</span>
+                      <tui-textfield>
+                        <input
+                          [id]="'question-scale-max-' + index"
+                          tuiInput
+                          type="number"
+                          [ngModel]="question.max ?? null"
+                          (ngModelChange)="setNumber(index, 'max', $event)" />
+                      </tui-textfield>
+                    </label>
                   </div>
                   <div class="flex flex-col gap-1.5">
-                    <label [for]="'question-scale-min-label-' + index" class="text-[12px] font-medium text-surface-500">{{ t('forms.field_min_label') }}</label>
-                    <tui-textfield class="w-full">
-                      <input
-                        [id]="'question-scale-min-label-' + index"
-                        tuiInput
-                        maxlength="60"
-                        autocomplete="off"
-                        [ngModel]="question.minLabel ?? ''"
-                        (ngModelChange)="setScaleLabel(index, 'minLabel', $event)" />
-                    </tui-textfield>
+                    <label tuiLabel [for]="'question-scale-min-label-' + index" class="w-full">
+                      <span>{{ t('forms.field_min_label') }}</span>
+                      <tui-textfield>
+                        <input
+                          [id]="'question-scale-min-label-' + index"
+                          tuiInput
+                          maxlength="60"
+                          autocomplete="off"
+                          [ngModel]="question.minLabel ?? ''"
+                          (ngModelChange)="setScaleLabel(index, 'minLabel', $event)" />
+                      </tui-textfield>
+                    </label>
                   </div>
                   <div class="flex flex-col gap-1.5">
-                    <label [for]="'question-scale-max-label-' + index" class="text-[12px] font-medium text-surface-500">{{ t('forms.field_max_label') }}</label>
-                    <tui-textfield class="w-full">
-                      <input
-                        [id]="'question-scale-max-label-' + index"
-                        tuiInput
-                        maxlength="60"
-                        autocomplete="off"
-                        [ngModel]="question.maxLabel ?? ''"
-                        (ngModelChange)="setScaleLabel(index, 'maxLabel', $event)" />
-                    </tui-textfield>
+                    <label tuiLabel [for]="'question-scale-max-label-' + index" class="w-full">
+                      <span>{{ t('forms.field_max_label') }}</span>
+                      <tui-textfield>
+                        <input
+                          [id]="'question-scale-max-label-' + index"
+                          tuiInput
+                          maxlength="60"
+                          autocomplete="off"
+                          [ngModel]="question.maxLabel ?? ''"
+                          (ngModelChange)="setScaleLabel(index, 'maxLabel', $event)" />
+                      </tui-textfield>
+                    </label>
                   </div>
                   <p class="col-span-2 text-[11.5px] text-surface-400 sm:col-span-4">
                     {{ t('forms.scale_hint', { max: maxScaleSpan }) }}
@@ -406,12 +424,14 @@
 
           <!-- Añadir pregunta -->
           <div class="flex flex-wrap items-end gap-3 rounded-md border border-dashed border-line-strong p-3.5">
-            <tui-textfield class="w-full sm:w-64" tuiChevron [stringify]="typeStringify">
-              <label tuiLabel for="newQuestionType">{{ t('forms.new_question_type') }}</label>
-              <input id="newQuestionType" tuiSelect [(ngModel)]="newQuestionType" />
-              <tui-data-list-wrapper *tuiDropdown [items]="typeValues" />
-            </tui-textfield>
-            <button type="button" tuiButton appearance="secondary" size="m" (click)="addQuestion(newQuestionType)">
+            <label tuiLabel for="newQuestionType" class="w-full sm:w-64">
+              <span>{{ t('forms.new_question_type') }}</span>
+              <tui-textfield tuiChevron [stringify]="typeStringify">
+                <input id="newQuestionType" tuiSelect [(ngModel)]="newQuestionType" />
+                <tui-data-list-wrapper *tuiDropdown [items]="typeValues" />
+              </tui-textfield>
+            </label>
+            <button type="button" tuiButton appearance="secondary" (click)="addQuestion(newQuestionType)">
               <i class="fa-solid fa-plus mr-1" aria-hidden="true"></i>
               {{ t('forms.add_question') }}
             </button>
@@ -419,8 +439,8 @@
         </section>
 
         <div class="flex flex-wrap items-center justify-end gap-2 border-t border-line pt-4">
-          <button type="button" tuiButton appearance="secondary" size="m" (click)="back()">{{ t('common.cancel') }}</button>
-          <button type="button" tuiButton size="m" [disabled]="saving()" (click)="save()">
+          <button type="button" tuiButton appearance="secondary" (click)="back()">{{ t('common.cancel') }}</button>
+          <button type="button" tuiButton [disabled]="saving()" (click)="save()">
             @if (saving()) {
               <i class="fa-solid fa-spinner fa-spin mr-1.5" aria-hidden="true"></i>
             }

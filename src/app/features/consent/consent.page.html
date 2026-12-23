@@ -16,7 +16,7 @@
       } @else if (loadError()) {
         <div class="py-8 text-center">
           <p class="text-sm text-surface-600 dark:text-surface-300">{{ t('consent_gate.load_error') }}</p>
-          <button type="button" tuiButton appearance="secondary" size="m" class="mt-4" (click)="load()">
+          <button type="button" tuiButton appearance="secondary" class="mt-4" (click)="load()">
             {{ t('common.retry') }}
           </button>
         </div>

@@ -8,23 +8,29 @@
 
   @if (!hideUserPicker()) {
   <div class="field flex flex-col gap-1.5">
-    <label for="appUserId" class="text-sm font-medium text-surface-700 dark:text-surface-300">{{ 'diets.target_patient' | transloco }}</label>
-    <tui-textfield tuiChevron [stringify]="userStringify">
-      <input id="appUserId" [(ngModel)]="selectedUserId" tuiComboBox (input)="onPatientSearch($any($event).target.value)" [placeholder]="'diets.form_select_patient' | transloco" />
-      <tui-data-list-wrapper *tuiDropdown [items]="users()"></tui-data-list-wrapper>
-    </tui-textfield>
+    <label tuiLabel for="appUserId">
+      <span>{{ 'diets.target_patient' | transloco }}</span>
+      <tui-textfield tuiChevron [stringify]="userStringify">
+        <input id="appUserId" [(ngModel)]="selectedUserId" tuiComboBox (input)="onPatientSearch($any($event).target.value)" [placeholder]="'diets.form_select_patient' | transloco" />
+        <tui-data-list-wrapper *tuiDropdown [items]="users()"></tui-data-list-wrapper>
+      </tui-textfield>
+    </label>
   </div>
   }
 
-  <tui-textfield class="w-full">
-    <label tuiLabel for="menuName">{{ 'diets.menu_name' | transloco }}</label>
-    <input tuiInput id="menuName" [ngModel]="name()" (ngModelChange)="name.set($event)" [placeholder]="'diets.menu_name_placeholder' | transloco" />
-  </tui-textfield>
+  <label tuiLabel for="menuName" class="w-full">
+    <span>{{ 'diets.menu_name' | transloco }}</span>
+    <tui-textfield>
+      <input tuiInput id="menuName" [ngModel]="name()" (ngModelChange)="name.set($event)" [placeholder]="'diets.menu_name_placeholder' | transloco" />
+    </tui-textfield>
+  </label>
 
-  <tui-textfield class="w-full" [tuiTextfieldCleaner]="false">
-    <label tuiLabel for="menuDescription">{{ 'diets.menu_description' | transloco }}</label>
-    <input tuiInput id="menuDescription"  [ngModel]="description()" (ngModelChange)="description.set($event)" [placeholder]="'diets.menu_description_placeholder' | transloco" />
-  </tui-textfield>
+  <label tuiLabel for="menuDescription" class="w-full">
+    <span>{{ 'diets.menu_description' | transloco }}</span>
+    <tui-textfield [tuiTextfieldCleaner]="false">
+      <input tuiInput id="menuDescription"  [ngModel]="description()" (ngModelChange)="description.set($event)" [placeholder]="'diets.menu_description_placeholder' | transloco" />
+    </tui-textfield>
+  </label>
 
   @if (selectedUserId) {
   <div class="flex flex-col gap-2 mt-2">
@@ -68,9 +74,9 @@
   }
 
   <div class="flex justify-end gap-2 mt-4 pt-4 border-t border-line">
-    <button type="button" tuiButton appearance="secondary" size="m" (click)="cancel()">{{ 'common.cancel' | transloco }}</button>
+    <button type="button" tuiButton appearance="secondary" (click)="cancel()">{{ 'common.cancel' | transloco }}</button>
     @if (selectedUserId && hasFile()) {
-      <button type="button" tuiButton size="m" (click)="upload()" [class.loading]="uploading()">{{ 'diets.process_and_create' | transloco }}</button>
+      <button type="button" tuiButton (click)="upload()" [class.loading]="uploading()">{{ 'diets.process_and_create' | transloco }}</button>
     }
   </div>
 </div>

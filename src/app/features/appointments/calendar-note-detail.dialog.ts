@@ -108,27 +108,26 @@ export interface CalendarNoteDetailData {
             <div class="flex flex-col gap-2 border-t border-line pt-4" role="group" [attr.aria-label]="t('recurrence.scope_question')">
               <p class="text-sm text-surface-600 dark:text-surface-300">{{ t('calendar_notes.series_scope_hint') }}</p>
               <div class="flex flex-wrap items-center gap-3">
-                <button tuiButton type="button" appearance="secondary" size="m" (click)="editing.set('THIS')">
+                <button tuiButton type="button" appearance="secondary" (click)="editing.set('THIS')">
                   {{ t('recurrence.scope_this') }}
                 </button>
-                <button tuiButton type="button" appearance="primary" size="m" (click)="editing.set('FOLLOWING')">
+                <button tuiButton type="button" appearance="primary" (click)="editing.set('FOLLOWING')">
                   <i class="fa-solid fa-forward mr-1.5" aria-hidden="true"></i>{{ t('recurrence.scope_following') }}
                 </button>
-                <button tuiButton type="button" appearance="flat" size="m" (click)="choosingScope.set(false)">
+                <button tuiButton type="button" appearance="flat" (click)="choosingScope.set(false)">
                   {{ t('common.cancel') }}
                 </button>
               </div>
             </div>
           } @else if (canManage()) {
             <div class="flex flex-wrap items-center gap-3 border-t border-line pt-4">
-              <button tuiButton type="button" appearance="primary" size="m" (click)="startEdit()">
+              <button tuiButton type="button" appearance="primary" (click)="startEdit()">
                 {{ t('common.edit') }}
               </button>
               <button
                 tuiButton
                 type="button"
                 appearance="flat-destructive"
-                size="m"
                 [disabled]="deleting()"
                 (click)="remove()">
                 {{ note().seriesId ? t('calendar_notes.series_delete_this') : t('common.delete') }}
@@ -138,7 +137,6 @@ export interface CalendarNoteDetailData {
                   tuiButton
                   type="button"
                   appearance="flat-destructive"
-                  size="m"
                   [disabled]="deleting()"
                   (click)="removeFollowing()">
                   {{ t('calendar_notes.series_delete_following') }}

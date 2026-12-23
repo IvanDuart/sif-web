@@ -22,7 +22,7 @@
       <button
         *appIfPermission="'MANAGE_TEMPLATE'"
         type="button"
-        tuiButton appearance="secondary" size="m"
+        tuiButton appearance="secondary"
         (click)="uploadTemplate()"
       >
         <i class="fa-solid fa-file-arrow-up mr-1" aria-hidden="true"></i>
@@ -31,7 +31,7 @@
       <button
         *appIfPermission="'MANAGE_TEMPLATE'"
         type="button"
-        tuiButton appearance="primary" size="m"
+        tuiButton appearance="primary"
         data-mascot-open="template"
         data-mascot-point="templates-new"
         (click)="createTemplate()"

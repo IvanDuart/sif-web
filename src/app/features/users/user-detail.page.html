@@ -60,7 +60,7 @@
           <button
             *appIfPermission="'MANAGE_USER'"
             type="button"
-            tuiButton appearance="secondary" size="m"
+            tuiButton appearance="secondary"
             [disabled]="isClinicalReadOnly()"
             data-mascot-point="patient-edit"
             (click)="showEditDialog()">
@@ -71,7 +71,7 @@
             <button
               *appIfPermission="'MANAGE_CHAT'"
               type="button"
-              tuiButton appearance="secondary" size="m"
+              tuiButton appearance="secondary"
               data-mascot-point="open-patient-chat"
               (click)="openChat()">
               <i class="fa-solid fa-comments mr-1" aria-hidden="true"></i>
@@ -80,7 +80,7 @@
             <button
               *appIfPermission="'MANAGE_USER'"
               type="button"
-              tuiButton appearance="secondary" size="m"
+              tuiButton appearance="secondary"
               data-mascot-open="clinical-status"
               (click)="showClinicalStatusDialog()">
               <i class="fa-solid fa-heart-pulse mr-1" aria-hidden="true"></i>
@@ -91,7 +91,7 @@
             <button
               *appIfPermission="'MANAGE_APPOINTMENTS'"
               type="button"
-              tuiButton appearance="secondary" size="m"
+              tuiButton appearance="secondary"
               [disabled]="isClinicalReadOnly()"
               data-mascot-open="appointment"
               (click)="showRescheduleDialog()">
@@ -102,7 +102,7 @@
             <button
               *appIfPermission="'MANAGE_APPOINTMENTS'"
               type="button"
-              tuiButton appearance="secondary" size="m"
+              tuiButton appearance="secondary"
               [disabled]="isClinicalReadOnly()"
               data-mascot-open="appointment"
               (click)="showNewAppointmentDialog()">
@@ -114,7 +114,7 @@
             <button
               *appIfPermission="'MANAGE_USER'"
               type="button"
-              tuiButton appearance="primary" size="m"
+              tuiButton appearance="primary"
               [disabled]="isClinicalReadOnly()"
               data-mascot-open="measurement"
                   (click)="showRegisterDialog()">
@@ -134,7 +134,7 @@
           >
             <button
               type="button"
-              tuiButton appearance="flat" size="m"
+              tuiButton appearance="flat"
               [attr.title]="t('users.more_actions')"
               [attr.aria-label]="t('users.more_actions')"
               class="icon-action"
@@ -500,7 +500,6 @@
                   <button
                     type="button"
                     tuiButton
-                    size="m"
                     [appearance]="pendingOnly() ? 'primary' : 'flat'"
                     [attr.aria-pressed]="pendingOnly()"
                     [disabled]="pendingReviewCount() === 0 && !pendingOnly()"
@@ -511,7 +510,6 @@
                   <button
                     type="button"
                     tuiButton
-                    size="m"
                     data-mascot-open="measurement"
                     (click)="showRegisterDialog()">
                     <i class="fa-solid fa-plus mr-1" aria-hidden="true"></i>
@@ -757,7 +755,6 @@
                     <button
                       type="button"
                       tuiButton
-                      size="m"
                       appearance="primary"
                       (click)="calculateBodyComposition()"
                       [disabled]="calculatingComposition() || measurements().length === 0"
@@ -770,7 +767,6 @@
                     <button
                       type="button"
                       tuiButton
-                      size="m"
                       appearance="secondary"
                       data-mascot-point="download-composition-pdf"
                       (click)="downloadCompositionPdf()"
@@ -1112,50 +1108,56 @@
 
                   <div class="flex flex-col gap-4">
                     <div class="flex flex-col gap-1.5">
-                      <label for="profile-consultation-reason" class="text-[13px] font-medium text-surface-500">{{ t('patient_profile.consultation_reason') }}</label>
-                      <tui-textfield class="w-full" [tuiTextfieldCleaner]="false">
-                        <textarea
-                          id="profile-consultation-reason"
-                          tuiTextarea
-                          [attr.data-mascot-field]="'patient-profile.consultationReason'"
+                      <label tuiLabel for="profile-consultation-reason" class="w-full">
+                        <span>{{ t('patient_profile.consultation_reason') }}</span>
+                        <tui-textfield [tuiTextfieldCleaner]="false">
+                          <textarea
+                            id="profile-consultation-reason"
+                            tuiTextarea
+                            [attr.data-mascot-field]="'patient-profile.consultationReason'"
 
-                          [disabled]="!canManagePatientProfile()"
-                          [ngModel]="getChecklistNotes('consultationReason')"
-                          (ngModelChange)="onNotesChange('consultationReason', $event)"
-                          (blur)="onNotesBlur()"
-                          [min]="3"
-                          maxlength="500"
-                          [placeholder]="t('patient_profile.consultation_reason_placeholder')"></textarea>
-                      </tui-textfield>
+                            [disabled]="!canManagePatientProfile()"
+                            [ngModel]="getChecklistNotes('consultationReason')"
+                            (ngModelChange)="onNotesChange('consultationReason', $event)"
+                            (blur)="onNotesBlur()"
+                            [min]="3"
+                            maxlength="500"
+                            [placeholder]="t('patient_profile.consultation_reason_placeholder')"></textarea>
+                        </tui-textfield>
+                      </label>
                     </div>
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                       <div class="flex flex-col gap-1.5">
-                        <label for="profile-medication" class="text-[13px] font-medium text-surface-500">{{ t('patient_profile.medication_supplements') }}</label>
-                        <tui-textfield class="w-full" [tuiTextfieldCleaner]="false">
-                          <textarea
-                            id="profile-medication"
-                            tuiTextarea
-                            [disabled]="!canManagePatientProfile()"
-                            [ngModel]="getChecklistNotes('medicationSupplements')"
-                            (ngModelChange)="onNotesChange('medicationSupplements', $event)"
-                            (blur)="onNotesBlur()"
-                            [min]="3"
-                            maxlength="500"></textarea>
-                        </tui-textfield>
+                        <label tuiLabel for="profile-medication" class="w-full">
+                          <span>{{ t('patient_profile.medication_supplements') }}</span>
+                          <tui-textfield [tuiTextfieldCleaner]="false">
+                            <textarea
+                              id="profile-medication"
+                              tuiTextarea
+                              [disabled]="!canManagePatientProfile()"
+                              [ngModel]="getChecklistNotes('medicationSupplements')"
+                              (ngModelChange)="onNotesChange('medicationSupplements', $event)"
+                              (blur)="onNotesBlur()"
+                              [min]="3"
+                              maxlength="500"></textarea>
+                          </tui-textfield>
+                        </label>
                       </div>
                       <div class="flex flex-col gap-1.5">
-                        <label for="profile-medical-history" class="text-[13px] font-medium text-surface-500">{{ t('patient_profile.medical_history') }}</label>
-                        <tui-textfield class="w-full" [tuiTextfieldCleaner]="false">
-                          <textarea
-                            id="profile-medical-history"
-                            tuiTextarea
-                            [disabled]="!canManagePatientProfile()"
-                            [ngModel]="getChecklistNotes('medicalHistory')"
-                            (ngModelChange)="onNotesChange('medicalHistory', $event)"
-                            (blur)="onNotesBlur()"
-                            [min]="3"
-                            maxlength="500"></textarea>
-                        </tui-textfield>
+                        <label tuiLabel for="profile-medical-history" class="w-full">
+                          <span>{{ t('patient_profile.medical_history') }}</span>
+                          <tui-textfield [tuiTextfieldCleaner]="false">
+                            <textarea
+                              id="profile-medical-history"
+                              tuiTextarea
+                              [disabled]="!canManagePatientProfile()"
+                              [ngModel]="getChecklistNotes('medicalHistory')"
+                              (ngModelChange)="onNotesChange('medicalHistory', $event)"
+                              (blur)="onNotesBlur()"
+                              [min]="3"
+                              maxlength="500"></textarea>
+                          </tui-textfield>
+                        </label>
                       </div>
                     </div>
                   </div>
@@ -1168,21 +1170,23 @@
                   </h2>
                   <p class="mt-1 text-[13px] text-surface-400">{{ t('patient_profile.water_goal_hint') }}</p>
                   <div class="mt-4 max-w-xs">
-                    <tui-textfield class="w-full" [tuiTextfieldCleaner]="true">
-                      <label tuiLabel for="profile-water-goal">{{ t('patient_profile.water_goal_ml') }}</label>
-                      <input
-                        id="profile-water-goal"
-                        type="number"
-                        tuiInput
-                        step="50"
-                        min="1"
-                        max="10000"
-                        [attr.data-mascot-field]="'patient-profile.waterGoalMl'"
-                        [disabled]="!canManagePatientProfile()"
-                        [ngModel]="waterGoalValue()"
-                        (ngModelChange)="onWaterGoalChange($event)"
-                        (blur)="onWaterGoalBlur()" />
-                    </tui-textfield>
+                    <label tuiLabel for="profile-water-goal" class="w-full">
+                      <span>{{ t('patient_profile.water_goal_ml') }}</span>
+                      <tui-textfield [tuiTextfieldCleaner]="true">
+                        <input
+                          id="profile-water-goal"
+                          type="number"
+                          tuiInput
+                          step="50"
+                          min="1"
+                          max="10000"
+                          [attr.data-mascot-field]="'patient-profile.waterGoalMl'"
+                          [disabled]="!canManagePatientProfile()"
+                          [ngModel]="waterGoalValue()"
+                          (ngModelChange)="onWaterGoalChange($event)"
+                          (blur)="onWaterGoalBlur()" />
+                      </tui-textfield>
+                    </label>
                   </div>
                 </div>
 
@@ -1284,33 +1288,41 @@
                   </div>
                   <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
                     <div class="flex flex-col gap-1.5">
-                      <label for="breakfast" class="text-[13px] font-medium text-surface-500">{{ t('patient_profile.breakfast') }}</label>
-                      <tui-textfield class="w-full" [tuiTextfieldCleaner]="false">
-                        <textarea id="breakfast" tuiTextarea [ngModel]="editBreakfast()" (ngModelChange)="editBreakfast.set($event)" [min]="5" maxlength="2000"></textarea>
-                      </tui-textfield>
+                      <label tuiLabel for="breakfast" class="w-full">
+                        <span>{{ t('patient_profile.breakfast') }}</span>
+                        <tui-textfield [tuiTextfieldCleaner]="false">
+                          <textarea id="breakfast" tuiTextarea [ngModel]="editBreakfast()" (ngModelChange)="editBreakfast.set($event)" [min]="5" maxlength="2000"></textarea>
+                        </tui-textfield>
+                      </label>
                     </div>
                     <div class="flex flex-col gap-1.5">
-                      <label for="lunch" class="text-[13px] font-medium text-surface-500">{{ t('patient_profile.lunch') }}</label>
-                      <tui-textfield class="w-full" [tuiTextfieldCleaner]="false">
-                        <textarea id="lunch" tuiTextarea [ngModel]="editLunch()" (ngModelChange)="editLunch.set($event)" [min]="5" maxlength="2000"></textarea>
-                      </tui-textfield>
+                      <label tuiLabel for="lunch" class="w-full">
+                        <span>{{ t('patient_profile.lunch') }}</span>
+                        <tui-textfield [tuiTextfieldCleaner]="false">
+                          <textarea id="lunch" tuiTextarea [ngModel]="editLunch()" (ngModelChange)="editLunch.set($event)" [min]="5" maxlength="2000"></textarea>
+                        </tui-textfield>
+                      </label>
                     </div>
                     <div class="flex flex-col gap-1.5">
-                      <label for="snack" class="text-[13px] font-medium text-surface-500">{{ t('patient_profile.snack') }}</label>
-                      <tui-textfield class="w-full" [tuiTextfieldCleaner]="false">
-                        <textarea id="snack" tuiTextarea [ngModel]="editSnack()" (ngModelChange)="editSnack.set($event)" [min]="5" maxlength="2000"></textarea>
-                      </tui-textfield>
+                      <label tuiLabel for="snack" class="w-full">
+                        <span>{{ t('patient_profile.snack') }}</span>
+                        <tui-textfield [tuiTextfieldCleaner]="false">
+                          <textarea id="snack" tuiTextarea [ngModel]="editSnack()" (ngModelChange)="editSnack.set($event)" [min]="5" maxlength="2000"></textarea>
+                        </tui-textfield>
+                      </label>
                     </div>
                   </div>
                   <div class="mt-4 flex flex-col gap-1.5">
-                    <label for="observations" class="text-[13px] font-medium text-surface-500">{{ t('patient_profile.observations') }}</label>
-                    <tui-textfield class="w-full" [tuiTextfieldCleaner]="false">
-                      <textarea id="observations" tuiTextarea [attr.data-mascot-field]="'patient-profile.observations'" [ngModel]="editObservations()" (ngModelChange)="editObservations.set($event)" [min]="4" maxlength="2000"></textarea>
-                    </tui-textfield>
+                    <label tuiLabel for="observations" class="w-full">
+                      <span>{{ t('patient_profile.observations') }}</span>
+                      <tui-textfield [tuiTextfieldCleaner]="false">
+                        <textarea id="observations" tuiTextarea [attr.data-mascot-field]="'patient-profile.observations'" [ngModel]="editObservations()" (ngModelChange)="editObservations.set($event)" [min]="4" maxlength="2000"></textarea>
+                      </tui-textfield>
+                    </label>
                   </div>
                   <div class="mt-4 flex items-center justify-end gap-2 border-t border-line pt-4">
-                    <button type="button" tuiButton appearance="secondary" size="m" (click)="cancelEditGuidelines()">{{ t('common.cancel') }}</button>
-                    <button type="button" tuiButton size="m" (click)="saveGuidelines()" [class.loading]="savingGuidelines()">{{ t('common.save') }}</button>
+                    <button type="button" tuiButton appearance="secondary" (click)="cancelEditGuidelines()">{{ t('common.cancel') }}</button>
+                    <button type="button" tuiButton (click)="saveGuidelines()" [class.loading]="savingGuidelines()">{{ t('common.save') }}</button>
                   </div>
                 </div>
               } @else {
@@ -1324,7 +1336,7 @@
                         <p class="mt-1 text-[13px] text-surface-400">{{ t('patient_profile.guidelines_hint') }}</p>
                       </div>
                       @if (canManagePatientProfile()) {
-                        <button type="button" tuiButton appearance="secondary" size="m" data-mascot-open="patient-guidelines" (click)="startEditGuidelines()">
+                        <button type="button" tuiButton appearance="secondary" data-mascot-open="patient-guidelines" (click)="startEditGuidelines()">
                           <i class="fa-solid fa-pen-to-square mr-1" aria-hidden="true"></i>
                           {{ t('patient_profile.edit_guidelines') }}
                         </button>
@@ -1402,17 +1414,17 @@
                 @if (canManageMenu()) {
                   <div class="flex flex-wrap items-center gap-2">
                     @if (aiEnabled()) {
-                      <button type="button" tuiButton appearance="secondary" size="m" (click)="uploadMenuOcr()">
+                      <button type="button" tuiButton appearance="secondary" (click)="uploadMenuOcr()">
                         <i class="fa-solid fa-file-arrow-up mr-1" aria-hidden="true"></i>
                         {{ t('menu_history.import_menu') }}
                       </button>
                     }
-                    <button type="button" tuiButton appearance="secondary" size="m" data-mascot-open="menu-template"
+                    <button type="button" tuiButton appearance="secondary" data-mascot-open="menu-template"
                   (click)="showAssignTemplateDialog()">
                       <i class="fa-solid fa-copy mr-1" aria-hidden="true"></i>
                       {{ t('menu_history.assign_template') }}
                     </button>
-                    <button type="button" tuiButton size="m" (click)="showCreateMenuDialog()">
+                    <button type="button" tuiButton (click)="showCreateMenuDialog()">
                       <i class="fa-solid fa-plus mr-1" aria-hidden="true"></i>
                       {{ t('menu_history.create_menu') }}
                     </button>
@@ -1438,7 +1450,7 @@
                         }
                       </p>
                     </div>
-                    <a tuiButton appearance="secondary" size="m" [routerLink]="['/menus', menu.id]">
+                    <a tuiButton appearance="secondary" [routerLink]="['/menus', menu.id]">
                       <i class="fa-solid fa-eye mr-1" aria-hidden="true"></i>
                       {{ t('menu_history.view_detail') }}
                     </a>
@@ -1689,7 +1701,7 @@
                   <p class="mt-1 text-[13px] text-surface-400">{{ t('patient_events.calendar_hint') }}</p>
                 </div>
                 @if (canManagePatientEvents()) {
-                  <button type="button" tuiButton size="m" data-mascot-open="patient-event"
+                  <button type="button" tuiButton data-mascot-open="patient-event"
                   (click)="showEventFormDialog()">
                     <i class="fa-solid fa-plus mr-1" aria-hidden="true"></i>
                     {{ t('patient_events.new_event') }}

@@ -22,14 +22,13 @@
       </div>
     </div>
 
-    <div
-      class="flex w-full flex-col divide-y divide-line overflow-hidden rounded-md border border-line bg-surface-0 dark:bg-surface-800 sm:flex-row sm:items-stretch sm:divide-x sm:divide-y-0 lg:w-auto"
-    >
-      <label class="flex min-w-0 flex-1 flex-col gap-0.5 px-3 py-2.5 sm:px-4 lg:w-[200px] lg:flex-none">
-        <span class="text-[11.5px] font-semibold uppercase tracking-wide text-surface-400">
-          {{ t('common.from') }}
-        </span>
-        <tui-textfield class="w-full" tuiTextfieldSize="m">
+    <!-- Rango de fechas: dos campos con la etiqueta encima, como el resto de
+         filtros (Guía §6); sin caja alrededor, que era una tarjeta dentro de
+         la cabecera. -->
+    <div class="flex w-full gap-3 sm:w-auto">
+      <label tuiLabel class="min-w-0 flex-1 sm:w-44 sm:flex-none">
+        <span>{{ t('common.from') }}</span>
+        <tui-textfield>
           <input
             tuiInputDate
             [min]="null"
@@ -40,11 +39,9 @@
           <tui-calendar *tuiDropdown />
         </tui-textfield>
       </label>
-      <label class="flex min-w-0 flex-1 flex-col gap-0.5 px-3 py-2.5 sm:px-4 lg:w-[200px] lg:flex-none">
-        <span class="text-[11.5px] font-semibold uppercase tracking-wide text-surface-400">
-          {{ t('common.to') }}
-        </span>
-        <tui-textfield class="w-full" tuiTextfieldSize="m">
+      <label tuiLabel class="min-w-0 flex-1 sm:w-44 sm:flex-none">
+        <span>{{ t('common.to') }}</span>
+        <tui-textfield>
           <input
             tuiInputDate
             [min]="startDate()"

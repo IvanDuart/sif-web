@@ -34,7 +34,7 @@
           <span tuiBadge appearance="neutral" size="l">{{ t('admin.billing.cancel_pending') }}</span>
         }
       }
-      <button type="button" tuiButton appearance="secondary" size="m" (click)="enterTenant()">
+      <button type="button" tuiButton appearance="secondary" (click)="enterTenant()">
         <i class="fa-solid fa-right-to-bracket mr-1" aria-hidden="true"></i>
         {{ t('admin.enter_tenant') }}
       </button>
@@ -65,31 +65,39 @@
 
     <form [formGroup]="tenantForm" (ngSubmit)="saveTenant()" class="mt-4 space-y-5">
       <div class="grid gap-4 sm:grid-cols-2">
-        <tui-textfield>
-          <label tuiLabel for="tenantName">{{ t('admin.dialog_name') }} *</label>
-          <input
-            id="tenantName"
-            tuiInput
-            formControlName="name"
-            [placeholder]="t('admin.dialog_name_placeholder')"
-            required
-          />
-        </tui-textfield>
+        <label tuiLabel for="tenantName">
+          <span>{{ t('admin.dialog_name') }}</span>
+          <tui-textfield>
+            <input
+              id="tenantName"
+              tuiInput
+              formControlName="name"
+              [placeholder]="t('admin.dialog_name_placeholder')"
+              required
+            />
+          </tui-textfield>
+        </label>
 
-        <tui-textfield>
-          <label tuiLabel for="tenantCif">{{ t('admin.dialog_cif') }}</label>
-          <input id="tenantCif" tuiInput formControlName="cif" placeholder="B12345678" class="tabular-nums" />
-        </tui-textfield>
+        <label tuiLabel for="tenantCif">
+          <span>{{ t('admin.dialog_cif') }}</span>
+          <tui-textfield>
+            <input id="tenantCif" tuiInput formControlName="cif" placeholder="B12345678" class="tabular-nums" />
+          </tui-textfield>
+        </label>
 
-        <tui-textfield>
-          <label tuiLabel for="tenantPhone">{{ t('admin.dialog_phone') }}</label>
-          <input id="tenantPhone" tuiInput formControlName="phone" placeholder="+34 600 000 000" class="tabular-nums" />
-        </tui-textfield>
+        <label tuiLabel for="tenantPhone">
+          <span>{{ t('admin.dialog_phone') }}</span>
+          <tui-textfield>
+            <input id="tenantPhone" tuiInput formControlName="phone" placeholder="+34 600 000 000" class="tabular-nums" />
+          </tui-textfield>
+        </label>
 
-        <tui-textfield>
-          <label tuiLabel for="tenantCurrency">{{ t('admin.currency') }}</label>
-          <input id="tenantCurrency" tuiInput formControlName="currency" maxlength="3" placeholder="EUR" class="tabular-nums uppercase" />
-        </tui-textfield>
+        <label tuiLabel for="tenantCurrency">
+          <span>{{ t('admin.currency') }}</span>
+          <tui-textfield>
+            <input id="tenantCurrency" tuiInput formControlName="currency" maxlength="3" placeholder="EUR" class="tabular-nums uppercase" />
+          </tui-textfield>
+        </label>
       </div>
 
       @if (tenantForm.controls.name.touched && tenantForm.controls.name.invalid) {
@@ -99,50 +107,58 @@
         <p class="text-[13px] font-medium text-err-text">{{ t('admin.currency_invalid') }}</p>
       }
 
-      <tui-textfield class="w-full">
-        <label tuiLabel for="tenantAddress">{{ t('admin.dialog_address') }}</label>
-        <input id="tenantAddress" tuiInput formControlName="address" placeholder="C/ Mayor 1, 07001 Palma" />
-      </tui-textfield>
+      <label tuiLabel for="tenantAddress" class="w-full">
+        <span>{{ t('admin.dialog_address') }}</span>
+        <tui-textfield>
+          <input id="tenantAddress" tuiInput formControlName="address" placeholder="C/ Mayor 1, 07001 Palma" />
+        </tui-textfield>
+      </label>
 
       <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <tui-textfield tuiChevron>
-          <label tuiLabel for="tenantCountry">{{ t('admin.dialog_country') }}</label>
-          <input
-            id="tenantCountry"
-            tuiComboBox
-            [(ngModel)]="countryDisplay"
-            [ngModelOptions]="{ standalone: true }"
-            (ngModelChange)="onCountryChange()"
-            [disabled]="geoLoading() || geoError()"
-          />
-          <tui-data-list-wrapper *tuiDropdown [items]="countryLabels() | tuiFilterByInput" />
-        </tui-textfield>
+        <label tuiLabel for="tenantCountry">
+          <span>{{ t('admin.dialog_country') }}</span>
+          <tui-textfield tuiChevron>
+            <input
+              id="tenantCountry"
+              tuiComboBox
+              [(ngModel)]="countryDisplay"
+              [ngModelOptions]="{ standalone: true }"
+              (ngModelChange)="onCountryChange()"
+              [disabled]="geoLoading() || geoError()"
+            />
+            <tui-data-list-wrapper *tuiDropdown [items]="countryLabels() | tuiFilterByInput" />
+          </tui-textfield>
+        </label>
 
-        <tui-textfield tuiChevron>
-          <label tuiLabel for="tenantState">{{ t('admin.dialog_state') }}</label>
-          <input
-            id="tenantState"
-            tuiComboBox
-            [(ngModel)]="stateDisplay"
-            [ngModelOptions]="{ standalone: true }"
-            (ngModelChange)="onStateChange()"
-            [disabled]="geoError() || geoLoading() || !countryDisplay"
-          />
-          <tui-data-list-wrapper *tuiDropdown [items]="stateLabels() | tuiFilterByInput" />
-        </tui-textfield>
+        <label tuiLabel for="tenantState">
+          <span>{{ t('admin.dialog_state') }}</span>
+          <tui-textfield tuiChevron>
+            <input
+              id="tenantState"
+              tuiComboBox
+              [(ngModel)]="stateDisplay"
+              [ngModelOptions]="{ standalone: true }"
+              (ngModelChange)="onStateChange()"
+              [disabled]="geoError() || geoLoading() || !countryDisplay"
+            />
+            <tui-data-list-wrapper *tuiDropdown [items]="stateLabels() | tuiFilterByInput" />
+          </tui-textfield>
+        </label>
 
-        <tui-textfield tuiChevron>
-          <label tuiLabel for="tenantCity">{{ t('admin.dialog_city') }}</label>
-          <input
-            id="tenantCity"
-            tuiComboBox
-            [(ngModel)]="cityDisplay"
-            [ngModelOptions]="{ standalone: true }"
-            (focus)="loadCitiesIfNeeded()"
-            [disabled]="geoError() || geoLoading() || !stateDisplay"
-          />
-          <tui-data-list-wrapper *tuiDropdown [items]="cityLabels() | tuiFilterByInput" />
-        </tui-textfield>
+        <label tuiLabel for="tenantCity">
+          <span>{{ t('admin.dialog_city') }}</span>
+          <tui-textfield tuiChevron>
+            <input
+              id="tenantCity"
+              tuiComboBox
+              [(ngModel)]="cityDisplay"
+              [ngModelOptions]="{ standalone: true }"
+              (focus)="loadCitiesIfNeeded()"
+              [disabled]="geoError() || geoLoading() || !stateDisplay"
+            />
+            <tui-data-list-wrapper *tuiDropdown [items]="cityLabels() | tuiFilterByInput" />
+          </tui-textfield>
+        </label>
       </div>
 
       @if (tenant(); as data) {
@@ -173,7 +189,7 @@
       }
 
       <div class="flex items-center gap-2.5 border-t border-line pt-5">
-        <button type="submit" tuiButton appearance="primary" size="m" [disabled]="savingTenant()">
+        <button type="submit" tuiButton appearance="primary" [disabled]="savingTenant()">
           @if (savingTenant()) {
             <i class="fa-solid fa-spinner fa-spin mr-1" aria-hidden="true"></i>
           }
@@ -262,26 +278,34 @@
         </p>
 
         <div class="grid gap-4 sm:grid-cols-3">
-          <tui-textfield>
-            <label tuiLabel for="billingPrice">{{ t('admin.billing.price_eur') }}</label>
-            <input id="billingPrice" tuiInput type="number" min="0" step="0.01" formControlName="price" />
-          </tui-textfield>
+          <label tuiLabel for="billingPrice">
+            <span>{{ t('admin.billing.price_eur') }}</span>
+            <tui-textfield>
+              <input id="billingPrice" tuiInput type="number" min="0" step="0.01" formControlName="price" />
+            </tui-textfield>
+          </label>
 
-          <tui-textfield>
-            <label tuiLabel for="billingTrialDays">{{ t('admin.billing.trial_days') }}</label>
-            <input id="billingTrialDays" tuiInput type="number" min="0" formControlName="trialDays" />
-          </tui-textfield>
+          <label tuiLabel for="billingTrialDays">
+            <span>{{ t('admin.billing.trial_days') }}</span>
+            <tui-textfield>
+              <input id="billingTrialDays" tuiInput type="number" min="0" formControlName="trialDays" />
+            </tui-textfield>
+          </label>
 
-          <tui-textfield>
-            <label tuiLabel for="billingEmail">{{ t('billing.fields.billing_email') }}</label>
-            <input id="billingEmail" tuiInput type="email" formControlName="billingEmail" />
-          </tui-textfield>
+          <label tuiLabel for="billingEmail">
+            <span>{{ t('billing.fields.billing_email') }}</span>
+            <tui-textfield>
+              <input id="billingEmail" tuiInput type="email" formControlName="billingEmail" />
+            </tui-textfield>
+          </label>
         </div>
 
-        <tui-textfield>
-          <label tuiLabel for="billingReason">{{ t('admin.billing.reason') }}</label>
-          <input id="billingReason" tuiInput formControlName="reason" />
-        </tui-textfield>
+        <label tuiLabel for="billingReason">
+          <span>{{ t('admin.billing.reason') }}</span>
+          <tui-textfield>
+            <input id="billingReason" tuiInput formControlName="reason" />
+          </tui-textfield>
+        </label>
 
         @if (form.errors?.['reasonRequired'] && form.touched) {
           <p class="text-[13px] font-medium text-err-text">{{ t('admin.billing.reason_required_exempt') }}</p>
@@ -292,7 +316,7 @@
         </p>
 
         <div class="flex items-center gap-2.5 border-t border-line pt-5">
-          <button type="submit" tuiButton appearance="primary" size="m" [disabled]="busy()">
+          <button type="submit" tuiButton appearance="primary" [disabled]="busy()">
             {{ t('common.save') }}
           </button>
         </div>
@@ -309,24 +333,28 @@
       </p>
 
       <form [formGroup]="overrideForm" class="mt-4 grid gap-4 sm:grid-cols-[8rem_1fr]">
-        <tui-textfield>
-          <label tuiLabel for="overrideDays">{{ t('admin.billing.trial_days') }}</label>
-          <input id="overrideDays" tuiInput type="number" min="1" formControlName="days" />
-        </tui-textfield>
+        <label tuiLabel for="overrideDays">
+          <span>{{ t('admin.billing.trial_days') }}</span>
+          <tui-textfield>
+            <input id="overrideDays" tuiInput type="number" min="1" formControlName="days" />
+          </tui-textfield>
+        </label>
 
-        <tui-textfield>
-          <label tuiLabel for="overrideReason">{{ t('admin.billing.reason') }}</label>
-          <input id="overrideReason" tuiInput formControlName="reason" />
-        </tui-textfield>
+        <label tuiLabel for="overrideReason">
+          <span>{{ t('admin.billing.reason') }}</span>
+          <tui-textfield>
+            <input id="overrideReason" tuiInput formControlName="reason" />
+          </tui-textfield>
+        </label>
       </form>
 
       <div class="mt-5 flex flex-wrap items-center gap-2.5 border-t border-line pt-5">
-        <button type="button" tuiButton appearance="secondary" size="m" [disabled]="busy()" (click)="startTrial()">
+        <button type="button" tuiButton appearance="secondary" [disabled]="busy()" (click)="startTrial()">
           {{ t('admin.billing.actions.trial') }}
         </button>
 
         @if (isSuspended()) {
-          <button type="button" tuiButton appearance="primary" size="m" [disabled]="busy()" (click)="reactivate()">
+          <button type="button" tuiButton appearance="primary" [disabled]="busy()" (click)="reactivate()">
             {{ t('admin.billing.actions.reactivate') }}
           </button>
         } @else {
@@ -334,7 +362,6 @@
             type="button"
             tuiButton
             appearance="flat-destructive"
-            size="m"
             class="ml-auto"
             [disabled]="busy()"
             (click)="suspend()"

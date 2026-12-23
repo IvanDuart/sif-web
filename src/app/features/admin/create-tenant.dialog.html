@@ -12,46 +12,60 @@
         </button>
       </div>
     }
-    <tui-textfield class="w-full">
-      <label tuiLabel for="name">{{ t('admin.dialog_name') }} *</label>
-      <input tuiInput id="name" [(ngModel)]="name" name="name" [placeholder]="t('admin.dialog_name_placeholder')" required />
-    </tui-textfield>
+    <label tuiLabel for="name" class="w-full">
+      <span>{{ t('admin.dialog_name') }}</span>
+      <tui-textfield>
+        <input tuiInput id="name" [(ngModel)]="name" name="name" [placeholder]="t('admin.dialog_name_placeholder')" required />
+      </tui-textfield>
+    </label>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <tui-textfield class="w-full">
-        <label tuiLabel for="cif">{{ t('admin.dialog_cif') }}</label>
-        <input tuiInput id="cif" [(ngModel)]="cif" name="cif" placeholder="B12345678" class="tabular-nums" />
-      </tui-textfield>
+      <label tuiLabel for="cif" class="w-full">
+        <span>{{ t('admin.dialog_cif') }}</span>
+        <tui-textfield>
+          <input tuiInput id="cif" [(ngModel)]="cif" name="cif" placeholder="B12345678" class="tabular-nums" />
+        </tui-textfield>
+      </label>
 
-      <tui-textfield class="w-full">
-        <label tuiLabel for="phone">{{ t('admin.dialog_phone') }}</label>
-        <input tuiInput id="phone" [(ngModel)]="phone" name="phone" placeholder="+34 600 000 000" class="tabular-nums" />
-      </tui-textfield>
+      <label tuiLabel for="phone" class="w-full">
+        <span>{{ t('admin.dialog_phone') }}</span>
+        <tui-textfield>
+          <input tuiInput id="phone" [(ngModel)]="phone" name="phone" placeholder="+34 600 000 000" class="tabular-nums" />
+        </tui-textfield>
+      </label>
     </div>
 
-    <tui-textfield class="w-full">
-      <label tuiLabel for="address">{{ t('admin.dialog_address') }}</label>
-      <input tuiInput id="address" [(ngModel)]="address" name="address" placeholder="C/ Mayor 1, 07001 Palma" />
-    </tui-textfield>
+    <label tuiLabel for="address" class="w-full">
+      <span>{{ t('admin.dialog_address') }}</span>
+      <tui-textfield>
+        <input tuiInput id="address" [(ngModel)]="address" name="address" placeholder="C/ Mayor 1, 07001 Palma" />
+      </tui-textfield>
+    </label>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <tui-textfield tuiChevron>
-        <label tuiLabel for="country">{{ t('admin.dialog_country') }}</label>
-        <input tuiComboBox id="country" [(ngModel)]="countryDisplay" (ngModelChange)="onCountryChange()" name="country" [disabled]="geoLoading() || geoError()" />
-        <tui-data-list-wrapper *tuiDropdown [items]="countryLabels() | tuiFilterByInput" />
-      </tui-textfield>
+      <label tuiLabel for="country">
+        <span>{{ t('admin.dialog_country') }}</span>
+        <tui-textfield tuiChevron>
+          <input tuiComboBox id="country" [(ngModel)]="countryDisplay" (ngModelChange)="onCountryChange()" name="country" [disabled]="geoLoading() || geoError()" />
+          <tui-data-list-wrapper *tuiDropdown [items]="countryLabels() | tuiFilterByInput" />
+        </tui-textfield>
+      </label>
 
-      <tui-textfield tuiChevron>
-        <label tuiLabel for="state">{{ t('admin.dialog_state') }}</label>
-        <input tuiComboBox id="state" [(ngModel)]="stateDisplay" (ngModelChange)="onStateChange()" name="state" [disabled]="geoError() || !countryDisplay" />
-        <tui-data-list-wrapper *tuiDropdown [items]="stateLabels() | tuiFilterByInput" />
-      </tui-textfield>
+      <label tuiLabel for="state">
+        <span>{{ t('admin.dialog_state') }}</span>
+        <tui-textfield tuiChevron>
+          <input tuiComboBox id="state" [(ngModel)]="stateDisplay" (ngModelChange)="onStateChange()" name="state" [disabled]="geoError() || !countryDisplay" />
+          <tui-data-list-wrapper *tuiDropdown [items]="stateLabels() | tuiFilterByInput" />
+        </tui-textfield>
+      </label>
 
-      <tui-textfield tuiChevron>
-        <label tuiLabel for="city">{{ t('admin.dialog_city') }}</label>
-        <input tuiComboBox id="city" [(ngModel)]="cityDisplay" name="city" (focus)="loadCitiesIfNeeded()" [disabled]="geoError() || !stateDisplay" />
-        <tui-data-list-wrapper *tuiDropdown [items]="cityLabels() | tuiFilterByInput" />
-      </tui-textfield>
+      <label tuiLabel for="city">
+        <span>{{ t('admin.dialog_city') }}</span>
+        <tui-textfield tuiChevron>
+          <input tuiComboBox id="city" [(ngModel)]="cityDisplay" name="city" (focus)="loadCitiesIfNeeded()" [disabled]="geoError() || !stateDisplay" />
+          <tui-data-list-wrapper *tuiDropdown [items]="cityLabels() | tuiFilterByInput" />
+        </tui-textfield>
+      </label>
     </div>
 
     <div class="mt-2 p-4 rounded-lg bg-brand-tint-08 border border-brand-tint-20">
@@ -65,10 +79,10 @@
     </div>
 
     <div class="flex justify-end gap-2 mt-4 pt-4 border-t border-surface-200 dark:border-surface-700">
-      <button tuiButton appearance="secondary" size="m" type="button" (click)="context.$implicit.complete()">
+      <button tuiButton appearance="secondary" type="button" (click)="context.$implicit.complete()">
         {{ t('common.cancel') }}
       </button>
-      <button tuiButton size="m" type="submit" [disabled]="!name.trim() || saving()">
+      <button tuiButton type="submit" [disabled]="!name.trim() || saving()">
         @if (saving()) {
           <i class="fa-solid fa-spinner fa-spin"></i>
         }

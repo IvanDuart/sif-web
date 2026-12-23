@@ -8,27 +8,31 @@
 
         @if (!isPatientContext()) {
           @if (isFirstConsultation()) {
-            <tui-textfield class="w-full">
-              <label tuiLabel for="formNewPatientName">{{ t('appointments.new_patient_name') }}</label>
-              <input
-                id="formNewPatientName"
-                tuiInput
-                formControlName="newPatientName"
-                [placeholder]="t('appointments.new_patient_name_placeholder')"
-                maxlength="100">
-            </tui-textfield>
+            <label tuiLabel for="formNewPatientName" class="w-full">
+              <span>{{ t('appointments.new_patient_name') }}</span>
+              <tui-textfield>
+                <input
+                  id="formNewPatientName"
+                  tuiInput
+                  formControlName="newPatientName"
+                  [placeholder]="t('appointments.new_patient_name_placeholder')"
+                  maxlength="100">
+              </tui-textfield>
+            </label>
           } @else {
-            <tui-textfield tuiChevron [stringify]="patientStringify">
-              <label tuiLabel for="formPatientId">{{ t('appointments.patient') }} <span class="text-err-text" aria-hidden="true">*</span></label>
-              <input
-                id="formPatientId"
-                tuiComboBox
-                formControlName="patientId"
-                (input)="onPatientSearch($any($event).target.value)">
-              <tui-data-list-wrapper
-                *tuiDropdown
-                [items]="patientLabels()" />
-            </tui-textfield>
+            <label tuiLabel for="formPatientId">
+              <span>{{ t('appointments.patient') }} <span class="text-err-text" aria-hidden="true">*</span></span>
+              <tui-textfield tuiChevron [stringify]="patientStringify">
+                <input
+                  id="formPatientId"
+                  tuiComboBox
+                  formControlName="patientId"
+                  (input)="onPatientSearch($any($event).target.value)">
+                <tui-data-list-wrapper
+                  *tuiDropdown
+                  [items]="patientLabels()" />
+              </tui-textfield>
+            </label>
           }
 
           <label class="flex items-center gap-2 cursor-pointer select-none w-fit">
@@ -44,46 +48,54 @@
           }
         }
 
-        <tui-textfield class="w-full" tuiChevron [stringify]="nutritionistStringify">
-          <label tuiLabel for="formNutritionistId">{{ t('appointments.nutritionist') }} <span class="text-err-text" aria-hidden="true">*</span></label>
-          <input
-            id="formNutritionistId"
-            tuiSelect
-            formControlName="nutritionistId"
-            [disabled]="isRescheduleMode()">
-          <tui-data-list-wrapper
-            *tuiDropdown
-            [items]="nutritionistValues()" />
-        </tui-textfield>
+        <label tuiLabel for="formNutritionistId" class="w-full">
+          <span>{{ t('appointments.nutritionist') }} <span class="text-err-text" aria-hidden="true">*</span></span>
+          <tui-textfield tuiChevron [stringify]="nutritionistStringify">
+            <input
+              id="formNutritionistId"
+              tuiSelect
+              formControlName="nutritionistId"
+              [disabled]="isRescheduleMode()">
+            <tui-data-list-wrapper
+              *tuiDropdown
+              [items]="nutritionistValues()" />
+          </tui-textfield>
+        </label>
 
-        <tui-textfield tuiChevron [stringify]="typeStringify">
-          <label tuiLabel for="formTypeId">{{ t('appointments.type') }}</label>
-          <input
-            id="formTypeId"
-            tuiComboBox
-            formControlName="typeId">
-          <tui-data-list-wrapper
-            *tuiDropdown
-            [items]="typeLabels() | tuiFilterByInput" />
-        </tui-textfield>
+        <label tuiLabel for="formTypeId">
+          <span>{{ t('appointments.type') }}</span>
+          <tui-textfield tuiChevron [stringify]="typeStringify">
+            <input
+              id="formTypeId"
+              tuiComboBox
+              formControlName="typeId">
+            <tui-data-list-wrapper
+              *tuiDropdown
+              [items]="typeLabels() | tuiFilterByInput" />
+          </tui-textfield>
+        </label>
 
         <div class="flex flex-wrap gap-4">
-          <tui-textfield class="min-w-[11rem] flex-1">
-             <label tuiLabel for="formDate">{{ t('appointments.date') }}</label>
-             <input
-               tuiInputDate
-               id="formDate"
-               formControlName="date" />
-             <tui-calendar *tuiDropdown />
-           </tui-textfield>
+          <label tuiLabel for="formDate" class="min-w-[11rem] flex-1">
+            <span>{{ t('appointments.date') }}</span>
+            <tui-textfield>
+               <input
+                 tuiInputDate
+                 id="formDate"
+                 formControlName="date" />
+               <tui-calendar *tuiDropdown />
+             </tui-textfield>
+          </label>
 
-           <tui-textfield class="min-w-[8rem] flex-1">
-             <label tuiLabel for="formTime">{{ t('appointments.time') }}</label>
-             <input
-               tuiInputTime
-               id="formTime"
-               formControlName="time" />
-           </tui-textfield>
+           <label tuiLabel for="formTime" class="min-w-[8rem] flex-1">
+             <span>{{ t('appointments.time') }}</span>
+             <tui-textfield>
+               <input
+                 tuiInputTime
+                 id="formTime"
+                 formControlName="time" />
+             </tui-textfield>
+           </label>
          </div>
 
         @if (canRepeat()) {
@@ -121,17 +133,17 @@
           <div tuiNotification appearance="info" size="s" icon="@tui.clock">{{ scheduleInfo() }}</div>
         }
 
-        <tui-textfield>
-          <label tuiLabel for="formNotes">
-            {{ t('appointments.notes') }}
-          </label>
-          <textarea
-                    id="formNotes"
-                    tuiTextarea
-                    formControlName="notes"
-                    ></textarea>
+        <label tuiLabel for="formNotes">
+          <span>{{ t('appointments.notes') }}</span>
+          <tui-textfield>
+            <textarea
+                      id="formNotes"
+                      tuiTextarea
+                      formControlName="notes"
+                      ></textarea>
 
-        </tui-textfield>
+          </tui-textfield>
+        </label>
       </div>
 
       <!-- ═══════════ Agenda del día ═══════════ -->

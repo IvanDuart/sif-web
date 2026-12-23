@@ -27,16 +27,18 @@
     <div class="flex flex-wrap items-center gap-2.5 xl:ml-auto">
       <!-- De quién es la agenda: solo quien administra el centro puede cambiarla -->
       @if (canViewCentreAgenda()) {
-        <tui-textfield class="w-full sm:w-56" tuiChevron [stringify]="scopeStringify" [tuiTextfieldCleaner]="false">
-          <label tuiLabel for="agendaScope">{{ t('appointments.scope_label') }}</label>
-          <input
-            id="agendaScope"
-            tuiSelect
-            [ngModel]="agendaScope()"
-            (ngModelChange)="setAgendaScope($event)"
-          />
-          <tui-data-list-wrapper *tuiDropdown [items]="scopeOptions()" />
-        </tui-textfield>
+        <label tuiLabel for="agendaScope" class="w-full sm:w-56">
+          <span>{{ t('appointments.scope_label') }}</span>
+          <tui-textfield tuiChevron [stringify]="scopeStringify" [tuiTextfieldCleaner]="false">
+            <input
+              id="agendaScope"
+              tuiSelect
+              [ngModel]="agendaScope()"
+              (ngModelChange)="setAgendaScope($event)"
+            />
+            <tui-data-list-wrapper *tuiDropdown [items]="scopeOptions()" />
+          </tui-textfield>
+        </label>
       }
 
       <!-- Buscador de pacientes: lleva al día de su próxima cita -->
@@ -122,7 +124,8 @@
         </button>
       </div>
 
-      <!-- Conmutador de vista -->
+      <!-- Conmutador de vista. Talla compacta: en `m` la cabecera ya no cabe
+           en una fila a 1440 px y «Crear» baja a otra línea. -->
       <tui-segmented [activeItemIndex]="viewIndex()" (activeItemIndexChange)="setViewByIndex($event)">
         <button type="button">{{ t('appointments.view_day') }}</button>
         <button type="button">{{ t('appointments.view_week') }}</button>
@@ -137,12 +140,12 @@
            en vez de dejar «Crear» huérfano en otra línea. -->
       <div class="ml-auto flex flex-wrap items-center gap-2.5">
         @if (canManageAppointments()) {
-          <button tuiButton appearance="secondary" size="m" type="button" (click)="openWaitlist()">
+          <button tuiButton appearance="secondary" type="button" (click)="openWaitlist()">
             <i class="fa-solid fa-hourglass-half mr-1" aria-hidden="true"></i>
             {{ t('waitlist.title') }}
           </button>
         }
-        <button tuiButton appearance="primary" size="m" type="button" data-mascot-point="agenda-new" (click)="showCreateDialog()">
+        <button tuiButton appearance="primary" type="button" data-mascot-point="agenda-new" (click)="showCreateDialog()">
           <i class="fa-solid fa-plus mr-1" aria-hidden="true"></i>
           {{ canManageNotes() ? t('calendar_notes.create_entry') : t('appointments.new_appointment') }}
         </button>
@@ -168,7 +171,7 @@
           <button
             tuiChip
             type="button"
-            size="m"
+            size="s"
             [appearance]="layers().appointments ? 'neutral' : 'outline'"
             [class.layer-off]="!layers().appointments"
             [attr.aria-pressed]="layers().appointments"
@@ -181,7 +184,7 @@
           <button
             tuiChip
             type="button"
-            size="m"
+            size="s"
             [appearance]="layers().reminders ? 'neutral' : 'outline'"
             [class.layer-off]="!layers().reminders"
             [attr.aria-pressed]="layers().reminders"
@@ -194,7 +197,7 @@
           <button
             tuiChip
             type="button"
-            size="m"
+            size="s"
             [appearance]="layers().blocks ? 'neutral' : 'outline'"
             [class.layer-off]="!layers().blocks"
             [attr.aria-pressed]="layers().blocks"

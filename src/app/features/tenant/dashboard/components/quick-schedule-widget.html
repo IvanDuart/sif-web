@@ -84,17 +84,19 @@
         </div>
       }
 
-      <tui-textfield class="mt-2 w-full">
-        <label tuiLabel for="quickScheduleDate">{{ t('tenant_dashboard.other_date') }}</label>
-        <input
-          id="quickScheduleDate"
-          tuiInputDate
-          [min]="today"
-          [ngModel]="customDay()"
-          (ngModelChange)="pickCustomDay($event)"
-        />
-        <tui-calendar *tuiDropdown />
-      </tui-textfield>
+      <label tuiLabel for="quickScheduleDate" class="mt-2 w-full">
+        <span>{{ t('tenant_dashboard.other_date') }}</span>
+        <tui-textfield>
+          <input
+            id="quickScheduleDate"
+            tuiInputDate
+            [min]="today"
+            [ngModel]="customDay()"
+            (ngModelChange)="pickCustomDay($event)"
+          />
+          <tui-calendar *tuiDropdown />
+        </tui-textfield>
+      </label>
     </div>
 
     <!-- ── Paciente ─────────────────────────────────────────────────── -->
@@ -220,19 +222,21 @@
 
     <!-- ── Nota del paciente (solo al pedir cita) ──────────────────────── -->
     @if (selfRequest()) {
-      <label for="quickScheduleNotes" class="mb-2 mt-5 block text-xs text-surface-500">{{ t('my_appointments.notes_optional') }}</label>
-      <tui-textfield class="w-full" [tuiTextfieldCleaner]="false">
-        <textarea
-          id="quickScheduleNotes"
-          tuiTextarea
-          [min]="2"
-          [max]="5"
-          maxlength="500"
-          [ngModel]="notes()"
-          (ngModelChange)="notes.set($event)"
-          [placeholder]="t('my_appointments.notes_placeholder')"
-        ></textarea>
-      </tui-textfield>
+      <label tuiLabel for="quickScheduleNotes" class="mb-2 mt-5 w-full">
+        <span>{{ t('my_appointments.notes_optional') }}</span>
+        <tui-textfield [tuiTextfieldCleaner]="false">
+          <textarea
+            id="quickScheduleNotes"
+            tuiTextarea
+            [min]="2"
+            [max]="5"
+            maxlength="500"
+            [ngModel]="notes()"
+            (ngModelChange)="notes.set($event)"
+            [placeholder]="t('my_appointments.notes_placeholder')"
+          ></textarea>
+        </tui-textfield>
+      </label>
       <p class="mt-2 text-xs text-surface-400">{{ t('my_appointments.request_hint') }}</p>
     }
 
@@ -241,7 +245,6 @@
       <button
         tuiButton
         appearance="primary"
-        size="m"
         type="button"
         [disabled]="!canSubmit() || saving()"
         (click)="submit()"

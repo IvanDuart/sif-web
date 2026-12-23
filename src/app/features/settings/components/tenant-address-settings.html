@@ -25,32 +25,40 @@
       </div>
     } @else {
       <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-        <tui-textfield tuiChevron>
-          <label tuiLabel for="addressCountry">{{ t('settings.address_country') }}</label>
-          <input id="addressCountry" data-mascot-field="tenant-profile.countryDisplay" tuiComboBox [(ngModel)]="countryDisplay" (ngModelChange)="onCountryChange()" [disabled]="geoError()" />
-          <tui-data-list-wrapper *tuiDropdown [items]="countryLabels() | tuiFilterByInput" />
-        </tui-textfield>
+        <label tuiLabel for="addressCountry">
+          <span>{{ t('settings.address_country') }}</span>
+          <tui-textfield tuiChevron>
+            <input id="addressCountry" data-mascot-field="tenant-profile.countryDisplay" tuiComboBox [(ngModel)]="countryDisplay" (ngModelChange)="onCountryChange()" [disabled]="geoError()" />
+            <tui-data-list-wrapper *tuiDropdown [items]="countryLabels() | tuiFilterByInput" />
+          </tui-textfield>
+        </label>
 
-        <tui-textfield tuiChevron>
-          <label tuiLabel for="addressState">{{ t('settings.address_state') }}</label>
-          <input id="addressState" data-mascot-field="tenant-profile.stateDisplay" tuiComboBox [(ngModel)]="stateDisplay" (ngModelChange)="onStateChange()" [disabled]="geoError() || !countryDisplay" />
-          <tui-data-list-wrapper *tuiDropdown [items]="stateLabels() | tuiFilterByInput" />
-        </tui-textfield>
+        <label tuiLabel for="addressState">
+          <span>{{ t('settings.address_state') }}</span>
+          <tui-textfield tuiChevron>
+            <input id="addressState" data-mascot-field="tenant-profile.stateDisplay" tuiComboBox [(ngModel)]="stateDisplay" (ngModelChange)="onStateChange()" [disabled]="geoError() || !countryDisplay" />
+            <tui-data-list-wrapper *tuiDropdown [items]="stateLabels() | tuiFilterByInput" />
+          </tui-textfield>
+        </label>
 
-        <tui-textfield tuiChevron>
-          <label tuiLabel for="addressCity">{{ t('settings.address_city') }}</label>
-          <input id="addressCity" data-mascot-field="tenant-profile.cityDisplay" tuiComboBox [(ngModel)]="cityDisplay" (focus)="loadCitiesIfNeeded()" [disabled]="geoError() || !stateDisplay" />
-          <tui-data-list-wrapper *tuiDropdown [items]="cityLabels() | tuiFilterByInput" />
-        </tui-textfield>
+        <label tuiLabel for="addressCity">
+          <span>{{ t('settings.address_city') }}</span>
+          <tui-textfield tuiChevron>
+            <input id="addressCity" data-mascot-field="tenant-profile.cityDisplay" tuiComboBox [(ngModel)]="cityDisplay" (focus)="loadCitiesIfNeeded()" [disabled]="geoError() || !stateDisplay" />
+            <tui-data-list-wrapper *tuiDropdown [items]="cityLabels() | tuiFilterByInput" />
+          </tui-textfield>
+        </label>
       </div>
 
-      <tui-textfield class="mt-5 w-full">
-        <label tuiLabel for="addressStreet">{{ t('settings.address_street') }}</label>
-        <input id="addressStreet" data-mascot-field="tenant-profile.address" tuiInput [(ngModel)]="address" placeholder="C/ Mayor 1, 07001 Palma" />
-      </tui-textfield>
+      <label tuiLabel for="addressStreet" class="mt-5 w-full">
+        <span>{{ t('settings.address_street') }}</span>
+        <tui-textfield>
+          <input id="addressStreet" data-mascot-field="tenant-profile.address" tuiInput [(ngModel)]="address" placeholder="C/ Mayor 1, 07001 Palma" />
+        </tui-textfield>
+      </label>
 
       <div class="mt-6 flex justify-end border-t border-line pt-5">
-        <button tuiButton appearance="primary" size="m" type="button" data-mascot-submit="tenant-profile" [disabled]="saving()" (click)="save()">
+        <button tuiButton appearance="primary" type="button" data-mascot-submit="tenant-profile" [disabled]="saving()" (click)="save()">
           @if (saving()) {
             <i class="fa-solid fa-spinner fa-spin mr-1.5" aria-hidden="true"></i>
           } @else {

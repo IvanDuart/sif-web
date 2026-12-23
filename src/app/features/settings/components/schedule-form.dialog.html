@@ -1,29 +1,33 @@
 <div *transloco="let t" class="w-full">
   <form [formGroup]="form" (ngSubmit)="save()" class="flex flex-col gap-4 mt-2">
-    <tui-textfield class="w-full">
-      <label tuiLabel for="scheduleName">{{ t('schedule_settings.name') }}</label>
-      <input id="scheduleName" tuiInput formControlName="name" />
-    </tui-textfield>
+    <label tuiLabel for="scheduleName" class="w-full">
+      <span>{{ t('schedule_settings.name') }}</span>
+      <tui-textfield>
+        <input id="scheduleName" tuiInput formControlName="name" />
+      </tui-textfield>
+    </label>
 
-    <tui-textfield class="w-full">
-      <label tuiLabel for="scheduleColor">{{ t('schedule_settings.color') }}</label>
-      <input
-        id="scheduleColor"
-        list="scheduleColors"
-        placeholder="#2F5D4F"
-        tuiInputColor
-        formControlName="color" />
-      <datalist id="scheduleColors">
-        <option value="#6B54C4"></option>
-        <option value="#C43D3D"></option>
-        <option value="#12957A"></option>
-        <option value="#B07D08"></option>
-        <option value="#2F6FB8"></option>
-        <option value="#3F8A2C"></option>
-        <option value="#C7537F"></option>
-        <option value="#2A8FB0"></option>
-      </datalist>
-    </tui-textfield>
+    <label tuiLabel for="scheduleColor" class="w-full">
+      <span>{{ t('schedule_settings.color') }}</span>
+      <tui-textfield>
+        <input
+          id="scheduleColor"
+          list="scheduleColors"
+          placeholder="#2F5D4F"
+          tuiInputColor
+          formControlName="color" />
+        <datalist id="scheduleColors">
+          <option value="#6B54C4"></option>
+          <option value="#C43D3D"></option>
+          <option value="#12957A"></option>
+          <option value="#B07D08"></option>
+          <option value="#2F6FB8"></option>
+          <option value="#3F8A2C"></option>
+          <option value="#C7537F"></option>
+          <option value="#2A8FB0"></option>
+        </datalist>
+      </tui-textfield>
+    </label>
 
     <div class="border-t border-line pt-4">
       <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -48,19 +52,25 @@
             [formGroupName]="i"
             [attr.data-mascot-row]="'details.' + i"
             class="grid grid-cols-1 items-end gap-3 rounded-md border border-line bg-surface-50 p-3 dark:bg-surface-800 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
-            <tui-textfield tuiChevron>
-              <label tuiLabel [attr.for]="'scheduleDay' + i">{{ t('schedule_settings.day') }}</label>
-              <input [attr.id]="'scheduleDay' + i" tuiComboBox formControlName="dayOfWeek" />
-              <tui-data-list-wrapper *tuiDropdown [items]="dayLabels() | tuiFilterByInput" />
-            </tui-textfield>
-            <tui-textfield>
-              <label tuiLabel [attr.for]="'scheduleStartTime' + i">{{ t('schedule_settings.start_time') }}</label>
-              <input [attr.id]="'scheduleStartTime' + i" tuiInputTime formControlName="startTime" />
-            </tui-textfield>
-            <tui-textfield>
-              <label tuiLabel [attr.for]="'scheduleEndTime' + i">{{ t('schedule_settings.end_time') }}</label>
-              <input [attr.id]="'scheduleEndTime' + i" tuiInputTime formControlName="endTime" />
-            </tui-textfield>
+            <label tuiLabel [attr.for]="'scheduleDay' + i">
+              <span>{{ t('schedule_settings.day') }}</span>
+              <tui-textfield tuiChevron>
+                <input [attr.id]="'scheduleDay' + i" tuiComboBox formControlName="dayOfWeek" />
+                <tui-data-list-wrapper *tuiDropdown [items]="dayLabels() | tuiFilterByInput" />
+              </tui-textfield>
+            </label>
+            <label tuiLabel [attr.for]="'scheduleStartTime' + i">
+              <span>{{ t('schedule_settings.start_time') }}</span>
+              <tui-textfield>
+                <input [attr.id]="'scheduleStartTime' + i" tuiInputTime formControlName="startTime" />
+              </tui-textfield>
+            </label>
+            <label tuiLabel [attr.for]="'scheduleEndTime' + i">
+              <span>{{ t('schedule_settings.end_time') }}</span>
+              <tui-textfield>
+                <input [attr.id]="'scheduleEndTime' + i" tuiInputTime formControlName="endTime" />
+              </tui-textfield>
+            </label>
             <button
               tuiIconButton
               appearance="flat"
@@ -82,10 +92,10 @@
     </div>
 
     <div class="flex justify-end gap-2 mt-4 pt-4 border-t border-line">
-      <button tuiButton appearance="secondary" size="m" type="button" (click)="context.$implicit.complete()">
+      <button tuiButton appearance="secondary" type="button" (click)="context.$implicit.complete()">
         {{ t('common.cancel') }}
       </button>
-      <button tuiButton size="m" type="submit" data-mascot-submit="schedule" [disabled]="form.invalid || saving()">
+      <button tuiButton type="submit" data-mascot-submit="schedule" [disabled]="form.invalid || saving()">
         @if (saving()) {
           <i class="fa-solid fa-spinner fa-spin mr-1.5" aria-hidden="true"></i>
         }

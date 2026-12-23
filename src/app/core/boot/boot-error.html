@@ -21,14 +21,14 @@
 
     <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
       @if (noTenant()) {
-        <button tuiButton type="button" size="m" (click)="logout()">
+        <button tuiButton type="button" (click)="logout()">
           {{ t('boot.logout') }}
         </button>
       } @else {
-        <button tuiButton type="button" appearance="secondary" size="m" (click)="logout()">
+        <button tuiButton type="button" appearance="secondary" (click)="logout()">
           {{ t('boot.logout') }}
         </button>
-        <button tuiButton type="button" size="m" [loading]="boot.retrying()" (click)="retry()">
+        <button tuiButton type="button" [loading]="boot.retrying()" (click)="retry()">
           {{ t('boot.retry') }}
         </button>
       }

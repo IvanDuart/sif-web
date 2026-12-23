@@ -8,35 +8,45 @@
 
   <!-- Filtros -->
   <form class="data-card grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" (ngSubmit)="search()">
-    <tui-textfield tuiChevron [stringify]="entityStringify" [tuiTextfieldCleaner]="false">
-      <label tuiLabel for="auditEntity">{{ t('audit.filter_entity') }}</label>
-      <input id="auditEntity" name="entity" tuiSelect [(ngModel)]="entity" />
-      <tui-data-list-wrapper *tuiDropdown [items]="entityItems" />
-    </tui-textfield>
-    <tui-textfield tuiChevron [stringify]="actionStringify" [tuiTextfieldCleaner]="false">
-      <label tuiLabel for="auditAction">{{ t('audit.filter_action') }}</label>
-      <input id="auditAction" name="action" tuiSelect [(ngModel)]="action" />
-      <tui-data-list-wrapper *tuiDropdown [items]="actionItems" />
-    </tui-textfield>
-    <tui-textfield>
-      <label tuiLabel for="auditActor">{{ t('audit.filter_actor') }}</label>
-      <input id="auditActor" name="actor" type="search" tuiInput [(ngModel)]="actor" [placeholder]="t('audit.filter_actor_placeholder')" />
-    </tui-textfield>
-    <tui-textfield>
-      <label tuiLabel for="auditFrom">{{ t('audit.filter_from') }}</label>
-      <input id="auditFrom" name="from" tuiInputDate [(ngModel)]="from" />
-      <tui-calendar *tuiDropdown />
-    </tui-textfield>
-    <tui-textfield>
-      <label tuiLabel for="auditTo">{{ t('audit.filter_to') }}</label>
-      <input id="auditTo" name="to" tuiInputDate [(ngModel)]="to" />
-      <tui-calendar *tuiDropdown />
-    </tui-textfield>
+    <label tuiLabel for="auditEntity">
+      <span>{{ t('audit.filter_entity') }}</span>
+      <tui-textfield tuiChevron [stringify]="entityStringify" [tuiTextfieldCleaner]="false">
+        <input id="auditEntity" name="entity" tuiSelect [(ngModel)]="entity" />
+        <tui-data-list-wrapper *tuiDropdown [items]="entityItems" />
+      </tui-textfield>
+    </label>
+    <label tuiLabel for="auditAction">
+      <span>{{ t('audit.filter_action') }}</span>
+      <tui-textfield tuiChevron [stringify]="actionStringify" [tuiTextfieldCleaner]="false">
+        <input id="auditAction" name="action" tuiSelect [(ngModel)]="action" />
+        <tui-data-list-wrapper *tuiDropdown [items]="actionItems" />
+      </tui-textfield>
+    </label>
+    <label tuiLabel for="auditActor">
+      <span>{{ t('audit.filter_actor') }}</span>
+      <tui-textfield>
+        <input id="auditActor" name="actor" type="search" tuiInput [(ngModel)]="actor" [placeholder]="t('audit.filter_actor_placeholder')" />
+      </tui-textfield>
+    </label>
+    <label tuiLabel for="auditFrom">
+      <span>{{ t('audit.filter_from') }}</span>
+      <tui-textfield>
+        <input id="auditFrom" name="from" tuiInputDate [(ngModel)]="from" />
+        <tui-calendar *tuiDropdown />
+      </tui-textfield>
+    </label>
+    <label tuiLabel for="auditTo">
+      <span>{{ t('audit.filter_to') }}</span>
+      <tui-textfield>
+        <input id="auditTo" name="to" tuiInputDate [(ngModel)]="to" />
+        <tui-calendar *tuiDropdown />
+      </tui-textfield>
+    </label>
     <div class="flex items-end gap-2">
-      <button type="submit" tuiButton appearance="primary" size="m">
+      <button type="submit" tuiButton appearance="primary">
         <i class="fa-solid fa-magnifying-glass mr-1" aria-hidden="true"></i>{{ t('audit.search') }}
       </button>
-      <button type="button" tuiButton appearance="flat" size="m" (click)="clearFilters()">{{ t('audit.clear') }}</button>
+      <button type="button" tuiButton appearance="flat" (click)="clearFilters()">{{ t('audit.clear') }}</button>
     </div>
   </form>
 
@@ -45,7 +55,7 @@
   } @else if (loadError()) {
     <div class="data-card flex flex-col items-start gap-3">
       <p class="text-sm text-surface-600 dark:text-surface-300">{{ t('audit.load_error') }}</p>
-      <button type="button" tuiButton appearance="secondary" size="m" (click)="search()">
+      <button type="button" tuiButton appearance="secondary" (click)="search()">
         <i class="fa-solid fa-rotate-right mr-1" aria-hidden="true"></i>{{ t('common.retry') }}
       </button>
     </div>
@@ -102,7 +112,7 @@
       }
     </ul>
     @if (hasMore()) {
-      <button type="button" tuiButton appearance="secondary" size="m" class="w-full" [disabled]="loadingMore()" (click)="loadMore()">
+      <button type="button" tuiButton appearance="secondary" class="w-full" [disabled]="loadingMore()" (click)="loadMore()">
         {{ loadingMore() ? t('common.loading') : t('audit.load_more') }}
       </button>
     }

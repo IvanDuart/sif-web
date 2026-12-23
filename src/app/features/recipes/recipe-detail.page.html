@@ -66,7 +66,7 @@
             <!-- Instanciar y clonar son del profesional: el paciente llega aquí
                  desde «Ver receta» de su dieta y sólo la consulta. -->
             @if (canManage()) {
-              <button type="button" tuiButton appearance="secondary" size="m" data-mascot-open="recipe-instantiate" (click)="instantiate()">
+              <button type="button" tuiButton appearance="secondary" data-mascot-open="recipe-instantiate" (click)="instantiate()">
                 <i class="fa-solid fa-utensils mr-1" aria-hidden="true"></i>
                 {{ t('recipes.instantiate') }}
               </button>
@@ -77,7 +77,6 @@
                 type="button"
                 tuiButton
                 appearance="primary"
-                size="m"
                 [disabled]="cloning()"
                 (click)="cloneRecipe()"
               >
@@ -91,11 +90,11 @@
             }
 
             @if (canEdit()) {
-              <button type="button" tuiButton appearance="secondary" size="m" (click)="edit()">
+              <button type="button" tuiButton appearance="secondary" (click)="edit()">
                 <i class="fa-solid fa-pen mr-1" aria-hidden="true"></i>
                 {{ t('common.edit') }}
               </button>
-              <button type="button" tuiButton appearance="secondary" size="m" class="text-err-text" (click)="deleteRecipe()">
+              <button type="button" tuiButton appearance="secondary" class="text-err-text" (click)="deleteRecipe()">
                 <i class="fa-solid fa-trash mr-1" aria-hidden="true"></i>
                 {{ t('common.delete') }}
               </button>

@@ -20,7 +20,7 @@
             [description]="canWrite() ? t('my_chat.empty_desc') : t('chat.patient_read_only_notice')"
           />
           @if (canWrite()) {
-            <button type="button" tuiButton appearance="primary" size="m" class="mb-6" [loading]="creating()" (click)="startConversation()">
+            <button type="button" tuiButton appearance="primary" class="mb-6" [loading]="creating()" (click)="startConversation()">
               <i class="fa-solid fa-pen mr-2" aria-hidden="true"></i>
               {{ t('my_chat.write') }}
             </button>

@@ -133,15 +133,17 @@ interface SelectOption {
       }
 
       @if (data.staff) {
-        <tui-textfield class="w-full" tuiChevron [stringify]="stringifyOption" [tuiTextfieldCleaner]="false">
-          <label tuiLabel for="wlNutritionist">{{ t('waitlist.field_nutritionist') }}</label>
-          <input
-            id="wlNutritionist"
-            tuiSelect
-            [ngModel]="selectedNutritionist()"
-            (ngModelChange)="nutritionistId.set($event?.id ?? null)" />
-          <tui-data-list-wrapper *tuiDropdown [items]="nutritionistOptions()" />
-        </tui-textfield>
+        <label tuiLabel for="wlNutritionist" class="w-full">
+          <span>{{ t('waitlist.field_nutritionist') }}</span>
+          <tui-textfield tuiChevron [stringify]="stringifyOption" [tuiTextfieldCleaner]="false">
+            <input
+              id="wlNutritionist"
+              tuiSelect
+              [ngModel]="selectedNutritionist()"
+              (ngModelChange)="nutritionistId.set($event?.id ?? null)" />
+            <tui-data-list-wrapper *tuiDropdown [items]="nutritionistOptions()" />
+          </tui-textfield>
+        </label>
       } @else if (data.knownNutritionist; as known) {
         <label class="flex items-center gap-2 text-sm">
           <input type="checkbox" tuiCheckbox [ngModel]="!!nutritionistId()" (ngModelChange)="toggleOwnNutritionist(known.id)" />
@@ -168,58 +170,70 @@ interface SelectOption {
       </fieldset>
 
       <div class="grid grid-cols-2 gap-3">
-        <tui-textfield class="w-full">
-          <label tuiLabel for="wlTimeFrom">{{ t('waitlist.field_time_from') }}</label>
-          <input id="wlTimeFrom" tuiInputTime [ngModel]="timeFrom()" (ngModelChange)="timeFrom.set($event)" />
-        </tui-textfield>
-        <tui-textfield class="w-full">
-          <label tuiLabel for="wlTimeTo">{{ t('waitlist.field_time_to') }}</label>
-          <input id="wlTimeTo" tuiInputTime [ngModel]="timeTo()" (ngModelChange)="timeTo.set($event)" />
-        </tui-textfield>
-        <tui-textfield class="w-full">
-          <label tuiLabel for="wlFrom">{{ t('waitlist.field_available_from') }}</label>
-          <input id="wlFrom" tuiInputDate [ngModel]="availableFrom()" (ngModelChange)="availableFrom.set($event)" />
-          <tui-calendar *tuiDropdown />
-        </tui-textfield>
-        <tui-textfield class="w-full">
-          <label tuiLabel for="wlUntil">{{ t('waitlist.field_available_until') }}</label>
-          <input id="wlUntil" tuiInputDate [ngModel]="availableUntil()" (ngModelChange)="availableUntil.set($event)" />
-          <tui-calendar *tuiDropdown />
-        </tui-textfield>
+        <label tuiLabel for="wlTimeFrom" class="w-full">
+          <span>{{ t('waitlist.field_time_from') }}</span>
+          <tui-textfield>
+            <input id="wlTimeFrom" tuiInputTime [ngModel]="timeFrom()" (ngModelChange)="timeFrom.set($event)" />
+          </tui-textfield>
+        </label>
+        <label tuiLabel for="wlTimeTo" class="w-full">
+          <span>{{ t('waitlist.field_time_to') }}</span>
+          <tui-textfield>
+            <input id="wlTimeTo" tuiInputTime [ngModel]="timeTo()" (ngModelChange)="timeTo.set($event)" />
+          </tui-textfield>
+        </label>
+        <label tuiLabel for="wlFrom" class="w-full">
+          <span>{{ t('waitlist.field_available_from') }}</span>
+          <tui-textfield>
+            <input id="wlFrom" tuiInputDate [ngModel]="availableFrom()" (ngModelChange)="availableFrom.set($event)" />
+            <tui-calendar *tuiDropdown />
+          </tui-textfield>
+        </label>
+        <label tuiLabel for="wlUntil" class="w-full">
+          <span>{{ t('waitlist.field_available_until') }}</span>
+          <tui-textfield>
+            <input id="wlUntil" tuiInputDate [ngModel]="availableUntil()" (ngModelChange)="availableUntil.set($event)" />
+            <tui-calendar *tuiDropdown />
+          </tui-textfield>
+        </label>
       </div>
 
       @if (appointmentOptions().length > 0) {
         <div class="flex flex-col gap-1.5">
-          <tui-textfield class="w-full" tuiChevron [stringify]="stringifyOption" [tuiTextfieldCleaner]="false">
-            <label tuiLabel for="wlAppointment">{{ t('waitlist.field_appointment') }}</label>
-            <input
-              id="wlAppointment"
-              tuiSelect
-              [ngModel]="selectedAppointment()"
-              (ngModelChange)="appointmentId.set($event?.id ?? null)" />
-            <tui-data-list-wrapper *tuiDropdown [items]="appointmentSelectOptions()" />
-          </tui-textfield>
+          <label tuiLabel for="wlAppointment" class="w-full">
+            <span>{{ t('waitlist.field_appointment') }}</span>
+            <tui-textfield tuiChevron [stringify]="stringifyOption" [tuiTextfieldCleaner]="false">
+              <input
+                id="wlAppointment"
+                tuiSelect
+                [ngModel]="selectedAppointment()"
+                (ngModelChange)="appointmentId.set($event?.id ?? null)" />
+              <tui-data-list-wrapper *tuiDropdown [items]="appointmentSelectOptions()" />
+            </tui-textfield>
+          </label>
           <p class="text-xs text-surface-400">{{ t('waitlist.appointment_hint') }}</p>
         </div>
       }
 
-      <tui-textfield class="w-full">
-        <label tuiLabel for="wlNotes">{{ t('waitlist.field_notes') }}</label>
-        <textarea
-          id="wlNotes"
-          tuiTextarea
-          [minRows]="2"
-          maxlength="2000"
-          [ngModel]="notes()"
-          (ngModelChange)="notes.set($event ?? '')"></textarea>
-      </tui-textfield>
+      <label tuiLabel for="wlNotes" class="w-full">
+        <span>{{ t('waitlist.field_notes') }}</span>
+        <tui-textfield>
+          <textarea
+            id="wlNotes"
+            tuiTextarea
+            [minRows]="2"
+            maxlength="2000"
+            [ngModel]="notes()"
+            (ngModelChange)="notes.set($event ?? '')"></textarea>
+        </tui-textfield>
+      </label>
 
       @if (error()) {
         <p class="text-sm text-[color:var(--err)]" role="alert">{{ error() }}</p>
       }
 
       <div class="flex flex-wrap items-center gap-3 border-t border-line pt-4">
-        <button tuiButton type="button" appearance="primary" size="m" [disabled]="!!blockingReason() || saving()" (click)="save()">
+        <button tuiButton type="button" appearance="primary" [disabled]="!!blockingReason() || saving()" (click)="save()">
           {{ saving() ? t('common.loading') : (isEdit ? t('common.save') : t('waitlist.join')) }}
         </button>
         @if (blockingReason()) {

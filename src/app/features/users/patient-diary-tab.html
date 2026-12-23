@@ -10,16 +10,16 @@
         }
       </div>
       <div class="flex flex-wrap items-end gap-2" [attr.aria-busy]="loading()">
-        <label class="flex w-[170px] flex-col gap-1">
-          <span class="text-[12px] font-medium text-surface-500">{{ t('diary.from') }}</span>
-          <tui-textfield tuiTextfieldSize="s">
+        <label tuiLabel class="w-[170px]">
+          <span>{{ t('diary.from') }}</span>
+          <tui-textfield>
             <input tuiInputDate [max]="toDay()" [ngModel]="fromDay()" (ngModelChange)="fromDay.set($event)" />
             <tui-calendar *tuiDropdown />
           </tui-textfield>
         </label>
-        <label class="flex w-[170px] flex-col gap-1">
-          <span class="text-[12px] font-medium text-surface-500">{{ t('diary.to') }}</span>
-          <tui-textfield tuiTextfieldSize="s">
+        <label tuiLabel class="w-[170px]">
+          <span>{{ t('diary.to') }}</span>
+          <tui-textfield>
             <input tuiInputDate [min]="fromDay()" [ngModel]="toDay()" (ngModelChange)="toDay.set($event)" />
             <tui-calendar *tuiDropdown />
           </tui-textfield>

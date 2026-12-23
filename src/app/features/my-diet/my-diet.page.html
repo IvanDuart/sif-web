@@ -21,12 +21,12 @@
 
     <div class="flex shrink-0 flex-wrap items-center gap-2">
     <!-- Historial de dietas (el diario tiene su propio destino en el menú). -->
-    <a tuiButton appearance="flat" size="m" routerLink="/my-diet/history">
+    <a tuiButton appearance="flat" routerLink="/my-diet/history">
       <i class="fa-solid fa-clock-rotate-left mr-2" aria-hidden="true"></i>
       {{ t('my_diet.history') }}
     </a>
     @if (menu()) {
-      <button type="button" tuiButton appearance="secondary" size="m" [loading]="downloadingPdf()" (click)="downloadPdf()">
+      <button type="button" tuiButton appearance="secondary" [loading]="downloadingPdf()" (click)="downloadPdf()">
         <i class="fa-solid fa-file-pdf mr-2" aria-hidden="true"></i>
         {{ t('my_diet.download_pdf') }}
       </button>
@@ -40,7 +40,6 @@
         type="button"
         tuiButton
         appearance="secondary"
-        size="m"
         [loading]="generatingList()"
         [disabled]="readOnly()"
         [tuiDropdown]="supermarketDropdown"
@@ -157,7 +156,7 @@
                   }
 
                   <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
-                    <tui-textfield tuiTextfieldSize="m" [tuiTextfieldCleaner]="false">
+                    <tui-textfield [tuiTextfieldCleaner]="false">
                       <textarea
                         tuiTextarea
                         [min]="2"

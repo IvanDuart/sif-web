@@ -26,7 +26,6 @@
         *appIfPermission="'MANAGE_USER'"
         tuiButton
         appearance="secondary"
-        size="m"
         type="button"
         (click)="openRevoked()"
       >
@@ -37,7 +36,6 @@
         *appIfPermission="'INVITE_USER'"
         tuiButton
         appearance="primary"
-        size="m"
         type="button"
         (click)="showInviteDialog()"
       >
@@ -53,7 +51,7 @@
       <input tuiInput type="search" [formControl]="searchControl" [placeholder]="t('staff.search_placeholder')" [attr.aria-label]="t('staff.search_placeholder')" />
     </tui-textfield>
 
-    <tui-segmented
+    <tui-segmented size="m"
       [activeItemIndex]="filterIndex()"
       (activeItemIndexChange)="setStatusFilterIndex($event)"
     >

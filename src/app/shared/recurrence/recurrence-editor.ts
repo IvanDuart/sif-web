@@ -79,19 +79,21 @@ const FREQUENCIES: readonly RecurrenceFrequency[] = ['DAILY', 'WEEKLY', 'MONTHLY
 
       <!-- Intervalo -->
       <div class="flex items-center gap-3">
-        <tui-textfield class="w-28">
-          <label tuiLabel [for]="idPrefix() + 'Interval'">{{ t('recurrence.every') }}</label>
-          <input
-            [id]="idPrefix() + 'Interval'"
-            tuiInput
-            type="number"
-            min="1"
-            [max]="maxInterval"
-            step="1"
-            class="tabular-nums"
-            [ngModel]="value().interval"
-            (ngModelChange)="setInterval($event)" />
-        </tui-textfield>
+        <label tuiLabel [for]="idPrefix() + 'Interval'" class="w-28">
+          <span>{{ t('recurrence.every') }}</span>
+          <tui-textfield>
+            <input
+              [id]="idPrefix() + 'Interval'"
+              tuiInput
+              type="number"
+              min="1"
+              [max]="maxInterval"
+              step="1"
+              class="tabular-nums"
+              [ngModel]="value().interval"
+              (ngModelChange)="setInterval($event)" />
+          </tui-textfield>
+        </label>
         <span class="text-sm text-surface-700 dark:text-surface-200">{{ unitLabel() }}</span>
       </div>
 
@@ -172,32 +174,36 @@ const FREQUENCIES: readonly RecurrenceFrequency[] = ['DAILY', 'WEEKLY', 'MONTHLY
         </div>
 
         @if (value().endType === 'UNTIL') {
-          <tui-textfield class="w-full sm:max-w-[14rem]">
-            <label tuiLabel [for]="idPrefix() + 'Until'">{{ t('recurrence.until_label') }}</label>
-            <input
-              [id]="idPrefix() + 'Until'"
-              tuiInputDate
-              [ngModel]="untilDay()"
-              (ngModelChange)="setUntil($event)" />
-            <tui-calendar *tuiDropdown />
-          </tui-textfield>
+          <label tuiLabel [for]="idPrefix() + 'Until'" class="w-full sm:max-w-[14rem]">
+            <span>{{ t('recurrence.until_label') }}</span>
+            <tui-textfield>
+              <input
+                [id]="idPrefix() + 'Until'"
+                tuiInputDate
+                [ngModel]="untilDay()"
+                (ngModelChange)="setUntil($event)" />
+              <tui-calendar *tuiDropdown />
+            </tui-textfield>
+          </label>
         }
 
         @if (value().endType === 'COUNT') {
           <div class="flex items-center gap-3">
-            <tui-textfield class="w-28">
-              <label tuiLabel [for]="idPrefix() + 'Count'">{{ t('recurrence.count_label') }}</label>
-              <input
-                [id]="idPrefix() + 'Count'"
-                tuiInput
-                type="number"
-                [min]="minCount"
-                [max]="maxCount()"
-                step="1"
-                class="tabular-nums"
-                [ngModel]="value().count"
-                (ngModelChange)="setCount($event)" />
-            </tui-textfield>
+            <label tuiLabel [for]="idPrefix() + 'Count'" class="w-28">
+              <span>{{ t('recurrence.count_label') }}</span>
+              <tui-textfield>
+                <input
+                  [id]="idPrefix() + 'Count'"
+                  tuiInput
+                  type="number"
+                  [min]="minCount"
+                  [max]="maxCount()"
+                  step="1"
+                  class="tabular-nums"
+                  [ngModel]="value().count"
+                  (ngModelChange)="setCount($event)" />
+              </tui-textfield>
+            </label>
             <span class="text-sm text-surface-700 dark:text-surface-200">
               {{ kind() === 'appointment' ? t('recurrence.count_unit_appointments') : t('recurrence.count_unit') }}
             </span>

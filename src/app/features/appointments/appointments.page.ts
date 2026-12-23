@@ -1295,7 +1295,9 @@ export default class AppointmentsPage implements OnInit, OnDestroy {
 
     this.modal.open<CreateEntryResult, CreateEntryDialogData>(CreateEntryDialog, {
       label: this.transloco.translate('calendar_notes.create_entry_title'),
-      size: null,
+      // Tres opciones en fila: la talla `s` (480 px) se queda corta para los
+      // tres botones; `m` es la de formularios cortos (Guía §6).
+      size: 'm',
       data: { startTime: prefilledDate }
     }).subscribe((result) => {
       if (result === 'APPOINTMENT') {

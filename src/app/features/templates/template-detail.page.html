@@ -24,14 +24,14 @@
         <div class="flex flex-wrap gap-2">
           <button
             *appIfPermission="'MANAGE_TEMPLATE'"
-            tuiButton appearance="secondary" size="m"
+            tuiButton appearance="secondary"
             (click)="duplicateTemplate()">
             <i class="fa-solid fa-clone mr-1" aria-hidden="true"></i>
             {{ t('templates.duplicate') }}
           </button>
           <button
             *appIfPermission="'INSTANTIATE_TEMPLATE'"
-            tuiButton appearance="primary" size="m"
+            tuiButton appearance="primary"
             (click)="instantiateTemplate()">
             <i class="fa-solid fa-user-plus mr-1" aria-hidden="true"></i>
             {{ t('templates.assign') }}

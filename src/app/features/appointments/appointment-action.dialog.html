@@ -49,22 +49,26 @@
     }
 
     <div class="flex gap-4">
-      <tui-textfield class="flex-1">
-         <label tuiLabel for="appointmentDate">{{ t('appointments.date') }}</label>
-         <input
-           tuiInputDate
-           id="appointmentDate"
-           formControlName="date" />
-         <tui-calendar *tuiDropdown />
-       </tui-textfield>
+      <label tuiLabel for="appointmentDate" class="flex-1">
+        <span>{{ t('appointments.date') }}</span>
+        <tui-textfield>
+           <input
+             tuiInputDate
+             id="appointmentDate"
+             formControlName="date" />
+           <tui-calendar *tuiDropdown />
+         </tui-textfield>
+      </label>
 
-       <tui-textfield class="flex-1">
-         <label tuiLabel for="appointmentTime">{{ t('appointments.time') }}</label>
-         <input
-           tuiInputTime
-           id="appointmentTime"
-           formControlName="time" />
-       </tui-textfield>
+       <label tuiLabel for="appointmentTime" class="flex-1">
+         <span>{{ t('appointments.time') }}</span>
+         <tui-textfield>
+           <input
+             tuiInputTime
+             id="appointmentTime"
+             formControlName="time" />
+         </tui-textfield>
+       </label>
      </div>
 
     @if (isHolidayDate()) {
@@ -76,27 +80,31 @@
     }
 
     @if (canManage()) {
-      <tui-textfield tuiChevron [stringify]="typeStringify">
-        <label tuiLabel for="rescheduleTypeId">{{ t('appointments.type') }}</label>
-        <input
-          id="rescheduleTypeId"
-          tuiComboBox
-          formControlName="typeId">
-        <tui-data-list-wrapper
-          *tuiDropdown
-          [items]="typeLabels() | tuiFilterByInput" />
-      </tui-textfield>
+      <label tuiLabel for="rescheduleTypeId">
+        <span>{{ t('appointments.type') }}</span>
+        <tui-textfield tuiChevron [stringify]="typeStringify">
+          <input
+            id="rescheduleTypeId"
+            tuiComboBox
+            formControlName="typeId">
+          <tui-data-list-wrapper
+            *tuiDropdown
+            [items]="typeLabels() | tuiFilterByInput" />
+        </tui-textfield>
+      </label>
     }
 
-    <tui-textfield class="w-full">
-      <label tuiLabel for="notes">{{ t('appointments.notes') }}</label>
-      <textarea
-        id="notes"
-        tuiTextarea
-        formControlName="notes"
-        rows="3">
-      </textarea>
-    </tui-textfield>
+    <label tuiLabel for="notes" class="w-full">
+      <span>{{ t('appointments.notes') }}</span>
+      <tui-textfield>
+        <textarea
+          id="notes"
+          tuiTextarea
+          formControlName="notes"
+          rows="3">
+        </textarea>
+      </tui-textfield>
+    </label>
 
     @if (error()) {
       <p class="mt-2 text-sm text-err-text" role="alert">{{ error() }}</p>
@@ -104,7 +112,7 @@
 
     <div class="flex flex-col sm:flex-row sm:flex-wrap justify-between items-stretch sm:items-center gap-4 mt-4 pt-4 border-t border-surface-200 dark:border-surface-700">
       @if (canManage()) {
-        <button type="button" tuiButton appearance="secondary-destructive" size="m" [disabled]="saving()" data-mascot-point="appointment-cancel" data-mascot-submit="appointment-status" (click)="confirmCancel()">
+        <button type="button" tuiButton appearance="secondary-destructive" [disabled]="saving()" data-mascot-point="appointment-cancel" data-mascot-submit="appointment-status" (click)="confirmCancel()">
           @if (saving()) {
             <i class="fa-solid fa-spinner fa-spin mr-1"></i>
           } @else {
@@ -113,7 +121,7 @@
           {{ t('appointments.cancel') }}
         </button>
         @if (canCancelFollowing()) {
-          <button type="button" tuiButton appearance="secondary-destructive" size="m" [disabled]="saving()" (click)="confirmCancelFollowing()">
+          <button type="button" tuiButton appearance="secondary-destructive" [disabled]="saving()" (click)="confirmCancelFollowing()">
             <i class="fa-solid fa-forward mr-1"></i>
             {{ t('appointments.series_cancel_following') }}
           </button>
@@ -122,7 +130,7 @@
 
       <div class="flex flex-wrap justify-end gap-2 sm:ml-auto">
         @if (appointment.status === 'PROPOSED' && canManage()) {
-          <button type="button" tuiButton appearance="secondary" size="m" [disabled]="saving()" (click)="approveProposal()">
+          <button type="button" tuiButton appearance="secondary" [disabled]="saving()" (click)="approveProposal()">
             @if (saving()) {
               <i class="fa-solid fa-spinner fa-spin mr-1"></i>
             } @else {
@@ -133,7 +141,7 @@
         }
 
         @if (canClose()) {
-          <button type="button" tuiButton appearance="secondary" size="m" [disabled]="saving()" data-mascot-point="appointment-attended" data-mascot-submit="appointment-status" (click)="markCompleted()">
+          <button type="button" tuiButton appearance="secondary" [disabled]="saving()" data-mascot-point="appointment-attended" data-mascot-submit="appointment-status" (click)="markCompleted()">
             @if (saving()) {
               <i class="fa-solid fa-spinner fa-spin mr-1"></i>
             } @else {
@@ -141,7 +149,7 @@
             }
             {{ t('appointments.attended') }}
           </button>
-          <button type="button" tuiButton appearance="secondary" size="m" [disabled]="saving()" data-mascot-point="appointment-no-show" data-mascot-submit="appointment-status" (click)="markNoShow()">
+          <button type="button" tuiButton appearance="secondary" [disabled]="saving()" data-mascot-point="appointment-no-show" data-mascot-submit="appointment-status" (click)="markNoShow()">
             @if (saving()) {
               <i class="fa-solid fa-spinner fa-spin mr-1"></i>
             } @else {
@@ -151,7 +159,7 @@
           </button>
         }
 
-        <button type="submit" tuiButton size="m" [disabled]="form.invalid || saving()">
+        <button type="submit" tuiButton [disabled]="form.invalid || saving()">
           @if (saving()) {
             <i class="fa-solid fa-spinner fa-spin mr-1"></i>
           } @else {

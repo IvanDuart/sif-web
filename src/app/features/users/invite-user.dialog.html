@@ -1,26 +1,32 @@
 <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4 mt-2" *transloco="let t">
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
     <div>
-      <tui-textfield class="w-full">
-        <label tuiLabel for="firstName">{{ t('users.first_name') }}</label>
-        <input id="firstName" formControlName="firstName" tuiInput />
-      </tui-textfield>
+      <label tuiLabel for="firstName" class="w-full">
+        <span>{{ t('users.first_name') }}</span>
+        <tui-textfield>
+          <input id="firstName" formControlName="firstName" tuiInput />
+        </tui-textfield>
+      </label>
       <tui-error formControlName="firstName" />
     </div>
     <div>
-      <tui-textfield class="w-full">
-        <label tuiLabel for="lastName">{{ t('users.last_name') }}</label>
-        <input id="lastName" formControlName="lastName" tuiInput />
-      </tui-textfield>
+      <label tuiLabel for="lastName" class="w-full">
+        <span>{{ t('users.last_name') }}</span>
+        <tui-textfield>
+          <input id="lastName" formControlName="lastName" tuiInput />
+        </tui-textfield>
+      </label>
       <tui-error formControlName="lastName" />
     </div>
   </div>
 
   <div>
-    <tui-textfield class="w-full">
-      <label tuiLabel for="email">{{ t('users.email') }}</label>
-      <input id="email" type="email" formControlName="email" tuiInput />
-    </tui-textfield>
+    <label tuiLabel for="email" class="w-full">
+      <span>{{ t('users.email') }}</span>
+      <tui-textfield>
+        <input id="email" type="email" formControlName="email" tuiInput />
+      </tui-textfield>
+    </label>
     <tui-error formControlName="email" />
   </div>
 
@@ -28,40 +34,48 @@
 
   @if (lockedUserType !== 'PATIENT') {
     <div>
-      <tui-textfield class="w-full" tuiChevron [stringify]="roleStringify">
-        <label tuiLabel for="roleCode">{{ t('users.role') }}</label>
-        <input id="roleCode" formControlName="roleCode" tuiSelect />
-        <tui-data-list-wrapper *tuiDropdown [items]="roleValues()"></tui-data-list-wrapper>
-      </tui-textfield>
+      <label tuiLabel for="roleCode" class="w-full">
+        <span>{{ t('users.role') }}</span>
+        <tui-textfield tuiChevron [stringify]="roleStringify">
+          <input id="roleCode" formControlName="roleCode" tuiSelect />
+          <tui-data-list-wrapper *tuiDropdown [items]="roleValues()"></tui-data-list-wrapper>
+        </tui-textfield>
+      </label>
       <tui-error formControlName="roleCode" />
     </div>
   }
 
   @if (showClinicalFields()) {
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <tui-textfield class="w-full">
-        <label tuiLabel for="birthDate">{{ t('users.birth_date') }}</label>
-        <input id="birthDate" tuiInputDate formControlName="birthDate" />
-        <tui-calendar *tuiDropdown></tui-calendar>
-      </tui-textfield>
-      <div>
-        <tui-textfield class="w-full" [tuiTextfieldCleaner]="false">
-          <label tuiLabel for="heightCm">{{ t('users.height_cm') }}</label>
-          <input id="heightCm" type="number" formControlName="heightCm" min="50" max="250" step="0.1" tuiInput />
+      <label tuiLabel for="birthDate" class="w-full">
+        <span>{{ t('users.birth_date') }}</span>
+        <tui-textfield>
+          <input id="birthDate" tuiInputDate formControlName="birthDate" />
+          <tui-calendar *tuiDropdown></tui-calendar>
         </tui-textfield>
+      </label>
+      <div>
+        <label tuiLabel for="heightCm" class="w-full">
+          <span>{{ t('users.height_cm') }}</span>
+          <tui-textfield [tuiTextfieldCleaner]="false">
+            <input id="heightCm" type="number" formControlName="heightCm" min="50" max="250" step="0.1" tuiInput />
+          </tui-textfield>
+        </label>
         <tui-error formControlName="heightCm" />
       </div>
-      <tui-textfield class="w-full" tuiChevron [stringify]="genderStringify">
-        <label tuiLabel for="gender">{{ t('users.gender') }}</label>
-        <input id="gender" formControlName="gender" tuiSelect />
-        <tui-data-list-wrapper *tuiDropdown [items]="genderValues"></tui-data-list-wrapper>
-      </tui-textfield>
+      <label tuiLabel for="gender" class="w-full">
+        <span>{{ t('users.gender') }}</span>
+        <tui-textfield tuiChevron [stringify]="genderStringify">
+          <input id="gender" formControlName="gender" tuiSelect />
+          <tui-data-list-wrapper *tuiDropdown [items]="genderValues"></tui-data-list-wrapper>
+        </tui-textfield>
+      </label>
     </div>
   }
 
   <div class="flex justify-end gap-2 mt-4 pt-4 border-t border-surface-200 dark:border-surface-700">
-    <button type="button" tuiButton appearance="secondary" size="m" (click)="cancel()">{{ t('common.cancel') }}</button>
-    <button type="submit" tuiButton size="m" [disabled]="form.invalid || saving()">
+    <button type="button" tuiButton appearance="secondary" (click)="cancel()">{{ t('common.cancel') }}</button>
+    <button type="submit" tuiButton [disabled]="form.invalid || saving()">
       @if (saving()) {
         <i class="fa-solid fa-spinner fa-spin animate-spin mr-1"></i>
       }

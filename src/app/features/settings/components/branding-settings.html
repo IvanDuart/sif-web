@@ -7,7 +7,7 @@
   @if (loadError()) {
     <div class="data-card flex flex-col items-start gap-3" role="alert">
       <p class="text-sm text-surface-600 dark:text-surface-300">{{ t('settings.branding_load_error') }}</p>
-      <button type="button" tuiButton appearance="secondary" size="m" (click)="loadBranding()">
+      <button type="button" tuiButton appearance="secondary" (click)="loadBranding()">
         <i class="fa-solid fa-rotate-right mr-1" aria-hidden="true"></i>
         {{ t('common.retry') }}
       </button>
@@ -24,33 +24,39 @@
         <h2 class="mb-5 text-surface-900 dark:text-surface-0">{{ t('settings.general_settings') }}</h2>
 
         <div class="space-y-5">
-          <tui-textfield class="w-full">
-            <label tuiLabel for="primaryColor">{{ t('settings.primary_color') }}</label>
-            <input
-              id="primaryColor"
-              list="brandColors"
-              tuiInputColor
-              [(ngModel)]="preferences().primary_color"
-              placeholder="#059669" />
-            <datalist id="brandColors">
-              <option value="#2F5D4F"></option>
-              <option value="#059669"></option>
-              <option value="#4F46E5"></option>
-              <option value="#B04A06"></option>
-              <option value="#3C6E96"></option>
-            </datalist>
-          </tui-textfield>
+          <label tuiLabel for="primaryColor" class="w-full">
+            <span>{{ t('settings.primary_color') }}</span>
+            <tui-textfield>
+              <input
+                id="primaryColor"
+                list="brandColors"
+                tuiInputColor
+                [(ngModel)]="preferences().primary_color"
+                placeholder="#059669" />
+              <datalist id="brandColors">
+                <option value="#2F5D4F"></option>
+                <option value="#059669"></option>
+                <option value="#4F46E5"></option>
+                <option value="#B04A06"></option>
+                <option value="#3C6E96"></option>
+              </datalist>
+            </tui-textfield>
+          </label>
 
-          <tui-textfield class="w-full">
-            <label tuiLabel for="fromEmail">{{ t('settings.from_email') }}</label>
-            <input id="fromEmail" tuiInput [(ngModel)]="preferences().from_email" type="email" />
-          </tui-textfield>
+          <label tuiLabel for="fromEmail" class="w-full">
+            <span>{{ t('settings.from_email') }}</span>
+            <tui-textfield>
+              <input id="fromEmail" tuiInput [(ngModel)]="preferences().from_email" type="email" />
+            </tui-textfield>
+          </label>
 
-          <tui-textfield class="w-full" tuiChevron>
-            <label tuiLabel for="defaultLang">{{ t('settings.default_language') }}</label>
-            <input id="defaultLang" tuiComboBox [ngModel]="languageDisplay()" (ngModelChange)="languageDisplay.set($event)" />
-            <tui-data-list-wrapper *tuiDropdown [items]="languageLabels | tuiFilterByInput" />
-          </tui-textfield>
+          <label tuiLabel for="defaultLang" class="w-full">
+            <span>{{ t('settings.default_language') }}</span>
+            <tui-textfield tuiChevron>
+              <input id="defaultLang" tuiComboBox [ngModel]="languageDisplay()" (ngModelChange)="languageDisplay.set($event)" />
+              <tui-data-list-wrapper *tuiDropdown [items]="languageLabels | tuiFilterByInput" />
+            </tui-textfield>
+          </label>
         </div>
 
       </div>
@@ -66,17 +72,19 @@
           </div>
           @if (preferences().ai_enabled) {
             <div class="flex flex-col gap-1.5">
-              <tui-textfield class="w-full">
-                <label tuiLabel for="geminiKey">{{ t('settings.gemini_api_key') }}</label>
-                <input
-                  id="geminiKey"
-                  tuiInput
-                  [ngModel]="geminiApiKeyInput()"
-                  (ngModelChange)="geminiApiKeyInput.set($event)"
-                  type="password"
-                  [placeholder]="hasApiKey() ? t('settings.gemini_api_rotate_placeholder') : t('settings.gemini_api_placeholder')"
-                  aria-describedby="geminiKeyHelp" />
-              </tui-textfield>
+              <label tuiLabel for="geminiKey" class="w-full">
+                <span>{{ t('settings.gemini_api_key') }}</span>
+                <tui-textfield>
+                  <input
+                    id="geminiKey"
+                    tuiInput
+                    [ngModel]="geminiApiKeyInput()"
+                    (ngModelChange)="geminiApiKeyInput.set($event)"
+                    type="password"
+                    [placeholder]="hasApiKey() ? t('settings.gemini_api_rotate_placeholder') : t('settings.gemini_api_placeholder')"
+                    aria-describedby="geminiKeyHelp" />
+                </tui-textfield>
+              </label>
               <div class="flex flex-wrap items-center gap-2">
                 <span tuiBadge [appearance]="hasApiKey() ? 'positive' : 'neutral'">
                   {{ hasApiKey() ? t('settings.gemini_api_configured') : t('settings.gemini_api_missing') }}
@@ -162,15 +170,17 @@
       <div class="data-card">
         <h2 class="mb-1 text-surface-900 dark:text-surface-0">{{ t('settings.nutrient_display_section') }}</h2>
         <p class="text-xs text-surface-400 mb-5">{{ t('settings.nutrient_display_hint') }}</p>
-        <tui-textfield class="w-full" tuiChevron>
-          <label tuiLabel for="nutrientDisplayMode">{{ t('settings.nutrient_display_mode') }}</label>
-          <input
-            id="nutrientDisplayMode"
-            tuiComboBox
-            [ngModel]="nutrientDisplayModeDisplay()"
-            (ngModelChange)="onNutrientDisplayModeChange($event)" />
-          <tui-data-list-wrapper *tuiDropdown [items]="nutrientDisplayModeLabels | tuiFilterByInput" />
-        </tui-textfield>
+        <label tuiLabel for="nutrientDisplayMode" class="w-full">
+          <span>{{ t('settings.nutrient_display_mode') }}</span>
+          <tui-textfield tuiChevron>
+            <input
+              id="nutrientDisplayMode"
+              tuiComboBox
+              [ngModel]="nutrientDisplayModeDisplay()"
+              (ngModelChange)="onNutrientDisplayModeChange($event)" />
+            <tui-data-list-wrapper *tuiDropdown [items]="nutrientDisplayModeLabels | tuiFilterByInput" />
+          </tui-textfield>
+        </label>
       </div>
 
       <div class="data-card">
@@ -190,69 +200,77 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div class="flex flex-col gap-1.5">
-            <tui-textfield class="w-full">
-              <label tuiLabel for="attendanceTargetRate">{{ t('settings.attendance_target_rate') }}</label>
-              <input
-                id="attendanceTargetRate"
-                tuiInput
-                type="number"
-                min="0"
-                max="100"
-                step="1"
-                class="tabular-nums"
-                [ngModel]="targetRatePercent()"
-                (ngModelChange)="setTargetRatePercent($event)" />
-            </tui-textfield>
+            <label tuiLabel for="attendanceTargetRate" class="w-full">
+              <span>{{ t('settings.attendance_target_rate') }}</span>
+              <tui-textfield>
+                <input
+                  id="attendanceTargetRate"
+                  tuiInput
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="1"
+                  class="tabular-nums"
+                  [ngModel]="targetRatePercent()"
+                  (ngModelChange)="setTargetRatePercent($event)" />
+              </tui-textfield>
+            </label>
             <p class="text-xs text-surface-400">{{ t('settings.attendance_target_rate_hint') }}</p>
           </div>
 
           <div class="flex flex-col gap-1.5">
-            <tui-textfield class="w-full">
-              <label tuiLabel for="cancellationThreshold">{{ t('settings.cancellation_threshold_hours') }}</label>
-              <input
-                id="cancellationThreshold"
-                tuiInput
-                type="number"
-                min="0"
-                max="720"
-                step="1"
-                class="tabular-nums"
-                [(ngModel)]="preferences().cancellation_notice_threshold_hours" />
-            </tui-textfield>
+            <label tuiLabel for="cancellationThreshold" class="w-full">
+              <span>{{ t('settings.cancellation_threshold_hours') }}</span>
+              <tui-textfield>
+                <input
+                  id="cancellationThreshold"
+                  tuiInput
+                  type="number"
+                  min="0"
+                  max="720"
+                  step="1"
+                  class="tabular-nums"
+                  [(ngModel)]="preferences().cancellation_notice_threshold_hours" />
+              </tui-textfield>
+            </label>
             <p class="text-xs text-surface-400">{{ t('settings.cancellation_threshold_hours_hint') }}</p>
           </div>
 
           <div class="flex flex-col gap-1.5">
-            <tui-textfield class="w-full">
-              <label tuiLabel for="defaultWaterGoal">{{ t('settings.default_water_goal') }}</label>
-              <input
-                id="defaultWaterGoal"
-                tuiInput
-                type="number"
-                min="250"
-                max="10000"
-                step="50"
-                class="tabular-nums"
-                [ngModel]="preferences().default_water_goal_ml"
-                (ngModelChange)="setDefaultWaterGoal($event)" />
-            </tui-textfield>
+            <label tuiLabel for="defaultWaterGoal" class="w-full">
+              <span>{{ t('settings.default_water_goal') }}</span>
+              <tui-textfield>
+                <input
+                  id="defaultWaterGoal"
+                  tuiInput
+                  type="number"
+                  min="250"
+                  max="10000"
+                  step="50"
+                  class="tabular-nums"
+                  [ngModel]="preferences().default_water_goal_ml"
+                  (ngModelChange)="setDefaultWaterGoal($event)" />
+              </tui-textfield>
+            </label>
             <p class="text-xs text-surface-400">{{ t('settings.default_water_goal_hint') }}</p>
           </div>
 
           <div class="flex flex-col gap-1.5">
-            <tui-textfield class="w-full">
-              <label tuiLabel for="maxActiveAppointments">{{ t('settings.max_active_appointments') }}</label>
-              <input
-                id="maxActiveAppointments"
-                tuiInput
-                type="number"
-                min="1"
-                max="52"
-                step="1"
-                class="tabular-nums"
-                [ngModel]="preferences().max_active_appointments_per_patient"
-                (ngModelChange)="setMaxActiveAppointments($event)" />
-            </tui-textfield>
+            <label tuiLabel for="maxActiveAppointments" class="w-full">
+              <span>{{ t('settings.max_active_appointments') }}</span>
+              <tui-textfield>
+                <input
+                  id="maxActiveAppointments"
+                  tuiInput
+                  type="number"
+                  min="1"
+                  max="52"
+                  step="1"
+                  class="tabular-nums"
+                  [ngModel]="preferences().max_active_appointments_per_patient"
+                  (ngModelChange)="setMaxActiveAppointments($event)" />
+              </tui-textfield>
+            </label>
             <p class="text-xs text-surface-400">{{ t('settings.max_active_appointments_hint') }}</p>
           </div>
         </div>
@@ -318,7 +336,7 @@
       </div>
 
       <div class="flex justify-end pt-5 border-t border-line">
-        <button tuiButton size="m" [disabled]="saving()" (click)="save()">
+        <button tuiButton [disabled]="saving()" (click)="save()">
           @if (saving()) {
             <i class="fa-solid fa-spinner fa-spin mr-1.5" aria-hidden="true"></i>
           } @else {

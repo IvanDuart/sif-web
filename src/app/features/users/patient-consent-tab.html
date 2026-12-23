@@ -6,7 +6,7 @@
   } @else if (loadError()) {
     <div class="data-card flex flex-col items-start gap-3">
       <p class="text-sm text-surface-600 dark:text-surface-300">{{ t('consent.history_load_error') }}</p>
-      <button type="button" tuiButton appearance="secondary" size="m" (click)="load()">
+      <button type="button" tuiButton appearance="secondary" (click)="load()">
         <i class="fa-solid fa-rotate-right mr-1" aria-hidden="true"></i>
         {{ t('common.retry') }}
       </button>

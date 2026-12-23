@@ -17,7 +17,7 @@
       }
     </div>
     @if (pdfAvailable()) {
-      <button type="button" tuiButton appearance="secondary" size="m" [loading]="downloading()" (click)="downloadPdf()">
+      <button type="button" tuiButton appearance="secondary" [loading]="downloading()" (click)="downloadPdf()">
         <i class="fa-solid fa-file-pdf mr-2" aria-hidden="true"></i>
         {{ t('body_report.download_pdf') }}
       </button>

@@ -19,7 +19,7 @@ import { PatientDiaryTab } from '../users/patient-diary-tab';
   template: `
     <div *transloco="let t">
       <app-page-header [title]="t('diary.self_title')" [description]="t('diary.self_subtitle')">
-        <a tuiButton appearance="secondary" size="m" routerLink="/my-diet">
+        <a tuiButton appearance="secondary" routerLink="/my-diet">
           <i class="fa-solid fa-pen-to-square mr-2" aria-hidden="true"></i>
           {{ t('diary.self_log_today') }}
         </a>

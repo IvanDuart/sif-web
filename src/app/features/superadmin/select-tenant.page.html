@@ -34,7 +34,7 @@
         <div class="flex flex-col items-center gap-3 py-10 text-center">
           <i class="fa-solid fa-triangle-exclamation text-2xl text-surface-300" aria-hidden="true"></i>
           <p class="text-[13px] text-surface-500 dark:text-surface-400">{{ t('superadmin.tenants_failed') }}</p>
-          <button type="button" tuiButton appearance="secondary" size="m" (click)="load()">
+          <button type="button" tuiButton appearance="secondary" (click)="load()">
             {{ t('superadmin.retry') }}
           </button>
         </div>
@@ -78,7 +78,7 @@
     </section>
 
     <div class="flex justify-center">
-      <button type="button" tuiButton appearance="flat" size="m" (click)="logout()">
+      <button type="button" tuiButton appearance="flat" (click)="logout()">
         <i class="fa-solid fa-arrow-right-from-bracket mr-1.5" aria-hidden="true"></i>
         {{ t('auth.logout') }}
       </button>

@@ -77,31 +77,39 @@ interface CandidateRow {
         </p>
       } @else {
         <div class="grid grid-cols-2 gap-3">
-          <tui-textfield class="col-span-2 w-full" tuiChevron [stringify]="stringifyOption" [tuiTextfieldCleaner]="false">
-            <label tuiLabel for="woNutri">{{ t('waitlist.field_nutritionist') }}</label>
-            <input
-              id="woNutri"
-              tuiSelect
-              [ngModel]="selectedNutritionist()"
-              (ngModelChange)="nutritionistId.set($event?.id ?? null); clearCandidates()" />
-            <tui-data-list-wrapper *tuiDropdown [items]="nutritionists()" />
-          </tui-textfield>
-          <tui-textfield class="col-span-2 w-full">
-            <label tuiLabel for="woDate">{{ t('waitlist.field_date') }}</label>
-            <input id="woDate" tuiInputDate [ngModel]="date()" (ngModelChange)="date.set($event); clearCandidates()" />
-            <tui-calendar *tuiDropdown />
-          </tui-textfield>
-          <tui-textfield class="w-full">
-            <label tuiLabel for="woFrom">{{ t('waitlist.field_start') }}</label>
-            <input id="woFrom" tuiInputTime [ngModel]="start()" (ngModelChange)="start.set($event); clearCandidates()" />
-          </tui-textfield>
-          <tui-textfield class="w-full">
-            <label tuiLabel for="woTo">{{ t('waitlist.field_end') }}</label>
-            <input id="woTo" tuiInputTime [ngModel]="end()" (ngModelChange)="end.set($event); clearCandidates()" />
-          </tui-textfield>
+          <label tuiLabel for="woNutri" class="col-span-2 w-full">
+            <span>{{ t('waitlist.field_nutritionist') }}</span>
+            <tui-textfield tuiChevron [stringify]="stringifyOption" [tuiTextfieldCleaner]="false">
+              <input
+                id="woNutri"
+                tuiSelect
+                [ngModel]="selectedNutritionist()"
+                (ngModelChange)="nutritionistId.set($event?.id ?? null); clearCandidates()" />
+              <tui-data-list-wrapper *tuiDropdown [items]="nutritionists()" />
+            </tui-textfield>
+          </label>
+          <label tuiLabel for="woDate" class="col-span-2 w-full">
+            <span>{{ t('waitlist.field_date') }}</span>
+            <tui-textfield>
+              <input id="woDate" tuiInputDate [ngModel]="date()" (ngModelChange)="date.set($event); clearCandidates()" />
+              <tui-calendar *tuiDropdown />
+            </tui-textfield>
+          </label>
+          <label tuiLabel for="woFrom" class="w-full">
+            <span>{{ t('waitlist.field_start') }}</span>
+            <tui-textfield>
+              <input id="woFrom" tuiInputTime [ngModel]="start()" (ngModelChange)="start.set($event); clearCandidates()" />
+            </tui-textfield>
+          </label>
+          <label tuiLabel for="woTo" class="w-full">
+            <span>{{ t('waitlist.field_end') }}</span>
+            <tui-textfield>
+              <input id="woTo" tuiInputTime [ngModel]="end()" (ngModelChange)="end.set($event); clearCandidates()" />
+            </tui-textfield>
+          </label>
         </div>
         @if (rows() === null) {
-          <button tuiButton type="button" appearance="secondary" size="m" [disabled]="!canSearch() || loading()" (click)="search()">
+          <button tuiButton type="button" appearance="secondary" [disabled]="!canSearch() || loading()" (click)="search()">
             {{ loading() ? t('common.loading') : t('waitlist.find_candidates') }}
           </button>
         }
@@ -145,7 +153,7 @@ interface CandidateRow {
 
       @if (rows()?.length) {
         <div class="flex flex-wrap items-center gap-3 border-t border-line pt-4">
-          <button tuiButton type="button" appearance="primary" size="m" [disabled]="selectedCount() === 0 || saving()" (click)="send()">
+          <button tuiButton type="button" appearance="primary" [disabled]="selectedCount() === 0 || saving()" (click)="send()">
             {{ saving() ? t('common.loading') : t('waitlist.send_offer', { n: selectedCount() }) }}
           </button>
           <span class="text-xs text-surface-400">{{ t('waitlist.first_wins') }}</span>

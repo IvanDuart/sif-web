@@ -11,44 +11,56 @@
   </div>
 
   <div class="food-create-panel__grid">
-    <tui-textfield class="col-span-2">
-      <label tuiLabel for="foodName">{{ t('food.create_name') }}</label>
-      <input id="foodName" tuiInput formControlName="name" autocomplete="off" />
-    </tui-textfield>
+    <label tuiLabel for="foodName" class="col-span-2">
+      <span>{{ t('food.create_name') }}</span>
+      <tui-textfield>
+        <input id="foodName" tuiInput formControlName="name" autocomplete="off" />
+      </tui-textfield>
+    </label>
 
-    <tui-textfield>
-      <label tuiLabel for="foodKcal">{{ t('food.create_kcal') }}</label>
-      <input
-        #kcalInput
-        id="foodKcal"
-        tuiInput
-        formControlName="kcal"
-        type="number"
-        inputmode="decimal"
-        min="0"
-        step="any"
-        aria-describedby="foodKcalHelp" />
-    </tui-textfield>
+    <label tuiLabel for="foodKcal">
+      <span>{{ t('food.create_kcal') }}</span>
+      <tui-textfield>
+        <input
+          #kcalInput
+          id="foodKcal"
+          tuiInput
+          formControlName="kcal"
+          type="number"
+          inputmode="decimal"
+          min="0"
+          step="any"
+          aria-describedby="foodKcalHelp" />
+      </tui-textfield>
+    </label>
 
-    <tui-textfield>
-      <label tuiLabel for="foodGroup">{{ t('food.create_group') }}</label>
-      <input id="foodGroup" tuiInput formControlName="foodGroup" autocomplete="off" />
-    </tui-textfield>
+    <label tuiLabel for="foodGroup">
+      <span>{{ t('food.create_group') }}</span>
+      <tui-textfield>
+        <input id="foodGroup" tuiInput formControlName="foodGroup" autocomplete="off" />
+      </tui-textfield>
+    </label>
 
-    <tui-textfield>
-      <label tuiLabel for="foodProtein">{{ t('food.create_protein') }}</label>
-      <input id="foodProtein" tuiInput formControlName="protein" type="number" inputmode="decimal" min="0" step="any" />
-    </tui-textfield>
+    <label tuiLabel for="foodProtein">
+      <span>{{ t('food.create_protein') }}</span>
+      <tui-textfield>
+        <input id="foodProtein" tuiInput formControlName="protein" type="number" inputmode="decimal" min="0" step="any" />
+      </tui-textfield>
+    </label>
 
-    <tui-textfield>
-      <label tuiLabel for="foodFat">{{ t('food.create_fat') }}</label>
-      <input id="foodFat" tuiInput formControlName="fat" type="number" inputmode="decimal" min="0" step="any" />
-    </tui-textfield>
+    <label tuiLabel for="foodFat">
+      <span>{{ t('food.create_fat') }}</span>
+      <tui-textfield>
+        <input id="foodFat" tuiInput formControlName="fat" type="number" inputmode="decimal" min="0" step="any" />
+      </tui-textfield>
+    </label>
 
-    <tui-textfield>
-      <label tuiLabel for="foodCarbs">{{ t('food.create_carbs') }}</label>
-      <input id="foodCarbs" tuiInput formControlName="carbs" type="number" inputmode="decimal" min="0" step="any" />
-    </tui-textfield>
+    <label tuiLabel for="foodCarbs">
+      <span>{{ t('food.create_carbs') }}</span>
+      <tui-textfield>
+        <input id="foodCarbs" tuiInput formControlName="carbs" type="number" inputmode="decimal" min="0" step="any" />
+      </tui-textfield>
+    </label>
   </div>
 
   @if (form.controls.kcal.touched && form.controls.kcal.invalid) {

@@ -8,7 +8,7 @@
   } @else if (loadError()) {
     <div class="data-card flex flex-col items-start gap-3">
       <p class="text-sm text-surface-600 dark:text-surface-300">{{ t('assistant.settings_load_error') }}</p>
-      <button type="button" tuiButton appearance="secondary" size="m" (click)="load()">
+      <button type="button" tuiButton appearance="secondary" (click)="load()">
         <i class="fa-solid fa-rotate-right mr-1" aria-hidden="true"></i>
         {{ t('assistant.retry') }}
       </button>
@@ -28,62 +28,70 @@
       </div>
 
       <div class="flex flex-col gap-1.5">
-        <tui-textfield class="w-full">
-          <label tuiLabel for="assistantName">{{ t('assistant.settings_name') }}</label>
-          <input
-            id="assistantName"
-            tuiInput
-            maxlength="60"
-            [ngModel]="name()"
-            (ngModelChange)="name.set($event)"
-            [placeholder]="t('assistant.settings_name_placeholder')"
-          />
-        </tui-textfield>
+        <label tuiLabel for="assistantName" class="w-full">
+          <span>{{ t('assistant.settings_name') }}</span>
+          <tui-textfield>
+            <input
+              id="assistantName"
+              tuiInput
+              maxlength="60"
+              [ngModel]="name()"
+              (ngModelChange)="name.set($event)"
+              [placeholder]="t('assistant.settings_name_placeholder')"
+            />
+          </tui-textfield>
+        </label>
       </div>
 
       <div class="flex flex-col gap-1.5">
-        <tui-textfield class="w-full">
-          <label tuiLabel for="assistantPersona">{{ t('assistant.settings_persona') }}</label>
-          <textarea
-            id="assistantPersona"
-            tuiTextarea
-            rows="3"
-            maxlength="500"
-            [ngModel]="persona()"
-            (ngModelChange)="persona.set($event)"
-            [placeholder]="t('assistant.settings_persona_placeholder')"
-          ></textarea>
-        </tui-textfield>
+        <label tuiLabel for="assistantPersona" class="w-full">
+          <span>{{ t('assistant.settings_persona') }}</span>
+          <tui-textfield>
+            <textarea
+              id="assistantPersona"
+              tuiTextarea
+              rows="3"
+              maxlength="500"
+              [ngModel]="persona()"
+              (ngModelChange)="persona.set($event)"
+              [placeholder]="t('assistant.settings_persona_placeholder')"
+            ></textarea>
+          </tui-textfield>
+        </label>
         <p class="text-xs text-surface-400">{{ t('assistant.settings_persona_hint') }}</p>
       </div>
 
       <div class="flex flex-col gap-1.5">
-        <tui-textfield class="w-full">
-          <label tuiLabel for="assistantTone">{{ t('assistant.settings_tone') }}</label>
-          <input
-            id="assistantTone"
-            tuiInput
-            maxlength="60"
-            [ngModel]="tone()"
-            (ngModelChange)="tone.set($event)"
-            [placeholder]="t('assistant.settings_tone_placeholder')"
-          />
-        </tui-textfield>
+        <label tuiLabel for="assistantTone" class="w-full">
+          <span>{{ t('assistant.settings_tone') }}</span>
+          <tui-textfield>
+            <input
+              id="assistantTone"
+              tuiInput
+              maxlength="60"
+              [ngModel]="tone()"
+              (ngModelChange)="tone.set($event)"
+              [placeholder]="t('assistant.settings_tone_placeholder')"
+            />
+          </tui-textfield>
+        </label>
       </div>
 
       <div class="flex flex-col gap-1.5">
-        <tui-textfield class="w-full" [tuiTextfieldCleaner]="false">
-          <label tuiLabel for="assistantConsent">{{ t('assistant.settings_consent') }}</label>
-          <textarea
-            id="assistantConsent"
-            tuiTextarea
-            rows="4"
-            maxlength="1000"
-            [ngModel]="consentText()"
-            (ngModelChange)="consentText.set($event)"
-            [placeholder]="t('assistant.consent_default')"
-          ></textarea>
-        </tui-textfield>
+        <label tuiLabel for="assistantConsent" class="w-full">
+          <span>{{ t('assistant.settings_consent') }}</span>
+          <tui-textfield [tuiTextfieldCleaner]="false">
+            <textarea
+              id="assistantConsent"
+              tuiTextarea
+              rows="4"
+              maxlength="1000"
+              [ngModel]="consentText()"
+              (ngModelChange)="consentText.set($event)"
+              [placeholder]="t('assistant.consent_default')"
+            ></textarea>
+          </tui-textfield>
+        </label>
         <p class="text-xs text-surface-400">{{ t('assistant.settings_consent_hint') }}</p>
       </div>
 
@@ -193,7 +201,6 @@
         type="button"
         tuiButton
         appearance="primary"
-        size="m"
         [disabled]="saving() || !name().trim()"
         (click)="save()"
       >

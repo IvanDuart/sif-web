@@ -264,10 +264,10 @@ const FOCUSABLE =
 
           <footer class="wd-foot wd-rise" style="--d: 0.35s">
             <span class="wd-hint">{{ t('assistant.wardrobe_hint') }}</span>
-            <button type="button" tuiButton appearance="flat" size="m" class="wd-cancel" (click)="cancel()">
+            <button type="button" tuiButton appearance="flat" class="wd-cancel" (click)="cancel()">
               {{ t('common.cancel') }}
             </button>
-            <button type="button" tuiButton appearance="primary" size="m" (click)="confirm()">
+            <button type="button" tuiButton appearance="primary" (click)="confirm()">
               {{ t(changed() ? 'assistant.wardrobe_put' : 'assistant.wardrobe_keep') }}
             </button>
           </footer>

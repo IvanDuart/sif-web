@@ -1,38 +1,44 @@
 <div *transloco="let t" class="w-full">
   <form [formGroup]="form" (ngSubmit)="save()" class="flex flex-col gap-4 mt-2">
     <div>
-      <tui-textfield class="w-full">
-        <label tuiLabel for="groupCode">{{ t('exchange.group_code') }}</label>
-        <input id="groupCode" tuiInput formControlName="code" maxlength="12" autocomplete="off" placeholder="HC" />
-      </tui-textfield>
+      <label tuiLabel for="groupCode" class="w-full">
+        <span>{{ t('exchange.group_code') }}</span>
+        <tui-textfield>
+          <input id="groupCode" tuiInput formControlName="code" maxlength="12" autocomplete="off" placeholder="HC" />
+        </tui-textfield>
+      </label>
       <tui-error formControlName="code" />
     </div>
 
     <div>
-      <tui-textfield class="w-full">
-        <label tuiLabel for="groupName">{{ t('exchange.group_name') }}</label>
-        <input id="groupName" tuiInput formControlName="name" maxlength="80" autocomplete="off" [placeholder]="t('exchange.group_name')" />
-      </tui-textfield>
+      <label tuiLabel for="groupName" class="w-full">
+        <span>{{ t('exchange.group_name') }}</span>
+        <tui-textfield>
+          <input id="groupName" tuiInput formControlName="name" maxlength="80" autocomplete="off" [placeholder]="t('exchange.group_name')" />
+        </tui-textfield>
+      </label>
       <tui-error formControlName="name" />
     </div>
 
-    <tui-textfield class="w-full">
-      <label tuiLabel for="groupColor">{{ t('exchange.group_color') }}</label>
-      <input id="groupColor" tuiInputColor formControlName="colorHex" placeholder="#12957A" />
-      <datalist id="exchangeGroupColors">
-        <option value="#12957A"></option>
-        <option value="#2F6FB8"></option>
-        <option value="#B07D08"></option>
-        <option value="#C43D3D"></option>
-        <option value="#6B54C4"></option>
-      </datalist>
-    </tui-textfield>
+    <label tuiLabel for="groupColor" class="w-full">
+      <span>{{ t('exchange.group_color') }}</span>
+      <tui-textfield>
+        <input id="groupColor" tuiInputColor formControlName="colorHex" placeholder="#12957A" />
+        <datalist id="exchangeGroupColors">
+          <option value="#12957A"></option>
+          <option value="#2F6FB8"></option>
+          <option value="#B07D08"></option>
+          <option value="#C43D3D"></option>
+          <option value="#6B54C4"></option>
+        </datalist>
+      </tui-textfield>
+    </label>
 
     <div class="flex justify-end gap-2 mt-4 pt-4 border-t border-line">
-      <button tuiButton appearance="secondary" size="m" type="button" (click)="context.$implicit.complete()">
+      <button tuiButton appearance="secondary" type="button" (click)="context.$implicit.complete()">
         {{ t('common.cancel') }}
       </button>
-      <button tuiButton size="m" type="submit" [disabled]="form.invalid || saving()">
+      <button tuiButton type="submit" [disabled]="form.invalid || saving()">
         @if (saving()) {
           <i class="fa-solid fa-spinner fa-spin mr-1.5" aria-hidden="true"></i>
         }
