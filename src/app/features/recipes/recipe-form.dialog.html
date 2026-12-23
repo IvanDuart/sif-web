@@ -1,45 +1,57 @@
 <div class="flex max-h-[75vh] flex-col gap-5 overflow-y-auto pr-1" *transloco="let t">
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-    <label class="flex flex-col gap-1.5 sm:col-span-2">
-      <span class="text-sm font-medium text-surface-700 dark:text-surface-300">{{ t('recipes.name') }}</span>
-      <input
-        type="text"
-        class="w-full rounded-md border border-line bg-surface-0 px-3 py-2 text-sm outline-none focus:border-primary-400 dark:bg-surface-900"
-        [(ngModel)]="name"
-        data-mascot-field="recipe.name"
-        [placeholder]="t('recipes.name_placeholder')"
-      />
+    <label tuiLabel for="recipeName" class="sm:col-span-2">
+      <span>{{ t('recipes.name') }}</span>
+      <tui-textfield>
+        <input
+          id="recipeName"
+          tuiInput
+          required
+          [(ngModel)]="name"
+          data-mascot-field="recipe.name"
+          [placeholder]="t('recipes.name_placeholder')"
+        />
+      </tui-textfield>
     </label>
 
-    <label class="flex flex-col gap-1.5 sm:col-span-2">
-      <span class="text-sm font-medium text-surface-700 dark:text-surface-300">{{ t('recipes.description') }}</span>
-      <textarea
-        rows="2"
-        class="w-full rounded-md border border-line bg-surface-0 px-3 py-2 text-sm outline-none focus:border-primary-400 dark:bg-surface-900"
-        [(ngModel)]="description"
-        data-mascot-field="recipe.description"
-      ></textarea>
+    <label tuiLabel for="recipeDescription" class="sm:col-span-2">
+      <span>{{ t('recipes.description') }}</span>
+      <tui-textfield [tuiTextfieldCleaner]="false">
+        <textarea
+          id="recipeDescription"
+          tuiTextarea
+          [min]="2"
+          [(ngModel)]="description"
+          data-mascot-field="recipe.description"
+        ></textarea>
+      </tui-textfield>
     </label>
 
-    <label class="flex flex-col gap-1.5">
-      <span class="text-sm font-medium text-surface-700 dark:text-surface-300">{{ t('recipes.servings_label') }}</span>
-      <input
-        type="number"
-        min="1"
-        class="w-full rounded-md border border-line bg-surface-0 px-3 py-2 text-sm tabular-nums outline-none focus:border-primary-400 dark:bg-surface-900"
-        [(ngModel)]="servings"
-        data-mascot-field="recipe.servings"
-      />
+    <label tuiLabel for="recipeServings">
+      <span>{{ t('recipes.servings_label') }}</span>
+      <tui-textfield [tuiTextfieldCleaner]="false">
+        <input
+          id="recipeServings"
+          tuiInput
+          type="number"
+          min="1"
+          class="tabular-nums"
+          [(ngModel)]="servings"
+          data-mascot-field="recipe.servings"
+        />
+      </tui-textfield>
     </label>
 
-    <label class="flex flex-col gap-1.5">
-      <span class="text-sm font-medium text-surface-700 dark:text-surface-300">{{ t('recipes.allergens_label') }}</span>
-      <input
-        type="text"
-        class="w-full rounded-md border border-line bg-surface-0 px-3 py-2 text-sm outline-none focus:border-primary-400 dark:bg-surface-900"
-        [(ngModel)]="allergensText"
-        data-mascot-field="recipe.allergensText"
-      />
+    <label tuiLabel for="recipeAllergens">
+      <span>{{ t('recipes.allergens_label') }}</span>
+      <tui-textfield>
+        <input
+          id="recipeAllergens"
+          tuiInput
+          [(ngModel)]="allergensText"
+          data-mascot-field="recipe.allergensText"
+        />
+      </tui-textfield>
     </label>
   </div>
 
@@ -47,16 +59,22 @@
     <h3 class="mb-3 text-sm font-bold text-surface-900 dark:text-surface-0">{{ t('recipes.ingredients') }}</h3>
 
     <div class="relative">
-      <div class="flex gap-2">
-        <input
-          type="search"
-          class="w-full rounded-md border border-line bg-surface-0 px-3 py-2 text-sm outline-none focus:border-primary-400 dark:bg-surface-900"
-          [ngModel]="foodQuery"
-          (ngModelChange)="onFoodQuery($event)"
-          (keydown)="onFoodQueryKeydown($event)"
-          data-mascot-field="recipe.foodQuery"
-          [placeholder]="t('recipes.food_search_placeholder')" [attr.aria-label]="t('recipes.food_search_placeholder')"
-        />
+      <div class="flex items-center gap-2">
+        <tui-textfield class="flex-1" iconStart="@tui.search" [tuiTextfieldCleaner]="false">
+          <input
+            tuiInput
+            type="search"
+            [ngModel]="foodQuery"
+            (ngModelChange)="onFoodQuery($event)"
+            (keydown)="onFoodQueryKeydown($event)"
+            data-mascot-field="recipe.foodQuery"
+            [placeholder]="t('recipes.food_search_placeholder')"
+            [attr.aria-label]="t('recipes.food_search_placeholder')"
+          />
+          @if (searchingFoods()) {
+            <i class="fa-solid fa-spinner fa-spin text-surface-400" aria-hidden="true"></i>
+          }
+        </tui-textfield>
         <button
           type="button"
           tuiButton
@@ -71,24 +89,18 @@
           {{ t('recipes.add_free_text') }}
         </button>
       </div>
-      @if (searchingFoods()) {
-        <i class="fa-solid fa-spinner fa-spin absolute left-3 top-2.5 text-surface-400" aria-hidden="true"></i>
-      }
       @if (foodResults().length > 0) {
-        <ul class="absolute z-10 mt-1 max-h-56 w-full overflow-y-auto rounded-md border border-line bg-surface-0 shadow-lg dark:bg-surface-800">
-          @for (food of foodResults(); track food.id) {
-            <li>
-              <button
-                type="button"
-                class="flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-surface-100 dark:hover:bg-surface-900"
-                (click)="addFood(food)"
-              >
-                <span class="truncate">{{ food.name }}</span>
+        <!-- Resultados flotantes: superficie opaca + sombra de flotante (Guía §3). -->
+        <div class="absolute z-10 mt-1 max-h-56 w-full overflow-y-auto rounded-md border border-line bg-surface-0 p-1 [box-shadow:var(--shadow-float)] dark:bg-surface-800">
+          <tui-data-list [attr.aria-label]="t('recipes.food_search_placeholder')">
+            @for (food of foodResults(); track food.id) {
+              <button tuiOption type="button" (click)="addFood(food)">
+                <span class="min-w-0 flex-1 truncate">{{ food.name }}</span>
                 <span class="shrink-0 text-xs text-surface-400">{{ food.foodGroup ?? '' }}</span>
               </button>
-            </li>
-          }
-        </ul>
+            }
+          </tui-data-list>
+        </div>
       }
     </div>
 
@@ -102,25 +114,32 @@
                 <span class="ml-1 text-xs text-surface-400">({{ t('recipes.free_text_badge') }})</span>
               }
             </span>
-            <input
-              type="text"
-              class="w-36 rounded-md border border-line bg-surface-0 px-2 py-1.5 text-sm outline-none focus:border-primary-400 dark:bg-surface-900"
-              [(ngModel)]="row.householdMeasure"
-              [placeholder]="t('recipes.ingredient_measure_placeholder')"
-              [attr.aria-label]="t('recipes.ingredient_measure')"
-            />
-            <input
-              type="number"
-              min="1"
-              class="w-24 rounded-md border border-line bg-surface-0 px-2 py-1.5 text-right text-sm tabular-nums outline-none focus:border-primary-400 dark:bg-surface-900"
-              [(ngModel)]="row.quantityG"
-              [placeholder]="t('recipes.quantity_g')"
-              [attr.aria-label]="t('recipes.quantity_g')"
-            />
+            <tui-textfield tuiTextfieldSize="s" class="w-36 shrink-0" [tuiTextfieldCleaner]="false">
+              <input
+                tuiInput
+                [(ngModel)]="row.householdMeasure"
+                [placeholder]="t('recipes.ingredient_measure_placeholder')"
+                [attr.aria-label]="t('recipes.ingredient_measure')"
+              />
+            </tui-textfield>
+            <tui-textfield tuiTextfieldSize="s" class="w-24 shrink-0" [tuiTextfieldCleaner]="false">
+              <input
+                tuiInput
+                type="number"
+                min="1"
+                class="text-right tabular-nums"
+                [(ngModel)]="row.quantityG"
+                [placeholder]="t('recipes.quantity_g')"
+                [attr.aria-label]="t('recipes.quantity_g')"
+              />
+            </tui-textfield>
             <span class="text-xs text-surface-400">g</span>
             <button
               type="button"
-              class="text-surface-400 hover:text-err-text"
+              tuiIconButton
+              appearance="flat"
+              size="xs"
+              class="icon-action"
               [attr.aria-label]="t('common.delete')"
               (click)="removeIngredient(i)"
             >
@@ -132,15 +151,18 @@
     }
   </section>
 
-  <label class="flex flex-col gap-1.5">
-    <span class="text-sm font-medium text-surface-700 dark:text-surface-300">{{ t('recipes.steps') }}</span>
-    <textarea
-      rows="5"
-      class="w-full rounded-md border border-line bg-surface-0 px-3 py-2 text-sm outline-none focus:border-primary-400 dark:bg-surface-900"
-      [(ngModel)]="stepsText"
-      data-mascot-field="recipe.stepsText"
-      [placeholder]="t('recipes.step_placeholder')"
-    ></textarea>
+  <label tuiLabel for="recipeSteps">
+    <span>{{ t('recipes.steps') }}</span>
+    <tui-textfield [tuiTextfieldCleaner]="false">
+      <textarea
+        id="recipeSteps"
+        tuiTextarea
+        [min]="5"
+        [(ngModel)]="stepsText"
+        data-mascot-field="recipe.stepsText"
+        [placeholder]="t('recipes.step_placeholder')"
+      ></textarea>
+    </tui-textfield>
   </label>
 
   <section class="rounded-md border border-line p-4">
@@ -158,23 +180,31 @@
       <ul class="divide-y divide-line">
         @for (row of measures(); track $index; let i = $index) {
           <li class="flex items-center gap-3 py-2">
-            <input
-              type="text"
-              class="min-w-0 flex-1 rounded-md border border-line bg-surface-0 px-2 py-1.5 text-sm outline-none focus:border-primary-400 dark:bg-surface-900"
-              [(ngModel)]="row.label"
-              [placeholder]="t('recipes.measure_label')"
-            />
-            <input
-              type="number"
-              min="1"
-              class="w-24 rounded-md border border-line bg-surface-0 px-2 py-1.5 text-right text-sm tabular-nums outline-none focus:border-primary-400 dark:bg-surface-900"
-              [(ngModel)]="row.grams"
-              [attr.aria-label]="t('recipes.measure_grams')"
-            />
+            <tui-textfield tuiTextfieldSize="s" class="min-w-0 flex-1" [tuiTextfieldCleaner]="false">
+              <input
+                tuiInput
+                [(ngModel)]="row.label"
+                [placeholder]="t('recipes.measure_label')"
+                [attr.aria-label]="t('recipes.measure_label')"
+              />
+            </tui-textfield>
+            <tui-textfield tuiTextfieldSize="s" class="w-24 shrink-0" [tuiTextfieldCleaner]="false">
+              <input
+                tuiInput
+                type="number"
+                min="1"
+                class="text-right tabular-nums"
+                [(ngModel)]="row.grams"
+                [attr.aria-label]="t('recipes.measure_grams')"
+              />
+            </tui-textfield>
             <span class="text-xs text-surface-400">g</span>
             <button
               type="button"
-              class="text-surface-400 hover:text-err-text"
+              tuiIconButton
+              appearance="flat"
+              size="xs"
+              class="icon-action"
               [attr.aria-label]="t('common.delete')"
               (click)="removeMeasure(i)"
             >
@@ -186,15 +216,15 @@
     }
   </section>
 
-  <div class="flex justify-end gap-2 border-t border-line pt-4">
-    <button type="button" tuiButton appearance="secondary" size="m" (click)="cancel()">
+  <!-- Pie fijo: el cuerpo hace scroll y Guardar queda siempre a la vista. -->
+  <div class="sticky bottom-0 -mb-px flex justify-end gap-2 border-t border-line bg-[var(--tui-background-elevation-1)] py-4">
+    <button type="button" tuiButton appearance="secondary" (click)="cancel()">
       {{ t('common.cancel') }}
     </button>
     <button
       type="button"
       tuiButton
       appearance="primary"
-      size="m"
       [disabled]="saving() || !name.trim()"
       data-mascot-submit="recipe"
       (click)="save()"

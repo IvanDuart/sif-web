@@ -2,7 +2,8 @@ import { Component, inject, OnDestroy, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Subject, debounceTime, distinctUntilChanged, switchMap, of } from 'rxjs';
 import { injectContext } from '@taiga-ui/polymorpheus';
-import { TuiButton, TuiDialogContext } from '@taiga-ui/core';
+import { TuiButton, TuiDataList, TuiDialogContext, TuiInput, TuiTextfield } from '@taiga-ui/core';
+import { TuiTextarea } from '@taiga-ui/kit';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 
 import { RecipeService } from '../../core/api/services/recipe.api';
@@ -43,7 +44,7 @@ interface MeasureRow {
 @Component({
   selector: 'app-recipe-form',
   standalone: true,
-  imports: [FormsModule, TranslocoDirective, TuiButton],
+  imports: [FormsModule, TranslocoDirective, TuiButton, TuiDataList, TuiInput, TuiTextfield, TuiTextarea],
   templateUrl: './recipe-form.dialog.html',
 })
 export class RecipeFormDialog implements OnDestroy {
