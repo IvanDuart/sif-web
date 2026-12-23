@@ -1,11 +1,11 @@
-import { ApplicationConfig, provideZoneChangeDetection, APP_INITIALIZER, LOCALE_ID, computed, inject } from '@angular/core';
+import { ApplicationConfig, provideZoneChangeDetection, APP_INITIALIZER, LOCALE_ID, computed, inject, signal } from '@angular/core';
 import { registerLocaleData } from '@angular/common';
 import localeEs from '@angular/common/locales/es';
 import localeEn from '@angular/common/locales/en';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import {provideTaiga, tuiAssetsPathProvider, tuiDateFormatProvider, tuiValidationErrorsProvider} from '@taiga-ui/core';
+import {provideTaiga, tuiAssetsPathProvider, tuiButtonOptionsProvider, tuiDateFormatProvider, tuiTextfieldOptionsProvider, tuiValidationErrorsProvider} from '@taiga-ui/core';
 import { NG_EVENT_PLUGINS } from '@taiga-ui/event-plugins';
 import { TuiConfirmService, tuiToastOptionsProvider } from '@taiga-ui/kit';
 import { TUI_LANGUAGE, TUI_SPANISH_LANGUAGE, TUI_ENGLISH_LANGUAGE } from '@taiga-ui/i18n';
@@ -100,6 +100,11 @@ export const appConfig: ApplicationConfig = {
       block: 'end',
       inline: 'center',
     }),
+    // Talla por defecto de los controles (Guía §6): Taiga trae `l` (56 px),
+    // que sobredimensiona formularios y buscadores. `m` mide 40 px
+    // (--tui-height-m en styles.less); `s` y `l` se piden explícitamente.
+    tuiTextfieldOptionsProvider({ size: signal('m') }),
+    tuiButtonOptionsProvider({ size: 'm' }),
     tuiValidationErrorsProvider(provideTuiValidationErrors),
     getKeycloakProvider(),
     {

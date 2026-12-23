@@ -105,7 +105,7 @@ typography:
     letterSpacing: "-0.02em"
   control:
     fontFamily: "Inter, system-ui, sans-serif"
-    fontSize: "1rem"
+    fontSize: "0.875rem"
     fontWeight: 500
     lineHeight: 1.5
   subhead:
@@ -143,7 +143,7 @@ rounded:
   xs: "4px"
   sm: "8px"
   md: "12px"
-  field: "16px"
+  field: "8px"
   xl: "20px"
   pill: "999px"
 spacing:
@@ -159,31 +159,31 @@ components:
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.sm}"
     padding: "6px 16px"
-    height: "44px"
+    height: "40px"
   button-primary-hover:
     backgroundColor: "{colors.primary-hover}"
     textColor: "{colors.on-primary}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.sm}"
   button-secondary:
     backgroundColor: "{colors.sunken}"
     textColor: "{colors.accent-text}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.sm}"
     padding: "6px 16px"
-    height: "44px"
+    height: "40px"
   chip-selected:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.sm}"
     padding: "2px 16px"
-    height: "44px"
+    height: "40px"
   chip-neutral:
     backgroundColor: "{colors.sunken}"
     textColor: "{colors.ink-2}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.sm}"
     padding: "2px 16px"
-    height: "44px"
+    height: "40px"
   field:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
@@ -322,7 +322,7 @@ A compact, softly-curved form language: 4px for inline code, key caps and tiny t
 ## Components
 
 ### Buttons
-- **Shape:** 12px radius, 44px height, 6px × 16px padding, 16px/700.
+- **Shape:** 8px radius, 40px height (Taiga size m, the global default), 6px × 16px padding, 14px/600. Size s (32px) for filter bars, table rows and dense toolbars; size l (56px) only where explicitly requested. No shadow, not even on hover.
 - **Primary:** tenant accent fill; light mode writes white (brand decision). Dark mode uses the computed `on-primary` pair (near-black on a light accent). Hover darkens to `primary-hover`.
 - **Secondary:** warm sunken fill with accent text; no visible border at rest. Used for "Exportar", "Cancelar" and secondary actions.
 - **Flat / icon:** reserved for row actions and dense toolbars. Icon-only buttons (⋮, edit, close) use neutral ink (`ink-2`, `ink` on hover), not the accent; the one exception is the chat send button. Icon buttons get a 44px square target on coarse pointers. Rarely used or destructive row actions go in a "Más acciones" ⋮ menu with written labels, not as loose icons.
@@ -330,8 +330,12 @@ A compact, softly-curved form language: 4px for inline code, key caps and tiny t
 - **Focus:** 2px visible ring in the tenant accent; never removed.
 
 ### Chips
-- **Style:** Taiga `tuiChip` at size m: 44px tall, 12px radius, 2px × 16px padding, 16px text.
+- **Style:** Taiga `tuiChip` at size m: 40px tall, 8px radius, 2px × 16px padding.
 - **State:** selected chips use the accent fill + computed on-accent text; neutral chips use sunken + ink. Counts are full-opacity, never dimmed below AA.
+
+### Toolbars & segmented
+- **One height per row.** A listing toolbar puts the 40px search next to a `tui-segmented size="m"` (40px, 14px text); filter chips that toggle layers go at size s (32px). Exception: the agenda header keeps the segmented at s so the whole header fits on one line at 1440px.
+- **Labels for non-field controls** (a segmented, a chip group) use `.field-label` (same 13px/500 `ink-2` as `tuiLabel`) and the group carries `role="group"` + `aria-labelledby`.
 
 ### Cards / Containers
 - **Corner Style:** 12px.
@@ -341,7 +345,7 @@ A compact, softly-curved form language: 4px for inline code, key caps and tiny t
 - **Brand tint:** opt-in cards mix 5% tenant color into the surface and border (10%/22% in dark).
 
 ### Inputs / Fields
-- **Style:** Taiga `tui-textfield` with a visible `tuiLabel`; 56px height, 16px radius, 16px text, surface fill.
+- **Style:** Taiga `tui-textfield` with a visible `tuiLabel` **above** the field (`<label tuiLabel for="id"><span>Text</span><tui-textfield>…</tui-textfield></label>`; never a floating label inside); label 13px/500 in `ink-2`, 6px gap, required asterisk added by `FieldErrorLink` + `styles.less`; size m (40px, global default via `tuiTextfieldOptionsProvider`), 8px radius, 14px text, surface fill, 1px border and **no shadow** (Taiga's textfield shadow is removed in `styles.less`); the border darkens on hover.
 - **Focus:** Taiga focus ring in the tenant accent; invalid fields use the error color and a `tui-error` message.
 - **Affordance:** every input has a label; placeholders are hints, not labels.
 

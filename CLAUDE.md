@@ -92,7 +92,7 @@ ng generate component component-name  # Generate a new Angular component
 - **Signals, not subjects**: new state should be `signal()`/`computed()`; avoid adding BehaviorSubjects to the signal-based services.
 - **UI services**: use `NotificationService`, `ModalService`, `ConfirmService` from `core/ui` instead of Taiga UI directly — they standardize toasts/dialogs/confirms across the app.
 - **Default exports for pages**: keep `export default` on lazy-loaded page components or route imports break.
-- **No custom native controls**: a `<table>`, `<button>`, `<input>`, `<span tuiBadge>` etc. must come from Taiga UI (`tuiTable`/`tuiTh`/`tuiTr`/`tuiTd`, `tuiButton`/`tuiIconButton`, `tui-textfield` wrapper with `tuiLabel`/`tuiInput`).
+- **No custom native controls**: a `<table>`, `<button>`, `<input>`, `<span tuiBadge>` etc. must come from Taiga UI (`tuiTable`/`tuiTh`/`tuiTr`/`tuiTd`, `tuiButton`/`tuiIconButton`, `tui-textfield` with `tuiInput`, its label **outside and above**: `<label tuiLabel for="id"><span>Text</span><tui-textfield>…</tui-textfield></label>` — layout classes go on the label; no floating label inside the field).
 - **Lint**: ESLint enforces `app` selector prefixes (kebab-case components, camelCase attributes) and prefers Angular control flow (`@if`/`@for`) over `*ngIf`/`*ngFor` (warn).
 
 ## Testing Credentials
