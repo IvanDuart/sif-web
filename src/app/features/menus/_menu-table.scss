@@ -103,13 +103,10 @@
 // Expand/collapse for the meal-items-editor. grid-template-rows 0fr<->1fr
 // handles an unknown/dynamic content height; the inner div supplies the
 // overflow clip + min-height:0 that grid children need to actually shrink.
-// Confirmed in-browser: on enter, Angular applies animate.enter to every
-// bound descendant of a newly-inserted view, so this grows in smoothly
-// alongside the <tr>'s own fade. On leave it only acts on the view's root
-// (the <tr> here) — a nested animate.leave never gets its class applied —
-// so collapsing plays as the row's plain opacity fade only, no visible
-// jump either way (`editor-wrapper-leave` below is dormant, not dead: kept
-// in case a future Angular version instruments nested leave bindings too).
+// Confirmed in-browser (Angular 22): animate.enter and animate.leave both
+// reach bound descendants of the view, so this grows and shrinks alongside
+// the <tr>'s own fade. Up to Angular 21 leave only acted on the view's root,
+// and closing played as the row's plain fade.
 .menu-table__editor-wrapper {
   display: grid;
   grid-template-rows: 1fr;
