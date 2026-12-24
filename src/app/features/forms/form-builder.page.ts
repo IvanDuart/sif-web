@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -58,6 +58,7 @@ import { FormPreview } from './form-preview';
     EmptyState,
     FormPreview,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './form-builder.page.html',
 })
 export default class FormBuilderPage implements OnInit {

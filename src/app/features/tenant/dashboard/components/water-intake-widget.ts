@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, Input, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { catchError, forkJoin, of } from 'rxjs';
 import { FormsModule } from '@angular/forms';
@@ -16,6 +16,7 @@ import { currentDateLocale } from '../../../../shared/utils/date';
   selector: 'app-water-intake-widget',
   standalone: true,
   imports: [CommonModule, FormsModule, TranslocoDirective, TuiButton, TuiInput, TuiTextfield, TuiBadge],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './water-intake-widget.html'
 })
 export class WaterIntakeWidget implements OnInit {

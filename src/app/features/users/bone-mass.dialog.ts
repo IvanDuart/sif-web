@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { injectContext } from '@taiga-ui/polymorpheus';
@@ -28,6 +28,7 @@ export interface BoneMassDialogInput {
     TuiTextfield,
     TuiLabel
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './bone-mass.dialog.html'
 })
 export class BoneMassDialog {

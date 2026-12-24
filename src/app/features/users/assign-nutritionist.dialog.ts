@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { injectContext } from '@taiga-ui/polymorpheus';
 import { TuiDialogContext, TuiButton, TuiDropdown, TuiTextfield, TuiError, TuiLabel } from '@taiga-ui/core';
@@ -40,6 +40,7 @@ export interface AssignNutritionistDialogInput {
     TuiDataListWrapper,
     TuiChevron,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './assign-nutritionist.dialog.html'
 })
 export class AssignNutritionistDialog implements OnInit {

@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { signal } from '@angular/core';
@@ -90,7 +90,7 @@ describe('la mascota celebra las primeras veces', () => {
         }),
       ],
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideHttpClientTesting(),
         { provide: TenantContextService, useValue: { currentTenantId: () => TENANT } },
         { provide: MascotPreferencesService, useValue: { celebrations } },

@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { take } from 'rxjs/operators';
@@ -53,6 +53,7 @@ const AGENDA_WINDOW_DAYS = 60;
     TuiTabs,
     TuiTable,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './staff-detail.page.html'
 })
 export default class StaffDetailPage implements OnInit {

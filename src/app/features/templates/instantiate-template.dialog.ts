@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal, OnDestroy } from '@angular/core';
+import { Component, inject, OnInit, signal, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Subject, Observable, of, debounceTime, distinctUntilChanged, switchMap, map } from 'rxjs';
 import { injectContext } from '@taiga-ui/polymorpheus';
@@ -22,6 +22,7 @@ type PatientOption = AppUserDto & { fullName: string };
   selector: 'app-instantiate-template',
   standalone: true,
   imports: [FormsModule, ReactiveFormsModule, TuiButton, TuiInput, TuiDropdown, TuiComboBox, TuiDataListWrapper, TuiChevron, TranslocoPipe, TuiCheckbox],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './instantiate-template.dialog.html'
 })
 export class InstantiateTemplateDialog implements OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { EMPTY, Observable } from 'rxjs';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -30,6 +30,7 @@ import { BrandingStore } from '../../core/branding/branding.store';
   standalone: true,
   imports: [DatePipe, RouterModule, FormsModule, IfPermissionDirective, TranslocoDirective, TranslocoPipe, SkeletonComponent, MealCell, MealItemsEditor, TuiButton, TuiTable],
   templateUrl: './template-detail.page.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./template-detail.page.scss'],
 })
 export default class TemplateDetailPage implements OnInit {

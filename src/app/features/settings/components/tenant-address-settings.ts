@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit, computed } from '@angular/core';
+import { Component, inject, signal, OnInit, computed, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TuiButton, TuiInput, TuiTextfield, TuiDropdown, TuiFilterByInputPipe } from '@taiga-ui/core';
 import { TuiComboBox, TuiDataListWrapper, TuiChevron } from '@taiga-ui/kit';
@@ -49,6 +49,7 @@ interface CityApi {
     TuiButton, TuiInput, TuiTextfield, TuiDropdown, TuiFilterByInputPipe,
     TuiComboBox, TuiDataListWrapper, TuiChevron,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './tenant-address-settings.html',
 })
 export class TenantAddressSettings implements OnInit {

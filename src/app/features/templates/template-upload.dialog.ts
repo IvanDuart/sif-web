@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { aiErrorDetail } from '../../core/http/ai-errors';
@@ -16,6 +16,7 @@ import { MenuTemplate } from '../../core/api/models/menu-template.model';
   selector: 'app-template-upload',
   standalone: true,
   imports: [FormsModule, TuiButton, TuiInput, TuiTextarea, ...TuiFiles, TranslocoPipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './template-upload.dialog.html'
 })
 export class TemplateUploadDialog implements OnInit {

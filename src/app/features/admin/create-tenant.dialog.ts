@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TuiButton, TuiDialogContext, TuiInput, TuiTextfield, TuiDropdown, TuiFilterByInputPipe } from '@taiga-ui/core';
 import { TuiComboBox, TuiDataListWrapper, TuiChevron } from '@taiga-ui/kit';
@@ -50,6 +50,7 @@ interface CityApi {
     TuiDataListWrapper,
     TuiChevron,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './create-tenant.dialog.html'
 })
 export class CreateTenantDialog implements OnInit {

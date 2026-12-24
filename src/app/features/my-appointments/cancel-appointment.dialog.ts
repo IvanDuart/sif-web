@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { injectContext } from '@taiga-ui/polymorpheus';
 import { TuiButton, TuiDialogContext, TuiTextfield } from '@taiga-ui/core';
@@ -13,6 +13,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
   selector: 'app-cancel-appointment-dialog',
   standalone: true,
   imports: [FormsModule, TranslocoDirective, TuiButton, TuiTextfield, TuiTextarea],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="flex flex-col gap-4" *transloco="let t">
       <p class="text-sm text-surface-700 dark:text-surface-300">{{ t('my_appointments.cancel_confirm') }}</p>

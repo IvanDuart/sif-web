@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -31,6 +31,7 @@ type BadgeAppearance = 'positive' | 'warning' | 'neutral';
   selector: 'app-consent-settings',
   standalone: true,
   imports: [FormsModule, TranslocoDirective, TuiButton, TuiBadge, TuiSwitch, EmptyState, MarkdownView],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './consent-settings.html',
 })
 export class ConsentSettings implements OnInit {

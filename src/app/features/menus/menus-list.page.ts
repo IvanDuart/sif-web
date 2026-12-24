@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -40,6 +40,7 @@ export type MenuStatusFilter = 'all' | 'active' | 'inactive';
   selector: 'app-menus-list',
   standalone: true,
   imports: [TuiSkeleton, RouterModule, DatePipe, ReactiveFormsModule, IfPermissionDirective, TranslocoDirective, EmptyState, PaginationFooter, SkeletonComponent, TuiButton, TuiBadge, TuiTable, TuiInput, TuiSegmented, TuiDropdown, TuiDataList],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './menus-list.page.html'
 })
 export default class MenusListPage implements OnInit {

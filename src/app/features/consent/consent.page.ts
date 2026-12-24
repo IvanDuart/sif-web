@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -29,6 +29,7 @@ import { TenantLogo } from '../../shared/ui/tenant-logo';
   selector: 'app-consent-page',
   standalone: true,
   imports: [FormsModule, TranslocoDirective, TuiButton, TuiButtonLoading, TuiCheckbox, MarkdownView, TenantLogo],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './consent.page.html',
 })
 export default class ConsentPage implements OnInit {

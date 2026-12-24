@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TuiButton, TuiDialogContext, TuiError, TuiInput, TuiLabel, TuiTextfield } from '@taiga-ui/core';
 import { TuiInputColor, TuiSwitch } from '@taiga-ui/kit';
@@ -31,6 +31,7 @@ export interface AppointmentTypeFormDialogInput {
     TuiError, FieldErrorLink,
     TuiInputColor,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './appointment-type-form.dialog.html'
 })
 export class AppointmentTypeFormDialog {

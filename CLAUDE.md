@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**sif-web** is a multi-tenant Angular 21 SPA for managing nutrition clinics (patient files, body measurements, diet menus, appointment scheduling, revenue, clinic branding). A "tenant" is a clinic/professional; users can belong to multiple tenants, each with one role and a set of RBAC permissions. The backend is a separate Spring Boot service (not in this repo); the frontend consumes its REST API.
+**sif-web** is a multi-tenant Angular 22 SPA for managing nutrition clinics (patient files, body measurements, diet menus, appointment scheduling, revenue, clinic branding). A "tenant" is a clinic/professional; users can belong to multiple tenants, each with one role and a set of RBAC permissions. The backend is a separate Spring Boot service (not in this repo); the frontend consumes its REST API.
 
 - **UI stack:** Taiga UI v5 (`@taiga-ui/*`) for all components, Tailwind CSS for layout/spacing only, Font Awesome 7 icons, Chart.js, FullCalendar, Maskito input masks.
 - **State management:** Angular signals everywhere (`signal`, `computed`, `effect`) — no NgRx/Redux.

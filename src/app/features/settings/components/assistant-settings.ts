@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { TuiButton, TuiInput, TuiLabel, TuiTextfield } from '@taiga-ui/core';
@@ -41,6 +41,7 @@ import {
     TuiChip,
     MascotOrb,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './assistant-settings.html',
 })
 export class AssistantSettings implements OnInit {

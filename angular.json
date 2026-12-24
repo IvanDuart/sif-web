@@ -138,6 +138,7 @@
   },
   "cli": {
     "analytics": "7667537a-a1f5-4547-acd7-9a64d4cb3835",
+    "packageManager": "npm",
     "schematicCollections": [
       "angular-eslint"
     ]

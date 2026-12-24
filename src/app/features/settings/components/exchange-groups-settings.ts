@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Subject, debounceTime, distinctUntilChanged, switchMap, of } from 'rxjs';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -31,6 +31,7 @@ import { ExchangeGroupFormDialog } from './exchange-group-form.dialog';
     TuiDataList,
     EmptyState,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './exchange-groups-settings.html',
 })
 export class ExchangeGroupsSettings implements OnInit {

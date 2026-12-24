@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { MascotRowMark } from '../../assistant/components/mascot-row-mark';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { AppointmentTypeService } from '../../../core/api/services/appointment-type.api';
@@ -17,6 +17,7 @@ import { EmptyState } from '../../../shared/ui/empty-state';
   selector: 'app-appointment-types-settings',
   standalone: true,
   imports: [MascotRowMark, TranslocoDirective, TuiTable, TuiButton, TuiBadge, TuiDataList, TuiDropdown, EmptyState],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './appointment-types-settings.html'
 })
 export class AppointmentTypesSettings implements OnInit {

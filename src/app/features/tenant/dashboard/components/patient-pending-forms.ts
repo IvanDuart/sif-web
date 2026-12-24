@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -20,6 +20,7 @@ import { groupPatientForms } from '../../../my-forms/form-answers';
   selector: 'app-patient-pending-forms',
   standalone: true,
   imports: [RouterLink, TranslocoDirective, TuiButton],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @if (pending().length > 0) {
       <div

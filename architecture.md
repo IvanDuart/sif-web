@@ -8,7 +8,7 @@ parent: product
 
 # sif-web architecture
 
-An Angular 21 standalone SPA in front of an external Spring Boot REST API (not in this repo; its
+An Angular 22 standalone SPA in front of an external Spring Boot REST API (not in this repo; its
 feature contracts live in `doc/`). Keycloak handles identity. The SPA holds no business rules the
 backend doesn't also enforce: tenant isolation and permissions are checked server-side, and the
 frontend only mirrors them to shape the UI.

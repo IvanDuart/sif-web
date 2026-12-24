@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
@@ -8,6 +8,7 @@ import { MascotCanvas, canvasSpans } from './mascot-canvas';
 @Component({
   standalone: true,
   imports: [MascotCanvas],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: '<app-mascot-canvas [canvas]="canvas" />',
 })
 class HostComponent {

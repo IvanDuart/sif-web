@@ -1,4 +1,4 @@
-import { Component, inject, computed, signal } from '@angular/core';
+import { Component, inject, computed, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TuiButton, TuiDialogContext, TuiError, TuiTextfield, TuiDropdown, TuiFilterByInputPipe, TuiCheckbox } from '@taiga-ui/core';
 import { TuiComboBox, TuiDataListWrapper, TuiChevron, TuiInputDate } from '@taiga-ui/kit';
@@ -27,6 +27,7 @@ export interface AssignmentFormDialogInput {
     TuiButton, TuiTextfield, TuiDropdown, TuiFilterByInputPipe,
     TuiComboBox, TuiDataListWrapper, TuiChevron, TuiInputDate, TuiCheckbox, TuiError, FieldErrorLink,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './assignment-form.dialog.html',
 })
 export class AssignmentFormDialog {

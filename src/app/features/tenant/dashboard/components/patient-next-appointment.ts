@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -21,6 +21,7 @@ import { currentDateLocale } from '../../../../shared/utils/date';
   selector: 'app-patient-next-appointment',
   standalone: true,
   imports: [CommonModule, RouterLink, TranslocoDirective, TuiButton],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './patient-next-appointment.html'
 })
 export class PatientNextAppointment implements OnInit {

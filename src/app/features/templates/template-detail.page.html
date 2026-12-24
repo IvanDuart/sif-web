@@ -14,10 +14,10 @@
           }
           <div class="mt-2.5 flex flex-wrap gap-x-3 gap-y-1.5 items-center text-[13px] tabular-nums text-surface-400">
             @if (template()?.createdAt) {
-            <span>{{ t('templates.created') }} {{ template()?.createdAt | date:'longDate' }}</span>
+            <span>{{ t('templates.created') }} {{ $safeNavigationMigration(template()?.createdAt) | date:'longDate' }}</span>
             }
             @if (template()?.updatedAt) {
-            <span>{{ t('templates.updated') }} {{ template()?.updatedAt | date:'longDate' }}</span>
+            <span>{{ t('templates.updated') }} {{ $safeNavigationMigration(template()?.updatedAt) | date:'longDate' }}</span>
             }
           </div>
         </div>

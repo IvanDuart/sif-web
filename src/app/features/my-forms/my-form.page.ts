@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -68,6 +68,7 @@ interface QuestionError {
     TuiTextarea,
     TuiTextfield,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './my-form.page.html',
 })
 export default class MyFormPage implements OnInit {

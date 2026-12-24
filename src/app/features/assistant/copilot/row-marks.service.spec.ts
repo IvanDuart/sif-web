@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
@@ -61,6 +61,7 @@ describe('RowMarksService', () => {
 @Component({
   standalone: true,
   imports: [MascotRowMark],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: '<app-mascot-row-mark [id]="id" />',
 })
 class HostComponent {

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TuiFocusTrap } from '@taiga-ui/cdk/directives/focus-trap';
 import { NG_EVENT_PLUGINS } from '@taiga-ui/event-plugins';
@@ -20,6 +20,7 @@ import { NG_EVENT_PLUGINS } from '@taiga-ui/event-plugins';
 @Component({
   standalone: true,
   imports: [TuiFocusTrap],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <input id="before" />
     <div tuiFocusTrap><button id="inside" type="button">Dentro</button></div>

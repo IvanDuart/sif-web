@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed } from '@angular/core';
+import { Component, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TuiButton, TuiDialogContext, TuiError, TuiTextfield, TuiDropdown, TuiFilterByInputPipe, TuiInput } from '@taiga-ui/core';
 import { TuiComboBox, TuiDataListWrapper, TuiChevron, TuiInputDate } from '@taiga-ui/kit';
@@ -22,6 +22,7 @@ import { FieldErrorLink } from '../../../shared/ui/field-error-link';
     TuiButton, TuiTextfield, TuiDropdown, TuiFilterByInputPipe, TuiInput,
     TuiComboBox, TuiDataListWrapper, TuiChevron, TuiInputDate, TuiError, FieldErrorLink,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './holiday-form.dialog.html',
 })
 export class HolidayFormDialog {

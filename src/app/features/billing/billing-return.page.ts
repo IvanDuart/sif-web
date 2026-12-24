@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -26,6 +26,7 @@ type ReturnState = 'checking' | 'active' | 'pending' | 'cancelled';
   selector: 'app-billing-return-page',
   standalone: true,
   imports: [RouterLink, TranslocoDirective, TuiButton, TuiLoader],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './billing-return.page.html',
 })
 export default class BillingReturnPage implements OnInit {

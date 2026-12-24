@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { injectContext } from '@taiga-ui/polymorpheus';
 import {
@@ -61,6 +61,7 @@ export interface ClinicalStatusDialogInput {
     TuiTextarea,
     TuiBadge,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './clinical-status.dialog.html'
 })
 export class ClinicalStatusDialog implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { injectContext } from '@taiga-ui/polymorpheus';
 import { TuiDialogContext, TuiButton, TuiTextfield, TuiInput } from '@taiga-ui/core';
@@ -20,6 +20,7 @@ export interface MenuRenameDialogInput {
   selector: 'app-menu-rename',
   standalone: true,
   imports: [FormsModule, TuiButton, TranslocoPipe, TuiTextarea, TuiTextfield, TuiInput],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './menu-rename.dialog.html'
 })
 export class MenuRenameDialog implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -20,6 +20,7 @@ import { RECIPE_INSTANTIATE_OPENER } from '../assistant/mascot/fill/surfaces/rec
   selector: 'app-recipe-detail',
   standalone: true,
   imports: [RouterModule, DatePipe, TranslocoDirective, SkeletonComponent, TuiButton, TuiBadge],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './recipe-detail.page.html',
 })
 export default class RecipeDetailPage implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -25,6 +25,7 @@ type BadgeAppearance = 'positive' | 'warning' | 'negative' | 'info' | 'neutral';
   selector: 'app-patient-diary-tab',
   standalone: true,
   imports: [DatePipe, DecimalPipe, FormsModule, TranslocoDirective, TuiBadge, TuiCalendar, TuiDropdown, TuiInputDate, TuiTextfield],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './patient-diary-tab.html',
 })
 export class PatientDiaryTab {

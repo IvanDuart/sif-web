@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal, OnDestroy } from '@angular/core';
+import { Component, inject, OnInit, signal, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Subject, Observable, of, debounceTime, distinctUntilChanged, switchMap, map } from 'rxjs';
 import { injectContext } from '@taiga-ui/polymorpheus';
@@ -14,6 +14,7 @@ import { AppUserDto } from '../../core/api/models/user.model';
   selector: 'app-menu-form',
   standalone: true,
   imports: [FormsModule, ReactiveFormsModule, TranslocoPipe, TuiButton, TuiTextfield, TuiInput, TuiCheckbox, TuiDropdown, TuiComboBox, TuiDataListWrapper, TuiChevron],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './menu-form.dialog.html'
 })
 export class MenuFormDialog implements OnInit, OnDestroy {

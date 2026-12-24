@@ -1,4 +1,4 @@
-import { Component, ElementRef, afterNextRender, inject, input, output, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, afterNextRender, inject, input, output, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -22,6 +22,7 @@ import { FieldErrorLink } from '../../../shared/ui/field-error-link';
   selector: 'app-food-create-panel',
   standalone: true,
   imports: [FormsModule, ReactiveFormsModule, TranslocoDirective, TuiButton, TuiInput, TuiTextfield, TuiError, FieldErrorLink],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './food-create-panel.html',
 })
 export class FoodCreatePanel {

@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { EmptyState } from './empty-state';
 
 @Component({
   imports: [EmptyState],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <app-empty-state compact title="Todo al día" description="No hay citas" actionLabel="Ver agenda" (action)="clicked = true" />
   `,

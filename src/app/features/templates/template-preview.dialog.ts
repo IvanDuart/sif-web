@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { injectContext } from '@taiga-ui/polymorpheus';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { TuiDialogContext, TuiButton } from '@taiga-ui/core';
@@ -30,6 +30,7 @@ export interface TemplatePreviewDialogInput {
   standalone: true,
   imports: [TranslocoDirective, TuiButton, TuiTable, MealCell],
   templateUrl: './template-preview.dialog.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './template-preview.dialog.scss',
 })
 export class TemplatePreviewDialog implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { injectContext } from '@taiga-ui/polymorpheus';
 import {
@@ -47,6 +47,7 @@ type InstantiateTarget = 'menu' | 'template';
     TuiDropdown,
     TuiDataListWrapper,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './recipe-instantiate.dialog.html',
 })
 export class RecipeInstantiateDialog {

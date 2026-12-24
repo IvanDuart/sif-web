@@ -259,7 +259,7 @@
         }
         @if (seriesOverLimit()) {
           <p class="text-sm text-warn-text">
-            {{ t('appointments.series_over_limit', { active: seriesLimit()?.active, max: seriesLimit()?.max }) }}
+            {{ t('appointments.series_over_limit', { active: $safeNavigationMigration(seriesLimit()?.active), max: $safeNavigationMigration(seriesLimit()?.max) }) }}
           </p>
         }
 

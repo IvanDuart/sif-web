@@ -1,4 +1,4 @@
-import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpClient, provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
@@ -26,7 +26,7 @@ describe('el aviso de que algo se ha guardado', () => {
     tips = jasmine.createSpyObj<MascotTipsService>('MascotTipsService', ['noticeWrite']);
     TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(withInterceptors([mascotWritesInterceptor])),
+        provideHttpClient(withXhr(), withInterceptors([mascotWritesInterceptor])),
         provideHttpClientTesting(),
         { provide: MascotMilestonesService, useValue: milestones },
         { provide: MascotTipsService, useValue: tips },

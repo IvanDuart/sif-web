@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MealExchanges } from '../../../my-diet/exchanges/meal-exchanges';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -30,6 +30,7 @@ const MEAL_HOURS: Record<string, number> = {
   selector: 'app-patient-today-meals',
   standalone: true,
   imports: [CommonModule, TranslocoDirective, MealExchanges],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './patient-today-meals.html'
 })
 export class PatientTodayMeals implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { TuiButton } from '@taiga-ui/core';
 import { TuiBadge } from '@taiga-ui/kit';
@@ -29,6 +29,7 @@ type BadgeAppearance = 'positive' | 'warning' | 'neutral';
   selector: 'app-patient-consent-tab',
   standalone: true,
   imports: [TranslocoDirective, TuiButton, TuiBadge, TuiTable, EmptyState],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './patient-consent-tab.html',
 })
 export class PatientConsentTab {

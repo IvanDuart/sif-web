@@ -7,6 +7,7 @@ import {
   OnInit,
   signal,
   viewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -49,6 +50,7 @@ const STICK_TO_BOTTOM_PX = 140;
   ],
   templateUrl: './chat-conversation.page.html',
   styleUrl: './chat-conversation.page.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: { '(document:visibilitychange)': 'onVisibilityChange()' },
 })
 export default class ChatConversationPage implements OnInit, OnDestroy {

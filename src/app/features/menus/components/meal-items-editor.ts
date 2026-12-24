@@ -9,6 +9,7 @@ import {
   output,
   signal,
   viewChildren,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DecimalPipe } from '@angular/common';
@@ -88,6 +89,7 @@ function emptyRow(): ItemRow {
     FoodCreatePanel,
   ],
   templateUrl: './meal-items-editor.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./meal-items-editor.scss'],
 })
 export class MealItemsEditor {

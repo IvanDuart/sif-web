@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TuiButton, TuiDialogContext } from '@taiga-ui/core';
 import { TuiBadge } from '@taiga-ui/kit';
 import { injectContext } from '@taiga-ui/polymorpheus';
@@ -30,6 +30,7 @@ type BadgeAppearance = 'positive' | 'warning' | 'neutral';
   selector: 'app-form-response-dialog',
   standalone: true,
   imports: [TranslocoDirective, TuiButton, TuiBadge],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './form-response.dialog.html',
 })
 export class FormResponseDialog implements OnInit {

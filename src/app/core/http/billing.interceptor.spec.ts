@@ -1,4 +1,4 @@
-import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpClient, provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
@@ -20,7 +20,7 @@ describe('la lectura de las cabeceras de facturación', () => {
     billing = jasmine.createSpyObj<BillingStatusService>('BillingStatusService', ['readHeaders']);
     TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(withInterceptors([billingInterceptor])),
+        provideHttpClient(withXhr(), withInterceptors([billingInterceptor])),
         provideHttpClientTesting(),
         { provide: BillingStatusService, useValue: billing },
       ],

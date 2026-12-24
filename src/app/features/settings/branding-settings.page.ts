@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { BrandingSettings } from './components/branding-settings';
@@ -42,6 +42,7 @@ const TABS = ['branding', 'appointment-types', 'schedules', 'address', 'assistan
     IfPermissionDirective,
     TranslocoDirective,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './branding-settings.page.html'
 })
 export default class SettingsPage {

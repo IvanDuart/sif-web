@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { MascotRowMark } from '../../assistant/components/mascot-row-mark';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -35,6 +35,7 @@ const yearOf = (holiday: HolidayDto): number => Number(holiday.holidayDate.slice
     TuiTabs, TuiButton, TuiTable, TuiBadge, TuiDataList, TuiDropdown,
     TuiTextfield, TuiChevron, TuiSelect, TuiDataListWrapper,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './schedule-settings.html',
 })
 export class ScheduleSettings implements OnInit {

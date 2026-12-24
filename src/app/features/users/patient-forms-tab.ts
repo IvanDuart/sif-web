@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { TuiButton } from '@taiga-ui/core';
 import { TuiBadge } from '@taiga-ui/kit';
@@ -31,6 +31,7 @@ type BadgeAppearance = 'positive' | 'warning' | 'neutral';
   selector: 'app-patient-forms-tab',
   standalone: true,
   imports: [TranslocoDirective, TuiButton, TuiBadge, EmptyState],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './patient-forms-tab.html',
 })
 export class PatientFormsTab implements OnInit {

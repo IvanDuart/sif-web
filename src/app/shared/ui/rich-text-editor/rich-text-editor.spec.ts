@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -92,6 +92,7 @@ describe('MarkdownView', () => {
 
 @Component({
   imports: [ReactiveFormsModule, RichTextEditor],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<app-rich-text-editor label="Texto" [formControl]="control" />`,
 })
 class Host {

@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -28,6 +28,7 @@ type ConsentState = 'loading' | 'error' | 'not_required' | 'pending' | 'accepted
   selector: 'app-my-profile',
   standalone: true,
   imports: [DatePipe, TranslocoDirective, TuiAvatar, TuiButton, TuiButtonLoading, TuiSegmented, PageHeader],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './my-profile.page.html',
 })
 export default class MyProfilePage implements OnInit {

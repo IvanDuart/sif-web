@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed } from '@angular/core';
+import { Component, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators, FormArray } from '@angular/forms';
 import { TuiButton, TuiDialogContext, TuiTextfield, TuiDropdown, TuiFilterByInputPipe, TuiInput } from '@taiga-ui/core';
 import { TuiComboBox, TuiDataListWrapper, TuiChevron, TuiInputTime, TuiInputColor } from '@taiga-ui/kit';
@@ -26,6 +26,7 @@ export interface ScheduleFormDialogInput {
     TuiButton, TuiTextfield, TuiDropdown, TuiFilterByInputPipe, TuiInput,
     TuiComboBox, TuiDataListWrapper, TuiChevron, TuiInputTime, TuiInputColor,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './schedule-form.dialog.html',
 })
 export class ScheduleFormDialog {

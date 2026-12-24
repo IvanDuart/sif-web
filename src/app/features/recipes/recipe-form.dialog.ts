@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, signal } from '@angular/core';
+import { Component, inject, OnDestroy, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Subject, debounceTime, distinctUntilChanged, switchMap, of } from 'rxjs';
 import { injectContext } from '@taiga-ui/polymorpheus';
@@ -45,6 +45,7 @@ interface MeasureRow {
   selector: 'app-recipe-form',
   standalone: true,
   imports: [FormsModule, TranslocoDirective, TuiButton, TuiDataList, TuiInput, TuiTextfield, TuiTextarea],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './recipe-form.dialog.html',
 })
 export class RecipeFormDialog implements OnDestroy {

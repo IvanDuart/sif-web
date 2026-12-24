@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { TuiButton } from '@taiga-ui/core';
@@ -16,6 +16,7 @@ import { PatientDiaryTab } from '../users/patient-diary-tab';
   selector: 'app-my-diary',
   standalone: true,
   imports: [RouterModule, TranslocoDirective, TuiButton, PageHeader, PatientDiaryTab],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div *transloco="let t">
       <app-page-header [title]="t('diary.self_title')" [description]="t('diary.self_subtitle')">

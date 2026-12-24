@@ -1,4 +1,4 @@
-import { Component, inject, computed } from '@angular/core';
+import { Component, inject, computed, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { injectContext } from '@taiga-ui/polymorpheus';
 import { TuiDialogContext, TuiButton, TuiInput, TuiDropdown, TuiError } from '@taiga-ui/core';
@@ -22,6 +22,7 @@ export interface EditUserDialogInput {
   selector: 'app-edit-user',
   standalone: true,
   imports: [FormsModule, ReactiveFormsModule, TranslocoDirective, TuiButton, TuiInput, TuiDropdown, TuiInputDate, TuiSelect, TuiDataListWrapper, TuiChevron, PhoneInput, TuiError],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './edit-user.dialog.html'
 })
 export class EditUserDialog {

@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -36,6 +36,7 @@ const TRIAL_URGENT_DAYS = 3;
   standalone: true,
   imports: [RouterLink, TuiButton, TranslocoDirective, DatePipe],
   templateUrl: './billing-banner.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [':host { display: block; }'],
 })
 export class BillingBanner {

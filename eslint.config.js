@@ -31,6 +31,9 @@ module.exports = defineConfig([
           style: "kebab-case",
         },
       ],
+      // La migración a Angular 22 marcó como `Eager` los componentes que aún no
+      // son OnPush; se van convirtiendo de uno en uno.
+      "@angular-eslint/prefer-on-push-component-change-detection": "warn",
     },
   },
   {

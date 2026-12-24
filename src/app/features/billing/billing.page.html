@@ -79,7 +79,7 @@
             </p>
             @if (countdownKey(); as key) {
               <p class="mt-1 text-[13px] text-surface-500 dark:text-surface-400">
-                {{ t(key, { days: detail()?.daysLeft, date: countdownDate() | date: 'longDate' }) }}
+                {{ t(key, { days: $safeNavigationMigration(detail()?.daysLeft), date: countdownDate() | date: 'longDate' }) }}
               </p>
             }
           </div>
@@ -120,7 +120,7 @@
         @if (detail()?.cancelAtPeriodEnd && detail()?.paidUntil) {
           <p class="mt-5 rounded-lg bg-sunken px-3 py-2 text-[13px] text-surface-600 dark:text-surface-300">
             <i class="fa-solid fa-circle-info mr-1.5" aria-hidden="true"></i>
-            {{ t('billing.cancel_scheduled', { date: detail()?.paidUntil | date: 'longDate' }) }}
+            {{ t('billing.cancel_scheduled', { date: $safeNavigationMigration(detail()?.paidUntil) | date: 'longDate' }) }}
           </p>
         }
 

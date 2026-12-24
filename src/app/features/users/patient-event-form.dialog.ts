@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { formAccess } from '../assistant/mascot/fill/descriptor';
@@ -19,6 +19,7 @@ import { FieldErrorLink } from '../../shared/ui/field-error-link';
   selector: 'app-patient-event-form-dialog',
   standalone: true,
   imports: [CommonModule, FormsModule, ReactiveFormsModule, TranslocoDirective, TuiButton, TuiTextfield, TuiInputDate, TuiDropdown, TuiLabel, TuiError, FieldErrorLink, TuiInput, TuiTextarea],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './patient-event-form.dialog.html'
 })
 export class PatientEventFormDialog {

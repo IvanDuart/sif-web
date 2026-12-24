@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -44,6 +44,7 @@ const DAY_MS = 86_400_000;
     TuiInput,
     TuiBadge,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './my-patients.page.html'
 })
 export default class MyPatientsPage implements OnInit {

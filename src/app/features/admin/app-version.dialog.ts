@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import {
   FormBuilder,
   ReactiveFormsModule,
@@ -46,6 +46,7 @@ export const APP_VERSION_PATTERN = /^\d+\.\d+\.\d+(\+\d+)?$/;
     TuiTextfield,
     TuiSwitch,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './app-version.dialog.html',
 })
 export class AppVersionDialog implements OnInit {

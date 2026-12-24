@@ -76,7 +76,7 @@
                   {{ current.document?.title }}
                 </p>
                 <p class="mt-1 text-[13px] tabular-nums text-surface-500 dark:text-surface-400">
-                  {{ t('my_profile.consent_accepted_detail', { version: current.document?.version, date: (current.acceptedAt | date: 'mediumDate') }) }}
+                  {{ t('my_profile.consent_accepted_detail', { version: $safeNavigationMigration(current.document?.version), date: (current.acceptedAt | date: 'mediumDate') }) }}
                 </p>
               </div>
               <button type="button" tuiButton appearance="secondary-destructive" size="s" [loading]="revoking()" (click)="revokeConsent()">

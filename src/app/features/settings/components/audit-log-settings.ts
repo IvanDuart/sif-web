@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { TuiButton, TuiDropdown, TuiInput, TuiLabel, TuiTextfield } from '@taiga-ui/core';
@@ -40,6 +40,7 @@ interface ChangeRow {
     FormsModule, TranslocoDirective, TuiButton, TuiTable, EmptyState,
     TuiTextfield, TuiLabel, TuiInput, TuiDropdown, TuiChevron, TuiSelect, TuiDataListWrapper, TuiInputDate,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './audit-log-settings.html',
 })
 export class AuditLogSettings implements OnInit {

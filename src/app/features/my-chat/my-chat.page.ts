@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
@@ -23,6 +23,7 @@ import { EmptyState } from '../../shared/ui/empty-state';
   selector: 'app-my-chat',
   standalone: true,
   imports: [DatePipe, RouterLink, TranslocoDirective, TuiBadge, TuiButton, TuiButtonLoading, PageHeader, EmptyState],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './my-chat.page.html',
 })
 export default class MyChatPage implements OnInit {

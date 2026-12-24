@@ -44,7 +44,7 @@
                 <i class="fa-solid" [class.fa-toggle-on]="menu()?.isActive" [class.fa-toggle-off]="!menu()?.isActive" aria-hidden="true"></i>
               </button>
             }
-            <span class="tabular-nums">{{ t('diets.created') }} {{ menu()?.createdAt | date:'longDate' }}</span>
+            <span class="tabular-nums">{{ t('diets.created') }} {{ $safeNavigationMigration(menu()?.createdAt) | date:'longDate' }}</span>
             @if (menuKcal(); as kcal) {
               <span class="tabular-nums text-surface-400">{{ t('food.menu_total') }}: {{ kcal | number: '1.0-0' }} kcal</span>
             }

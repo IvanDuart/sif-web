@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { injectContext } from '@taiga-ui/polymorpheus';
 import { TuiButton, TuiCalendar, TuiDialogContext, TuiDropdown, TuiInput, TuiLabel, TuiTextfield } from '@taiga-ui/core';
@@ -47,6 +47,7 @@ export type SelfMeasurementDialogResult = 'saved' | 'stale';
     TuiCalendar,
     TuiDropdown,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './self-measurement.dialog.html',
 })
 export class SelfMeasurementDialog {

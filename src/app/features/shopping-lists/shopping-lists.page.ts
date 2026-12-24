@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal, OnInit } from '@angular/core';
+import { Component, computed, inject, signal, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { SkeletonComponent } from 'boneyard-js/angular';
@@ -89,6 +89,7 @@ interface ShoppingGroupVm {
     TuiProgressBar,
   ],
   templateUrl: './shopping-lists.page.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     /* Resumen pegajoso: en móvil queda por encima de la barra inferior. */
     .shopping-summary {

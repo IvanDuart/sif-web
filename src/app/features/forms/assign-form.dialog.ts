@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   TuiButton,
@@ -48,6 +48,7 @@ export interface AssignFormDialogInput {
     TuiInputDate,
     TuiSelect,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './assign-form.dialog.html',
 })
 export class AssignFormDialog implements OnInit {

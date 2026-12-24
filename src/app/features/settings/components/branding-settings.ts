@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal, OnInit, OnDestroy } from '@angular/core';
+import { Component, computed, inject, signal, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TuiButton, TuiInput, TuiTextfield, TuiDropdown, TuiFilterByInputPipe } from '@taiga-ui/core';
 import { TuiSwitch, TuiComboBox, TuiDataListWrapper, TuiChevron, TuiFiles, TuiBadge, TuiInputColor } from '@taiga-ui/kit';
@@ -59,6 +59,7 @@ const DEFAULT_PREFERENCES: TenantPreferences = {
     TuiButton, TuiInput, TuiTextfield, TuiDropdown, TuiFilterByInputPipe,
     TuiSwitch, TuiComboBox, TuiDataListWrapper, TuiChevron, TuiBadge, TuiInputColor, ...TuiFiles,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: `branding-settings.html`
 })
 export class BrandingSettings implements OnInit, OnDestroy {

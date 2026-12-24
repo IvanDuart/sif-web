@@ -1,4 +1,4 @@
-import { Component, computed, effect, ElementRef, input, output, viewChild } from '@angular/core';
+import { Component, computed, effect, ElementRef, input, output, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -23,6 +23,7 @@ import { NutrientMap } from '../../../core/api/models/food.model';
   standalone: true,
   imports: [DecimalPipe, NgTemplateOutlet, FormsModule, TranslocoDirective, TuiButton, TuiBadge, TuiTextfield, TuiTextarea],
   templateUrl: './meal-cell.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './meal-cell.scss',
 })
 export class MealCell {

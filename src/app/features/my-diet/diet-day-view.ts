@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 
@@ -84,6 +84,7 @@ import { DAY_KEYS, MEAL_LABELS, buildDayAgenda, todayDayKey } from './diet-agend
       }
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     /* ── Selector de día ─────────────────────────────────────────────── */
     .day-tabs {

@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
@@ -27,6 +27,7 @@ import { bodyCompositionReportView } from '../../shared/body-composition/body-co
   selector: 'app-body-report',
   standalone: true,
   imports: [DatePipe, DecimalPipe, RouterLink, TranslocoDirective, TuiBadge, TuiButton, TuiButtonLoading, EmptyState],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './body-report.page.html',
 })
 export default class BodyReportPage implements OnInit {

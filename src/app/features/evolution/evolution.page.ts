@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -85,6 +85,7 @@ export interface EvolutionRowItem {
     RouterLink,
     MeasurementChart,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './evolution.page.html',
 })
 export default class EvolutionPage implements OnInit {

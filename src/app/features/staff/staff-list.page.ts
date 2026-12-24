@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal, OnInit } from '@angular/core';
+import { Component, computed, inject, signal, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { RevokedMembersDialog, RevokedMembersDialogData } from '../../shared/users/revoked-members.dialog';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterModule } from '@angular/router';
@@ -48,6 +48,7 @@ export type StaffStatusFilter = 'all' | 'active' | 'inactive';
     TuiInput,
     TuiSegmented,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './staff-list.page.html'
 })
 export default class StaffListPage implements OnInit {

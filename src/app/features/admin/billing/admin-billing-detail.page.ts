@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -133,6 +133,7 @@ export function reasonRequiredWhenExempt(group: AbstractControl): ValidationErro
     EmptyState,
     PaginationFooter,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './admin-billing-detail.page.html',
 })
 export default class AdminBillingDetailPage implements OnInit {

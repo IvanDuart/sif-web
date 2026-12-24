@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import {
@@ -17,6 +17,7 @@ import {
   selector: 'app-form-preview',
   standalone: true,
   imports: [TranslocoDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './form-preview.html',
 })
 export class FormPreview {

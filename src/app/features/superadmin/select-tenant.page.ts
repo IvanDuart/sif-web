@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -29,6 +29,7 @@ const MAX_PAGES = 20;
   selector: 'app-select-tenant',
   standalone: true,
   imports: [ReactiveFormsModule, TranslocoDirective, TuiButton, TuiInput, TuiTextfield, TuiBadge],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './select-tenant.page.html',
 })
 export default class SelectTenantPage implements OnInit {

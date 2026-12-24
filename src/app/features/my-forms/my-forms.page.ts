@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -24,6 +24,7 @@ import { dueState, groupPatientForms } from './form-answers';
   selector: 'app-my-forms',
   standalone: true,
   imports: [DatePipe, NgTemplateOutlet, RouterLink, TranslocoDirective, TuiBadge, TuiButton, PageHeader, EmptyState],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './my-forms.page.html',
 })
 export default class MyFormsPage implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { aiErrorDetail } from '../../core/http/ai-errors';
 import { FormsModule } from '@angular/forms';
@@ -70,6 +70,7 @@ interface DiaryRowVm {
   selector: 'app-my-diet',
   standalone: true,
   imports: [RouterModule, FormsModule, TranslocoDirective, SkeletonComponent, EmptyState, LiveIndicator, DietDayView, TuiDropdown, TuiDataList, TuiButton, TuiButtonLoading, TuiBadge, TuiTextfield, TuiTextarea],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './my-diet.page.html',
 })
 export default class MyDietPage implements OnInit, OnDestroy {

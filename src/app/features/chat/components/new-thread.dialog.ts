@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { TuiButton, TuiInput, TuiTextfield, TuiDialogContext } from '@taiga-ui/core';
@@ -33,6 +33,7 @@ import { ChatThreadDto } from '../../../core/api/models/chat.model';
     TuiTextfield,
     TuiAvatar,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './new-thread.dialog.html',
 })
 export class NewThreadDialog implements OnInit {

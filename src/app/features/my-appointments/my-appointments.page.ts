@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -47,6 +47,7 @@ import {
   selector: 'app-my-appointments',
   standalone: true,
   imports: [DatePipe, NgTemplateOutlet, TranslocoDirective, TuiBadge, TuiButton, PageHeader, EmptyState],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './my-appointments.page.html',
 })
 export default class MyAppointmentsPage implements OnInit {

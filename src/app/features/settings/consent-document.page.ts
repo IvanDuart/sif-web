@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -32,6 +32,7 @@ import { RichTextEditor } from '../../shared/ui/rich-text-editor/rich-text-edito
     RichTextEditor,
   ],
   templateUrl: './consent-document.page.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: { '(window:beforeunload)': 'onBeforeUnload($event)' },
 })
 export default class ConsentDocumentPage implements OnInit, HasUnsavedChanges {

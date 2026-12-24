@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ViewEncapsulation, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { injectContext } from '@taiga-ui/polymorpheus';
 import { TuiButton, TuiDialogContext, TuiDropdown, TuiInput, TuiLabel, TuiTextfield } from '@taiga-ui/core';
@@ -44,6 +44,7 @@ const SUPERMARKET_LABELS: Record<string, string> = {
   ],
   templateUrl: './shopping-list.dialog.html',
   encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     tui-dialog:has(app-shopping-list-dialog) {
       width: 90vw !important;

@@ -1,4 +1,4 @@
-import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterModule } from '@angular/router';
@@ -33,6 +33,7 @@ export type ChatThreadFilter = 'active' | 'unread' | 'archived';
     PaginationFooter,
   ],
   templateUrl: './chat-threads-list.page.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './chat-threads-list.page.scss',
 })
 export default class ChatThreadsListPage implements OnInit {

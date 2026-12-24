@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -26,6 +26,7 @@ import { formatInstant } from '../../shared/utils/date';
   selector: 'app-forms-list',
   standalone: true,
   imports: [TuiSkeleton, SkeletonComponent, ListSkeleton, RouterModule, FormsModule, TranslocoDirective, TuiButton, TuiBadge, TuiSwitch, TuiTable, EmptyState],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './forms-list.page.html',
 })
 export default class FormsListPage implements OnInit {

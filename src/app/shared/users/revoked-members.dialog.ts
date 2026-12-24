@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { TuiButton, TuiDialogContext } from '@taiga-ui/core';
 import { injectContext } from '@taiga-ui/polymorpheus';
@@ -23,6 +23,7 @@ export interface RevokedMembersDialogData {
   selector: 'app-revoked-members-dialog',
   standalone: true,
   imports: [TranslocoDirective, TuiButton, EmptyState],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div *transloco="let t" class="flex flex-col gap-4">
       <p class="text-sm text-surface-500">{{ t('users.revoked_hint') }}</p>

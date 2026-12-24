@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TuiButton, TuiDialogContext, TuiError, TuiInput, TuiLabel, TuiTextfield } from '@taiga-ui/core';
 import { TuiInputColor } from '@taiga-ui/kit';
@@ -23,6 +23,7 @@ import { FieldErrorLink } from '../../../shared/ui/field-error-link';
     TuiError, FieldErrorLink,
     TuiInputColor,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './exchange-group-form.dialog.html',
 })
 export class ExchangeGroupFormDialog {

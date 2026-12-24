@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed } from '@angular/core';
+import { Component, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { injectContext } from '@taiga-ui/polymorpheus';
 import { TuiDialogContext, TuiButton, TuiDropdown, TuiTextfield, TuiError, TuiInput, TuiLabel } from '@taiga-ui/core';
@@ -50,6 +50,7 @@ function contentRequired(control: AbstractControl): ValidationErrors | null {
     TuiChevron,
     TuiTextarea,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './meal-template-form.dialog.html'
 })
 export class MealTemplateFormDialog {

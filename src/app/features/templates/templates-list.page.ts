@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -27,6 +27,7 @@ import { InstantiateTemplateDialog, InstantiateTemplateDialogInput } from './ins
   selector: 'app-templates-list',
   standalone: true,
   imports: [TuiSkeleton, RouterModule, ReactiveFormsModule, IfPermissionDirective, TranslocoDirective, EmptyState, PaginationFooter, SkeletonComponent, TuiButton, TuiTable, DatePipe, TuiInput, TuiDropdown, TuiDataList],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './templates-list.page.html'
 })
 export default class TemplatesListPage implements OnInit {

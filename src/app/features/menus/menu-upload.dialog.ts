@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal, OnDestroy } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Subject, Observable, of, debounceTime, distinctUntilChanged, switchMap, map } from 'rxjs';
 import { injectContext } from '@taiga-ui/polymorpheus';
@@ -19,6 +19,7 @@ import { Menu } from '../../core/api/models/menu.model';
   selector: 'app-menu-upload',
   standalone: true,
   imports: [FormsModule, TuiButton, TranslocoPipe, TuiTextarea, TuiTextfield, TuiDropdown, TuiComboBox, TuiDataListWrapper, TuiChevron, TuiInput, ...TuiFiles],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './menu-upload.dialog.html'
 })
 export class MenuUploadDialog implements OnInit, OnDestroy {

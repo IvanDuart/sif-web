@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 
@@ -79,6 +79,7 @@ describe('parseRichText', () => {
 @Component({
   standalone: true,
   imports: [MascotRichText],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: '<app-mascot-rich-text [text]="value" />',
 })
 class HostComponent {

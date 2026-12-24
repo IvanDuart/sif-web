@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -20,6 +20,7 @@ import { MenuActivation } from './menu-activation';
   selector: 'app-menu-history',
   standalone: true,
   imports: [DatePipe, FormsModule, RouterModule, TranslocoDirective, TuiBadge, TuiButton, TuiSwitch, EmptyState, PageHeader],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './menu-history.page.html',
 })
 export default class MenuHistoryPage implements OnInit {

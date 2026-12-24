@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { aiErrorDetail } from '../../core/http/ai-errors';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -39,6 +39,7 @@ const PAGE_SIZE = 24;
     TuiBadge,
     TuiSegmented,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './recipes-list.page.html',
 })
 export default class RecipesListPage implements OnInit {

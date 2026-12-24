@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -32,6 +32,7 @@ interface EquivalentRow {
   selector: 'app-equivalents-dialog',
   standalone: true,
   imports: [NgTemplateOutlet, TranslocoDirective, TuiButton],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div *transloco="let t" class="flex flex-col gap-4">
       @if (data.exchanges.length > 1) {

@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { injectContext } from '@taiga-ui/polymorpheus';
 import { TuiDialogContext, TuiButton, TuiInput, TuiTextfield, TuiLabel } from '@taiga-ui/core';
@@ -20,6 +20,7 @@ export interface TemplateFormDialogInput {
   selector: 'app-template-form',
   standalone: true,
   imports: [FormsModule, ReactiveFormsModule, TuiButton, TuiInput, TuiTextarea, TuiTextfield, TuiLabel, TranslocoPipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './template-form.dialog.html'
 })
 export class TemplateFormDialog implements OnInit {

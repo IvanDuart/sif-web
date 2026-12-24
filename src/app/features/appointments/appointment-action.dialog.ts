@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TuiButton, TuiTextfield, TuiLabel, TuiDropdown, TuiFilterByInputPipe, TuiNotification } from '@taiga-ui/core';
 import { TuiTextarea, TuiInputDate, TuiInputTime, TuiComboBox, TuiDataListWrapper, TuiChevron, TuiChip, TuiBadge } from '@taiga-ui/kit';
@@ -32,6 +32,7 @@ import { describeRecurrence, recurrenceFromDto } from '../../shared/recurrence/r
   selector: 'app-appointment-action-dialog',
   standalone: true,
   imports: [TuiNotification, TuiBadge, FormsModule, ReactiveFormsModule, TranslocoDirective, TuiButton, TuiTextarea, TuiTextfield, TuiInputDate, TuiInputTime, TuiLabel, TuiDropdown, TuiFilterByInputPipe, TuiComboBox, TuiDataListWrapper, TuiChevron, TuiChip],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './appointment-action.dialog.html'
 })
 export class AppointmentActionDialog implements OnInit {

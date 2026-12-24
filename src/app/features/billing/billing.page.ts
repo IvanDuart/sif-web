@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -50,6 +50,7 @@ type BadgeAppearance = 'positive' | 'negative' | 'warning' | 'info' | 'neutral';
     EmptyState,
     PaginationFooter,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './billing.page.html',
 })
 export default class BillingPage implements OnInit {

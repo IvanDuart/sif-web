@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal, computed } from '@angular/core';
+import { Component, inject, OnInit, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { injectContext } from '@taiga-ui/polymorpheus';
@@ -19,6 +19,7 @@ import { menuTemplateSurface } from '../assistant/mascot/fill/surfaces/menu-temp
   selector: 'app-assign-menu-template',
   standalone: true,
   imports: [CommonModule, FormsModule, ReactiveFormsModule, TuiButton, TuiInput, TuiTextfield, TuiLabel, TuiDropdown, TuiFilterByInputPipe, TuiComboBox, TuiDataListWrapper, TuiChevron, TuiSwitch, TranslocoPipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './assign-menu-template.dialog.html'
 })
 export class AssignMenuTemplateDialog implements OnInit {
