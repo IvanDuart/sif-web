@@ -1,0 +1,113 @@
+<form [formGroup]="form" (ngSubmit)="save()" class="space-y-5 pb-6" *transloco="let t">
+  <header class="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-6">
+    <div class="min-w-0">
+      <button type="button" tuiButton appearance="flat" size="s" class="-ml-2 mb-1" (click)="back()">
+        <i class="fa-solid fa-arrow-left mr-1.5" aria-hidden="true"></i>
+        {{ t('consent.back_to_list') }}
+      </button>
+      <h1 class="font-display text-[26px] font-bold leading-tight tracking-tight text-surface-900 text-balance dark:text-surface-0 lg:text-[32px]">
+        {{ t(isNew ? 'consent.editor_create_title' : 'consent.editor_edit_title') }}
+      </h1>
+      <p class="mt-1 text-[13px] text-surface-400">{{ t('consent.editor_subtitle') }}</p>
+    </div>
+
+    @if (status() === 'ready') {
+      <div class="flex flex-wrap items-center gap-2.5 lg:ml-auto">
+        <button type="button" tuiButton appearance="secondary" (click)="back()">{{ t('common.cancel') }}</button>
+        <button type="submit" tuiButton [disabled]="saving()">
+          @if (saving()) {
+            <i class="fa-solid fa-spinner fa-spin mr-1.5" aria-hidden="true"></i>
+          }
+          {{ t('consent.save_draft') }}
+        </button>
+      </div>
+    }
+  </header>
+
+  @switch (status()) {
+    @case ('loading') {
+      <div class="flex justify-center py-16"><div class="loading-spinner"></div></div>
+    }
+    @case ('error') {
+      <div class="data-card flex flex-col items-start gap-3">
+        <p class="text-sm text-surface-600 dark:text-surface-300">{{ t('consent.load_error') }}</p>
+        <button type="button" tuiButton appearance="secondary" (click)="load()">
+          <i class="fa-solid fa-rotate-right mr-1" aria-hidden="true"></i>
+          {{ t('common.retry') }}
+        </button>
+      </div>
+    }
+    @case ('missing') {
+      <div class="data-card">
+        <p class="text-sm text-surface-600 dark:text-surface-300">{{ t('consent.draft_not_found') }}</p>
+      </div>
+    }
+    @case ('read-only') {
+      <div class="data-card">
+        <p class="text-sm text-surface-600 dark:text-surface-300">{{ t('consent.read_only_notice') }}</p>
+      </div>
+    }
+    @default {
+      <section class="data-card space-y-4">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_140px]">
+          <div>
+            <label tuiLabel for="consentTitle" class="w-full">
+              <span>{{ t('consent.field_title') }}</span>
+              <tui-textfield>
+                <input
+                  id="consentTitle"
+                  tuiInput
+                  formControlName="title"
+                  maxlength="200"
+                  autocomplete="off"
+                  [placeholder]="t('consent.field_title_placeholder')" />
+              </tui-textfield>
+            </label>
+            <tui-error formControlName="title" />
+          </div>
+          <div>
+            <label tuiLabel for="consentLanguage" class="w-full">
+              <span>{{ t('consent.field_language') }}</span>
+              <tui-textfield>
+                <input
+                  id="consentLanguage"
+                  tuiInput
+                  formControlName="language"
+                  maxlength="10"
+                  autocomplete="off"
+                  placeholder="es" />
+              </tui-textfield>
+            </label>
+            <tui-error formControlName="language" />
+          </div>
+        </div>
+
+        @if (usedTemplate()) {
+          <p class="flex items-start gap-2 rounded-sm border border-warn bg-warn-soft px-3 py-2 text-xs text-surface-700 dark:text-surface-200">
+            <i class="fa-solid fa-triangle-exclamation mt-0.5 text-warn-text" aria-hidden="true"></i>
+            {{ t('consent.template_legal_note') }}
+          </p>
+        }
+
+        <div>
+          <div class="mb-1.5 flex min-h-8 flex-wrap items-center justify-between gap-2">
+            <span class="text-[13px] font-medium text-surface-500">{{ t('consent.field_content') }}<span class="ml-0.5 text-err-text" aria-hidden="true">*</span></span>
+            <!-- Solo con el texto vacío: la plantilla lo sustituye entero. -->
+            @if (!form.controls.content.value) {
+              <button type="button" tuiButton appearance="secondary" size="s" (click)="useTemplate()">
+                <i class="fa-solid fa-file-lines mr-1.5" aria-hidden="true"></i>
+                {{ t('consent.use_template') }}
+              </button>
+            }
+          </div>
+          <app-rich-text-editor
+            formControlName="content"
+            [label]="t('consent.field_content')"
+            [placeholder]="t('consent.field_content_placeholder')"
+            [invalid]="form.controls.content.touched && form.controls.content.invalid" />
+          <tui-error formControlName="content" />
+        </div>
+      </section>
+    }
+  }
+</form>

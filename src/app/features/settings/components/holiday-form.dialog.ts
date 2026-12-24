@@ -6,6 +6,7 @@ import { TuiDay } from '@taiga-ui/cdk';
 import { injectContext } from '@taiga-ui/polymorpheus';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { HolidayService } from '../../../core/api/services/holiday.api';
+import { HolidayDto } from '../../../core/api/models/holiday.model';
 import { TenantContextService } from '../../../core/tenant/tenant-context.service';
 import { NotificationService } from '../../../core/ui';
 import { formAccess } from '../../assistant/mascot/fill/descriptor';
@@ -29,7 +30,7 @@ export class HolidayFormDialog {
   private readonly tenantCtx = inject(TenantContextService);
   private readonly notify = inject(NotificationService);
   private readonly transloco = inject(TranslocoService);
-  readonly context = injectContext<TuiDialogContext<boolean>>();
+  readonly context = injectContext<TuiDialogContext<HolidayDto>>();
 
   readonly typeOptions = signal([
     { label: this.transloco.translate('schedule_settings.national'), value: 'NATIONAL' },
@@ -75,9 +76,9 @@ export class HolidayFormDialog {
       description: raw.description as string,
       type: (selectedType?.value as 'NATIONAL' | 'LOCAL') || 'NATIONAL',
     }).subscribe({
-      next: () => {
+      next: (created) => {
         this.notify.success(this.transloco.translate('schedule_settings.holiday_created'));
-        this.context.$implicit.next(true);
+        this.context.$implicit.next(created);
         this.context.$implicit.complete();
       },
       error: () => {

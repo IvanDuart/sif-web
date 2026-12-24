@@ -16,7 +16,8 @@ There is one folder per business area. Each folder owns its pages (lazy-loaded, 
 
 - **Staff side:** `patients`, `users` (patient/user detail), `staff`, `menus`, `templates`,
   `shopping-lists`, `appointments`, `chat` (staff inbox, enforced by `chatGuard`), `revenue`,
-  `settings` (tenant branding), `billing` (subscription, invoices and the suspension screen, gated
+  `settings` (tenant branding; consent drafts are written on their own page,
+  `/settings/consent/:id`, with a visual editor that stores markdown), `billing` (subscription, invoices and the suspension screen, gated
   by `VIEW_BILLING`), `tenant` (dashboard), `admin` (platform admins manage tenant properties and
   platform billing from a unified list at `/admin` and detail at `/admin/:tenantId`), `help`.
 - **Patient side:** `my-diet` (active diet, plus `/my-diet/history` and its detail; when the centre

@@ -1,0 +1,100 @@
+<div *transloco="let t" class="rich-text" [class.rich-text_invalid]="invalid()">
+  <div class="rich-text-toolbar" role="toolbar" [attr.aria-label]="t('rich_text.toolbar')">
+    <!-- mousedown sin foco: si el botón se lo quedara, se perdería la selección. -->
+    <div class="rich-text-group">
+      <button
+        type="button"
+        tuiIconButton
+        appearance="flat"
+        [disabled]="disabled() || !state().canUndo"
+        [attr.aria-label]="t('rich_text.undo')"
+        [title]="t('rich_text.undo')"
+        (mousedown)="$event.preventDefault()"
+        (click)="editor.chain().focus().undo().run()"
+      >
+        <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+      </button>
+      <button
+        type="button"
+        tuiIconButton
+        appearance="flat"
+        [disabled]="disabled() || !state().canRedo"
+        [attr.aria-label]="t('rich_text.redo')"
+        [title]="t('rich_text.redo')"
+        (mousedown)="$event.preventDefault()"
+        (click)="editor.chain().focus().redo().run()"
+      >
+        <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <tui-textfield tuiChevron class="rich-text-style" [stringify]="styleName" [tuiTextfieldCleaner]="false">
+      <input
+        tuiSelect
+        [attr.aria-label]="t('rich_text.style')"
+        [disabled]="disabled()"
+        [ngModel]="state().style"
+        (ngModelChange)="setStyle($event)"
+        [ngModelOptions]="{ standalone: true }"
+      />
+      <tui-data-list-wrapper *tuiDropdown [items]="styles" />
+    </tui-textfield>
+
+    @for (group of groups; track $index) {
+      <div class="rich-text-group">
+        @for (item of group; track item.key) {
+          <button
+            type="button"
+            tuiIconButton
+            appearance="flat"
+            [class.rich-text-active]="item.state && state()[item.state]"
+            [disabled]="disabled()"
+            [attr.aria-pressed]="item.state ? !!state()[item.state] : null"
+            [attr.aria-label]="t('rich_text.' + item.key)"
+            [title]="t('rich_text.' + item.key)"
+            (mousedown)="$event.preventDefault()"
+            (click)="item.run(editor)"
+          >
+            <i class="fa-solid" [class]="item.icon" aria-hidden="true"></i>
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  @if (linkOpen()) {
+    <div class="rich-text-link">
+      <label tuiLabel for="rich-text-link" class="min-w-0 flex-1">
+        <span>{{ t('rich_text.link_url') }}</span>
+        <tui-textfield>
+          <input
+            id="rich-text-link"
+            tuiInput
+            autocomplete="off"
+            [placeholder]="t('rich_text.link_placeholder')"
+            [attr.aria-invalid]="linkInvalid()"
+            [attr.aria-describedby]="linkInvalid() ? 'rich-text-link-error' : null"
+            [ngModel]="linkUrl()"
+            (ngModelChange)="linkUrl.set($event); linkInvalid.set(false)"
+            [ngModelOptions]="{ standalone: true }"
+            (keydown.enter)="applyLink($event)"
+            (keydown.escape)="closeLinkForm()"
+          />
+        </tui-textfield>
+      </label>
+      <button type="button" tuiButton appearance="secondary" (click)="applyLink()">{{ t('rich_text.link_apply') }}</button>
+      @if (state().link) {
+        <button type="button" tuiButton appearance="flat" (click)="removeLink()">{{ t('rich_text.link_remove') }}</button>
+      }
+      @if (linkInvalid()) {
+        <p id="rich-text-link-error" role="alert" class="w-full text-xs text-err-text">{{ t('rich_text.link_invalid') }}</p>
+      }
+    </div>
+  }
+
+  <div class="rich-text-surface" #surface>
+    @if (empty() && placeholder()) {
+      <p class="rich-text-placeholder" aria-hidden="true">{{ placeholder() }}</p>
+    }
+  </div>
+</div>

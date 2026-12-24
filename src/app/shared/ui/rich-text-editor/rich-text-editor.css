@@ -1,0 +1,75 @@
+app-rich-text-editor {
+  display: block;
+}
+
+.rich-text {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.rich-text:has(.rich-text-content:focus-visible) {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+
+.rich-text_invalid {
+  border-color: var(--err);
+}
+
+.rich-text-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rich-text-group {
+  display: flex;
+  gap: 2px;
+}
+
+.rich-text-style {
+  width: 11rem;
+}
+
+.rich-text-toolbar .rich-text-active {
+  background: var(--primary-soft);
+  color: var(--accent-text);
+}
+
+.rich-text-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rich-text-surface {
+  position: relative;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.rich-text-content {
+  min-height: 50vh;
+  margin: 0;
+  padding: 24px 20px;
+  outline: none;
+}
+
+.rich-text-placeholder {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 24px 20px;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--ink-3);
+  pointer-events: none;
+}

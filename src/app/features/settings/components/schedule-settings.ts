@@ -1,6 +1,7 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { MascotRowMark } from '../../assistant/components/mascot-row-mark';
 import { DatePipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { ScheduleService } from '../../../core/api/services/schedule.api';
@@ -12,8 +13,8 @@ import { NotificationService, ModalService, ConfirmService } from '../../../core
 import { ScheduleFormDialog, ScheduleFormDialogInput } from './schedule-form.dialog';
 import { HolidayFormDialog } from './holiday-form.dialog';
 import { AssignmentFormDialog, AssignmentFormDialogInput } from './assignment-form.dialog';
-import { TuiTabs, TuiBadge } from '@taiga-ui/kit';
-import { TuiButton, TuiDataList, TuiDropdown } from '@taiga-ui/core';
+import { TuiTabs, TuiBadge, TuiChevron, TuiDataListWrapper, TuiSelect } from '@taiga-ui/kit';
+import { TuiButton, TuiDataList, TuiDropdown, TuiTextfield } from '@taiga-ui/core';
 import { TuiTable } from '@taiga-ui/addon-table';
 import { EmptyState } from '../../../shared/ui/empty-state';
 
@@ -23,10 +24,17 @@ const DAY_KEYS = ['', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 /** Las sub-pestañas, por nombre: es lo que llega en `?section=`. */
 const SUB_TABS = ['schedules', 'assignments', 'holidays'] as const;
 
+/** `holidayDate` es `YYYY-MM-DD`: se lee del texto para no depender de la zona horaria. */
+const yearOf = (holiday: HolidayDto): number => Number(holiday.holidayDate.slice(0, 4));
+
 @Component({
   selector: 'app-schedule-settings',
   standalone: true,
-  imports: [MascotRowMark, TranslocoDirective, DatePipe, TuiTabs, TuiButton, TuiTable, TuiBadge, TuiDataList, TuiDropdown, EmptyState],
+  imports: [
+    MascotRowMark, TranslocoDirective, DatePipe, FormsModule, EmptyState,
+    TuiTabs, TuiButton, TuiTable, TuiBadge, TuiDataList, TuiDropdown,
+    TuiTextfield, TuiChevron, TuiSelect, TuiDataListWrapper,
+  ],
   templateUrl: './schedule-settings.html',
 })
 export class ScheduleSettings implements OnInit {
@@ -43,6 +51,18 @@ export class ScheduleSettings implements OnInit {
   schedules = signal<ScheduleDto[]>([]);
   assignments = signal<TenantScheduleAssignmentDto[]>([]);
   holidays = signal<HolidayDto[]>([]);
+
+  /** El año que se ve en la tabla y el que se importa. */
+  holidayYear = signal(new Date().getFullYear());
+
+  /** Del año pasado a dentro de dos, más los que ya tengan festivos y el elegido. */
+  holidayYears = computed(() => {
+    const current = new Date().getFullYear();
+    const years = [current - 1, current, current + 1, current + 2, this.holidayYear(), ...this.holidays().map(yearOf)];
+    return [...new Set(years)].sort((a, b) => a - b);
+  });
+
+  yearHolidays = computed(() => this.holidays().filter((h) => yearOf(h) === this.holidayYear()));
 
   loadingSchedules = signal(false);
   loadingAssignments = signal(false);
@@ -162,11 +182,14 @@ export class ScheduleSettings implements OnInit {
   }
 
   showHolidayForm() {
-    this.modal.open<boolean>(HolidayFormDialog, {
+    this.modal.open<HolidayDto>(HolidayFormDialog, {
       label: this.transloco.translate('schedule_settings.create_holiday'),
       size: 'm',
-    }).subscribe((result) => {
-      if (result) this.loadHolidays();
+    }).subscribe((created) => {
+      if (!created) return;
+      // Si es de otro año, se salta a él: si no, lo recién creado no se vería.
+      this.holidayYear.set(yearOf(created));
+      this.loadHolidays();
     });
   }
 
@@ -194,16 +217,16 @@ export class ScheduleSettings implements OnInit {
     const tenantId = this.tenantCtx.currentTenantId();
     if (!tenantId) return;
     this.importingHolidays.set(true);
-    const year = new Date().getFullYear();
+    const year = this.holidayYear();
     this.holidayService.loadFromNager(tenantId, year).subscribe({
       next: () => {
         this.importingHolidays.set(false);
-        this.notify.success(this.transloco.translate('schedule_settings.import_success'));
+        this.notify.success(this.transloco.translate('schedule_settings.import_success', { year }));
         this.loadHolidays();
       },
       error: () => {
         this.importingHolidays.set(false);
-        this.notify.error(this.transloco.translate('schedule_settings.import_error'));
+        this.notify.error(this.transloco.translate('schedule_settings.import_error', { year }));
       },
     });
   }

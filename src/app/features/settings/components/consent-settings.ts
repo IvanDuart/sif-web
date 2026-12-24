@@ -1,5 +1,6 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { TuiButton } from '@taiga-ui/core';
 import { TuiBadge, TuiSwitch } from '@taiga-ui/kit';
@@ -12,22 +13,18 @@ import {
   ConsentDocumentStatus,
 } from '../../../core/api/models/consent.model';
 import { TenantContextService } from '../../../core/tenant/tenant-context.service';
-import { ConfirmService, ModalService, NotificationService } from '../../../core/ui';
+import { ConfirmService, NotificationService } from '../../../core/ui';
 import { EmptyState } from '../../../shared/ui/empty-state';
 import { MarkdownView } from '../../../shared/ui/markdown-view/markdown-view';
 import { formatInstantWithTime } from '../../../shared/utils/date';
-import {
-  ConsentDocumentDialog,
-  ConsentDocumentDialogData,
-} from './consent-document.dialog';
 
 type BadgeAppearance = 'positive' | 'warning' | 'neutral';
 
 /**
  * Ajustes → Consentimiento (Fase 1C · C1).
  *
- * Lista de versiones + editor de borradores en markdown + publicación con
- * confirmación. El interruptor `consent_required` se guarda por `PATCH` para
+ * Lista de versiones + publicación con confirmación; los borradores se redactan
+ * en su propia página (`/settings/consent/:id`). El interruptor `consent_required` se guarda por `PATCH` para
  * no pisar el resto de preferencias del centro.
  */
 @Component({
@@ -41,7 +38,7 @@ export class ConsentSettings implements OnInit {
   private readonly tenantBrandingService = inject(TenantBrandingService);
   private readonly tenantService = inject(TenantService);
   private readonly tenantCtx = inject(TenantContextService);
-  private readonly modal = inject(ModalService);
+  private readonly router = inject(Router);
   private readonly confirm = inject(ConfirmService);
   private readonly notify = inject(NotificationService);
   private readonly transloco = inject(TranslocoService);
@@ -49,7 +46,10 @@ export class ConsentSettings implements OnInit {
   readonly documents = signal<ConsentDocument[]>([]);
   readonly loading = signal(true);
   readonly loadError = signal(false);
-  readonly selectedId = signal<string | null>(null);
+  readonly selectedId = signal<string | null>(
+    // Al volver del editor, `?doc=` deja a la vista el borrador recién guardado.
+    inject(ActivatedRoute).snapshot.queryParamMap.get('doc')
+  );
 
   readonly consentRequired = signal(false);
   readonly savingRequired = signal(false);
@@ -139,36 +139,12 @@ export class ConsentSettings implements OnInit {
 
   /** Crear un borrador desde cero (o con el texto de otra versión). */
   createDocument(from?: ConsentDocument): void {
-    const data: ConsentDocumentDialogData = {
-      mode: 'create',
-      title: from?.title,
-      content: from?.content,
-      language: from?.language ?? this.tenantCtx.tenantProfile()?.preferences?.default_language ?? 'es',
-    };
-
-    this.modal
-      .open<ConsentDocument | null, ConsentDocumentDialogData>(ConsentDocumentDialog, {
-        label: this.transloco.translate('consent.editor_create_title'),
-        size: 'l',
-        data,
-      })
-      .subscribe((created) => {
-        if (created) this.loadDocuments(created.id);
-      });
+    void this.router.navigate(['/settings/consent/new'], { queryParams: from ? { from: from.id } : {} });
   }
 
   editDraft(doc: ConsentDocument): void {
     if (doc.status !== 'DRAFT') return;
-
-    this.modal
-      .open<ConsentDocument | null, ConsentDocumentDialogData>(ConsentDocumentDialog, {
-        label: this.transloco.translate('consent.editor_edit_title'),
-        size: 'l',
-        data: { mode: 'edit', document: doc },
-      })
-      .subscribe((updated) => {
-        if (updated) this.loadDocuments(updated.id);
-      });
+    void this.router.navigate(['/settings/consent', doc.id]);
   }
 
   publish(doc: ConsentDocument): void {

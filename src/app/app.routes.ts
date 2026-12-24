@@ -8,6 +8,7 @@ import { consentGuard } from './core/auth/consent.guard';
 import { patientGuard } from './core/auth/patient.guard';
 import { superAdminGuard } from './core/auth/superadmin.guard';
 import { permissionGuard } from './core/permissions/permission.guard';
+import { unsavedChangesGuard } from './core/ui/unsaved-changes.guard';
 import { sandboxRoutes } from './features/sandbox/sandbox.routes';
 
 export const routes: Routes = [
@@ -203,6 +204,14 @@ export const routes: Routes = [
       {
         path: 'settings',
         loadComponent: () => import('./features/settings/branding-settings.page').then(m => m.default)
+      },
+      // Cubre también `settings/consent/new` (con `?from=` para copiar una versión).
+      {
+        path: 'settings/consent/:id',
+        canActivate: [permissionGuard],
+        canDeactivate: [unsavedChangesGuard],
+        data: { permission: 'MANAGE_CONSENT' },
+        loadComponent: () => import('./features/settings/consent-document.page').then(m => m.default)
       },
       {
         path: 'help',

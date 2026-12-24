@@ -1,0 +1,111 @@
+/* Texto con formato: lo usan `app-markdown-view` y `app-rich-text-editor`. */
+
+app-markdown-view {
+  display: block;
+  color: inherit;
+}
+
+.markdown-body {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4 {
+  margin: 1.1em 0 0.4em;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.markdown-body h2 {
+  font-size: 1.1875rem;
+}
+
+/* Nivel 1: `h1` en el editor, `h2.lead` en la vista (la página ya tiene su `h1`). */
+.markdown-body h1,
+.markdown-body h2.lead {
+  font-size: 1.5rem;
+}
+
+.markdown-body h3 {
+  font-size: 1rem;
+}
+
+.markdown-body h4 {
+  font-size: 0.90625rem;
+}
+
+.markdown-body p {
+  margin: 0.6em 0;
+}
+
+.markdown-body ul,
+.markdown-body ol {
+  margin: 0.6em 0;
+  padding-left: 1.3rem;
+}
+
+.markdown-body ul {
+  list-style: disc;
+}
+
+.markdown-body ol {
+  list-style: decimal;
+}
+
+.markdown-body li {
+  margin: 0.2em 0;
+}
+
+.markdown-body blockquote {
+  margin: 0.75em 0;
+  padding-left: 0.85rem;
+  border-left: 3px solid var(--primary, #2f5d4f);
+  opacity: 0.85;
+}
+
+.markdown-body pre {
+  margin: 0.75em 0;
+  padding: 0.7rem 0.85rem;
+  border-radius: 8px;
+  background: var(--primary-soft, #edf2f0);
+  overflow-x: auto;
+}
+
+.markdown-body code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.92em;
+}
+
+.markdown-body :not(pre) > code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--primary-soft, #edf2f0);
+}
+
+.markdown-body a {
+  color: var(--primary, #2f5d4f);
+  text-decoration: underline;
+}
+
+.markdown-body hr {
+  margin: 1rem 0;
+  border: 0;
+  border-top: 1px solid var(--line, #eae7e1);
+}
+
+.markdown-body .empty {
+  opacity: 0.6;
+}
+
+.markdown-body li > p,
+.markdown-body blockquote > p {
+  margin: 0;
+}
+
+.markdown-body > :first-child {
+  margin-top: 0;
+}

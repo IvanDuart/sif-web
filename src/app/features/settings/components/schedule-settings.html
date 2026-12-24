@@ -304,7 +304,21 @@
           </h2>
           <p class="mt-1 text-[13px] text-surface-400">{{ t('schedule_settings.subtitle') }}</p>
         </div>
-        <div class="flex flex-wrap gap-2 sm:shrink-0">
+        <div class="flex flex-wrap items-center gap-2 sm:shrink-0">
+          <!-- El año manda en la tabla y en la importación; la etiqueta, solo
+               para lectores, para que quede alineado con los botones. -->
+          <label tuiLabel for="holidayYear" class="w-28">
+            <span class="sr-only">{{ t('schedule_settings.year') }}</span>
+            <tui-textfield tuiChevron [tuiTextfieldCleaner]="false">
+              <input
+                id="holidayYear"
+                tuiSelect
+                [disabled]="importingHolidays()"
+                [ngModel]="holidayYear()"
+                (ngModelChange)="holidayYear.set($event)" />
+              <tui-data-list-wrapper *tuiDropdown [items]="holidayYears()" />
+            </tui-textfield>
+          </label>
           <button tuiButton appearance="secondary" type="button" [disabled]="importingHolidays()" (click)="importHolidays()">
             @if (importingHolidays()) {
               <i class="fa-solid fa-spinner fa-spin mr-1" aria-hidden="true"></i>
@@ -330,10 +344,10 @@
         <div class="table-loading" role="status" [attr.aria-label]="t('common.loading')">
           <div class="loading-spinner"></div>
         </div>
-      } @else if (holidays().length === 0) {
+      } @else if (yearHolidays().length === 0) {
         <app-empty-state
           icon="fa-solid fa-calendar-days"
-          [title]="t('schedule_settings.empty_holidays')"
+          [title]="t('schedule_settings.empty_holidays', { year: holidayYear() })"
           [description]="t('schedule_settings.empty_holidays_description')"
           [actionLabel]="t('schedule_settings.create_holiday')"
           actionIcon="fa-solid fa-plus"
@@ -351,7 +365,7 @@
               </tr>
             </thead>
             <tbody tuiTbody>
-              @for (h of holidays(); track h.id) {
+              @for (h of yearHolidays(); track h.id) {
                 <tr tuiTr>
                   <td tuiTd (click)="$event.stopPropagation()">
                     <div
@@ -395,7 +409,7 @@
         </div>
 
         <div class="space-y-3 md:hidden">
-          @for (h of holidays(); track h.id) {
+          @for (h of yearHolidays(); track h.id) {
             <div class="rounded-md border border-line bg-surface-0 p-3 dark:bg-surface-800">
               <div class="flex items-start justify-between gap-2">
                 <p class="font-medium tabular-nums text-surface-900 dark:text-surface-0">{{ h.holidayDate | date: 'mediumDate' }}<app-mascot-row-mark [id]="h.id" /></p>
